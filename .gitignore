@@ -159,3 +159,7 @@ vite.config.ts.timestamp-*
 
 # Large downloaded source data (see CLAUDE.md, "Refinement pipeline")
 libs/data/raw/
+
+# Scratch files from deploy/azure-setup.md; they hold Azure resource IDs
+/condition.txt
+/purge-role.json
