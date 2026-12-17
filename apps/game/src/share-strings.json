@@ -1,0 +1,20 @@
+{
+  "name": "سفرِ پاکستان",
+  "tagline": "پاکستان کا جغرافیہ سیکھنے کا کھیل",
+  "siteUrl": "https://geo.logfn.io",
+  "regions": {
+    "punjab": "پنجاب",
+    "sindh": "سندھ",
+    "khyber-pakhtunkhwa": "خیبر پختونخوا",
+    "balochistan": "بلوچستان",
+    "gilgit-baltistan": "گلگت بلتستان",
+    "azad-kashmir": "آزاد جموں و کشمیر"
+  },
+  "message": "میں نے {name} میں {scope}{count} سوالات میں 100 میں سے {score} اسکور حاصل کیا۔",
+  "regionScope": "{region} کے ",
+  "challenge": "کیا آپ اس سے بہتر کر سکتے ہیں؟",
+  "invite": "{name}: نقشے پر پاکستان کے شہر، اضلاع اور مشہور مقامات تلاش کریں۔",
+  "outOf": "100 میں سے",
+  "scoreWord": "اسکور",
+  "play": "آپ بھی کھیلیں"
+}

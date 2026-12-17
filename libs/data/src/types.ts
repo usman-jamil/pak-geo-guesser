@@ -112,3 +112,39 @@ export interface City {
   province: ProvinceSlug;
   release: 'v1' | 'v2';
 }
+
+export type LocationCategory = 'city' | 'place' | 'district';
+
+/** One question of the game, as compiled into `locations/locations.json`. */
+export interface GameLocation {
+  id: string;
+  category: LocationCategory;
+  /** What the thing is: city, district, mountain, lake, fort and so on. */
+  kind: string;
+  nameUr: string;
+  province: ProvinceSlug;
+  /** Centre of the target. For a district this is only its middle; scoring uses the polygon. */
+  lat: number;
+  lon: number;
+  tier: 1 | 2 | 3 | 4;
+  /** Cities and places: the radius of the target circle. */
+  radiusKm?: number;
+  /** Districts: matches `id` on the district polygon in the map data. */
+  pcode?: string;
+  /** Entries with the same key are never asked in one game. */
+  pairKey?: string;
+  /** True when another entry has the same name; the province is then shown with it. */
+  showProvince?: boolean;
+  /** File name under `img/`, when a photo exists. */
+  image?: string;
+}
+
+/** The units in the map data that make up each region a game can be restricted to. */
+export const REGION_UNITS: Record<Exclude<ProvinceSlug, 'islamabad'>, readonly string[]> = {
+  punjab: ['Punjab', 'Islamabad'],
+  sindh: ['Sindh'],
+  'khyber-pakhtunkhwa': ['Khyber Pakhtunkhwa'],
+  balochistan: ['Balochistan'],
+  'gilgit-baltistan': ['Gilgit Baltistan'],
+  'azad-kashmir': ['Azad Kashmir'],
+};

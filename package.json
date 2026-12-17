@@ -10,11 +10,16 @@
     "data:candidates": "node tools/pipeline/build-candidates.mjs",
     "data:elevation": "node tools/pipeline/build-elevation.mjs",
     "data:map": "node tools/pipeline/build-map-data.mjs",
-    "data:cities": "node tools/pipeline/build-city-labels.mjs"
+    "data:cities": "node tools/pipeline/build-city-labels.mjs",
+    "game": "nx dev game",
+    "data:locations": "node tools/pipeline/build-locations.mjs",
+    "data:credits": "node tools/pipeline/build-credits.mjs",
+    "build": "node tools/pipeline/build-credits.mjs && nx build game && node tools/pipeline/build-share-pages.mjs"
   },
   "devDependencies": {
     "@nx/js": "^24.1.1",
     "@nx/vite": "^24.1.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/d3-geo": "^3.1.1",
     "@types/d3-selection": "^3.0.14",
     "@types/d3-zoom": "^3.0.9",
@@ -30,7 +35,8 @@
     "pngjs": "^7.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wawoff2": "^2.0.1"
   },
   "dependencies": {
     "@fontsource/noto-nastaliq-urdu": "^5.3.1",

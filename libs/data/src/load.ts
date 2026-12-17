@@ -1,4 +1,4 @@
-import type { City, District, MapTopology, Mountain, MountainRange } from './types';
+import type { City, District, GameLocation, MapTopology, Mountain, MountainRange } from './types';
 
 /** Paths of the generated assets, relative to the site root they are served from. */
 export const ASSET_PATHS = {
@@ -7,6 +7,7 @@ export const ASSET_PATHS = {
   mountains: 'locations/mountains.json',
   ranges: 'locations/ranges.json',
   districts: 'locations/districts.json',
+  locations: 'locations/locations.json',
 } as const;
 
 export type ProgressListener = (loadedBytes: number, totalBytes: number | null) => void;
@@ -87,4 +88,22 @@ export async function loadMountainRanges(baseUrl: string): Promise<MountainRange
 export async function loadDistricts(baseUrl: string): Promise<District[]> {
   const rows = await fetchJson<unknown>(joinUrl(baseUrl, ASSET_PATHS.districts));
   return Array.isArray(rows) ? (rows.filter(isPlace) as District[]) : [];
+}
+
+function isGameLocation(value: unknown): value is GameLocation {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  const number = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
+  return (
+    typeof v.id === 'string' && typeof v.nameUr === 'string' && v.nameUr !== '' && typeof v.province === 'string' &&
+    (v.category === 'city' || v.category === 'place' || v.category === 'district') &&
+    number(v.lat) && number(v.lon) && (v.tier === 1 || v.tier === 2 || v.tier === 3 || v.tier === 4) &&
+    (v.category === 'district' ? typeof v.pcode === 'string' : number(v.radiusKm))
+  );
+}
+
+/** Loads the game's location list. Malformed rows are dropped. */
+export async function loadGameLocations(baseUrl: string, onProgress?: ProgressListener): Promise<GameLocation[]> {
+  const rows = await fetchJson<unknown>(joinUrl(baseUrl, ASSET_PATHS.locations), onProgress);
+  return Array.isArray(rows) ? rows.filter(isGameLocation) : [];
 }

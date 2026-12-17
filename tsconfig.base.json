@@ -22,6 +22,9 @@
       "@pkgeo/data": [
         "./libs/data/src/index.ts"
       ],
+      "@pkgeo/geo-core": [
+        "./libs/geo-core/src/index.ts"
+      ],
       "@pkgeo/map": [
         "./libs/map/src/index.ts"
       ]

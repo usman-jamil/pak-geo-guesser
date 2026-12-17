@@ -1,0 +1,78 @@
+// Compiles the candidate lists into the one location list the game loads.
+//
+//   node tools/pipeline/build-locations.mjs
+//
+// Input   libs/data/candidates/cities.csv, places.csv, districts.csv
+// Output  libs/data/assets/locations/locations.json
+//
+// Until the curated YAML exists, the candidates are the source. English names are
+// left out: the game shows Urdu only.
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PROVINCES = new Set(['punjab', 'sindh', 'khyber-pakhtunkhwa', 'balochistan', 'gilgit-baltistan', 'azad-kashmir', 'islamabad']);
+const KINDS = new Set(['mountain', 'pass', 'glacier', 'valley', 'lake', 'dam', 'park', 'desert', 'island', 'fort', 'mosque', 'shrine', 'archaeological', 'monument', 'heritage']);
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  const [header, ...body] = rows;
+  return body.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i] ?? ''])));
+}
+const read = (name) => parseCsv(readFileSync(join(ROOT, 'libs/data/candidates', name), 'utf8'));
+const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+
+const locations = [];
+const skipped = [];
+function add(row, category, extra) {
+  const lat = Number(extra.lat), lon = Number(extra.lon), tier = Number(row.tier);
+  const ok =
+    row.name_ur && PROVINCES.has(row.province) && tier >= 1 && tier <= 4 &&
+    extra.lat !== '' && Number.isFinite(lat) && Number.isFinite(lon) && lat > 20 && lat < 40 && lon > 58 && lon < 82 &&
+    !/province-mismatch|outside-administered/.test(row.issues ?? '');
+  if (!ok) { skipped.push(row.id); return; }
+  locations.push({ id: row.id, category, kind: extra.kind, nameUr: row.name_ur, province: row.province, lat: round(lat, 4), lon: round(lon, 4), tier, ...extra.fields });
+}
+
+for (const r of read('cities.csv')) {
+  if (r.release && r.release !== 'v1') continue;
+  add(r, 'city', { lat: r.lat, lon: r.lon, kind: 'city', fields: { radiusKm: Number(r.radius_km) || 10, pairKey: r.name_ur } });
+}
+for (const r of read('places.csv')) {
+  add(r, 'place', { lat: r.lat, lon: r.lon, kind: KINDS.has(r.kind) ? r.kind : 'heritage', fields: { radiusKm: Number(r.radius_km) || 10 } });
+}
+for (const r of read('districts.csv')) {
+  // A district is scored against its polygon (matched by pcode); lat/lon is its centre.
+  add(r, 'district', { lat: r.label_lat, lon: r.label_lon, kind: 'district', fields: { pcode: r.pcode, pairKey: r.name_ur.replace(/^ضلع\s+/, '') } });
+}
+
+// Two entries with the same name: the game shows the province under both.
+const byName = new Map();
+for (const l of locations) byName.set(l.nameUr, (byName.get(l.nameUr) ?? 0) + 1);
+for (const l of locations) if (byName.get(l.nameUr) > 1) l.showProvince = true;
+
+mkdirSync(join(ROOT, 'libs/data/assets/locations'), { recursive: true });
+writeFileSync(join(ROOT, 'libs/data/assets/locations/locations.json'), JSON.stringify(locations));
+const count = (c) => locations.filter((l) => l.category === c).length;
+console.log(`wrote ${locations.length} locations: ${count('city')} cities, ${count('place')} places, ${count('district')} districts`);
+console.log(`same-name entries shown with their province: ${locations.filter((l) => l.showProvince).map((l) => l.nameUr).join('، ') || 'none'}`);
+if (skipped.length) console.log(`skipped ${skipped.length}: ${skipped.join(', ')}`);

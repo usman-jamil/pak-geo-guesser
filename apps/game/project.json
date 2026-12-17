@@ -1,0 +1,19 @@
+{
+  "name": "game",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/game/src",
+  "projectType": "application",
+  "tags": [
+    "type:app",
+    "scope:game"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p tsconfig.json --noEmit",
+        "cwd": "apps/game"
+      }
+    }
+  }
+}

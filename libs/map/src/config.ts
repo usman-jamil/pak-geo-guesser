@@ -37,6 +37,13 @@ export interface MapStyle {
   /** Names of large areas such as mountain ranges. */
   areaLabel: string;
   cityDot: string;
+  /** The player's pin. */
+  pin: string;
+  /** The real location shown after an answer: outline and translucent fill. */
+  answer: string;
+  answerFill: string;
+  /** The line from the pin to the real location. */
+  answerLine: string;
   cityDotRing: string;
   label: string;
   labelHalo: string;
@@ -59,6 +66,10 @@ export const DEFAULT_STYLE: MapStyle = {
   mountainLabel: '#5a3d22',
   areaLabel: '#3f5f36',
   cityDot: '#2b2b2b',
+  pin: '#c0392b',
+  answer: '#17703f',
+  answerFill: 'rgba(23, 112, 63, 0.22)',
+  answerLine: '#3f3a33',
   cityDotRing: '#ffffff',
   label: '#1e1e1e',
   labelHalo: '#f6f1e4',

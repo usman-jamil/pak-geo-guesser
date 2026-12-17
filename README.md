@@ -20,6 +20,13 @@ npm install
 npm run map-lab
 ```
 
+The game itself:
+
+```bash
+npm run game     # development server at http://localhost:4201
+npm run build    # static site, share pages included, in dist/apps/game
+```
+
 The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map` and `data:cities` to rebuild the generated data.
 
 ## Features

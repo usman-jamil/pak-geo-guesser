@@ -3,7 +3,7 @@ import { select } from 'd3-selection';
 import { zoom as d3Zoom, zoomIdentity, type D3ZoomEvent, type ZoomTransform } from 'd3-zoom';
 import { feature, merge, mesh } from 'topojson-client';
 import type { GeometryCollection, GeometryObject } from 'topojson-specification';
-import type { MapTopology, UnitProperties } from '@pkgeo/data';
+import type { DistrictProperties, MapTopology, UnitProperties } from '@pkgeo/data';
 import {
   DEFAULT_STYLE,
   FIT_PADDING_RATIO,
@@ -60,6 +60,21 @@ export interface MapPoint {
   inside: boolean;
 }
 
+/** What the game draws over the map: the player's pin and, after an answer, the real location. */
+export interface MapMarks {
+  guess?: { lon: number; lat: number };
+  /** A circle (`radiusKm`) or a district (`districtId`, as in the map data). The point is its centre. */
+  answer?: { lon: number; lat: number; radiusKm?: number; districtId?: string };
+}
+
+/** Something to bring into view: whole units by name, or a set of points. */
+export interface FocusTarget {
+  units?: readonly string[];
+  points?: ReadonlyArray<{ lon: number; lat: number }>;
+  /** Screen space covered by the app's own interface, in CSS pixels. */
+  padding?: { top?: number; right?: number; bottom?: number; left?: number };
+}
+
 export interface MapOptions {
   style?: Partial<MapStyle>;
   /** CSS font-family for every label. The app is responsible for loading the font. */
@@ -74,6 +89,12 @@ export interface PakistanMap {
   setLabels(labels: readonly MapLabel[]): void;
   /** Converts a pointer position (client coordinates) to a point on the ground. */
   pointAt(clientX: number, clientY: number): MapPoint | null;
+  /** Draws the pin and the answer; null clears them. */
+  setMarks(marks: MapMarks | null): void;
+  /** Zooms and pans so the target fills the free part of the viewport, within the zoom limits. */
+  focus(target: FocusTarget): void;
+  /** Called for a tap or click that was not a pan or a pinch. */
+  onTap(listener: (point: MapPoint) => void): () => void;
   onViewChange(listener: (view: MapView) => void): () => void;
   destroy(): void;
 }
@@ -103,6 +124,10 @@ interface LabelState {
   y: number;
 }
 
+/** A focus never zooms in closer than this much ground across the target. */
+const FOCUS_MIN_SPAN_KM = 160;
+const TAP_MAX_MOVE_PX = 8;
+const TAP_MAX_MS = 600;
 const LABEL_GAP_ABOVE_DOT = 3;
 const DOT_RADIUS = 2.6;
 
@@ -204,6 +229,9 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
   let destroyed = false;
   let labels: LabelState[] = [];
   let lastCounts = { eligible: 0, shown: 0 };
+  let marks: MapMarks | null = null;
+  let marksDistrict: Path2D | null = null;
+  const tapListeners = new Set<(point: MapPoint) => void>();
 
   const neighbours: LabelState[] = NEIGHBOUR_LABELS.map((n, i) => ({
     label: { id: `neighbour-${i}`, lon: n.lon, lat: n.lat, text: n.text, priority: 0, minZoom: 0 },
@@ -222,8 +250,46 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
   selection.call(zoomBehavior);
   // Double-tap must not zoom: in the game a tap places the answer pin.
   selection.on('dblclick.zoom', null);
-  canvas.addEventListener('pointerdown', () => (canvas.style.cursor = 'grabbing'));
-  canvas.addEventListener('pointerup', () => (canvas.style.cursor = 'grab'));
+  // A tap is one pointer that goes down and up in place. Pans and pinches are not taps.
+  const pointers = new Map<number, { x: number; y: number; t: number }>();
+  let gestureHadSeveralPointers = false;
+  canvas.addEventListener('pointerdown', (event) => {
+    canvas.style.cursor = 'grabbing';
+    if (pointers.size > 0) gestureHadSeveralPointers = true;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, t: event.timeStamp });
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    canvas.style.cursor = 'grab';
+    const start = pointers.get(event.pointerId);
+    pointers.delete(event.pointerId);
+    const wasTap =
+      start && !gestureHadSeveralPointers && event.button === 0 &&
+      Math.hypot(event.clientX - start.x, event.clientY - start.y) <= TAP_MAX_MOVE_PX && event.timeStamp - start.t <= TAP_MAX_MS;
+    if (pointers.size === 0) gestureHadSeveralPointers = false;
+    if (!wasTap || !tapListeners.size) return;
+    const point = pointAt(event.clientX, event.clientY);
+    if (point) for (const listener of tapListeners) listener(point);
+  });
+  canvas.addEventListener('pointercancel', (event) => {
+    pointers.delete(event.pointerId);
+    if (pointers.size === 0) gestureHadSeveralPointers = false;
+  });
+
+  function pointAt(clientX: number, clientY: number): MapPoint | null {
+    const rect = canvas.getBoundingClientRect();
+    const px = (clientX - rect.left - transform.x) / transform.k;
+    const py = (clientY - rect.top - transform.y) / transform.k;
+    const lonLat = projection.invert?.([px, py]);
+    if (!lonLat || !Number.isFinite(lonLat[0]) || !Number.isFinite(lonLat[1])) return null;
+    return { lon: lonLat[0], lat: lonLat[1], inside: geoContains(land as never, lonLat) };
+  }
+
+  /** The outline of the district named in the marks, in zoom-1 pixels. */
+  function buildMarksDistrict() {
+    const id = marks?.answer?.districtId;
+    const geometry = id ? (topology.objects.districts.geometries as Array<GeometryObject<DistrictProperties>>).find((g) => props(g).id === id) : undefined;
+    marksDistrict = geometry ? new Path2D(geoPath(projection)(asGeo(collection([geometry]))) ?? '') : null;
+  }
 
   function projectLabel(state: LabelState) {
     const p = projection([state.label.lon, state.label.lat]);
@@ -287,6 +353,7 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
     selection.call(zoomBehavior.scaleBy, 1);
 
     for (const state of [...labels, ...neighbours]) projectLabel(state);
+    buildMarksDistrict();
     requestDraw();
   }
 
@@ -349,8 +416,112 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
     }
     stroke(paths.outline, style.outline, LINE_WIDTH.outline);
 
+    drawMarks();
     drawLabels();
     emitView();
+  }
+
+  function drawMarks() {
+    if (!marks) return;
+    const { k, x, y } = transform;
+    const guess = marks.guess ? projection([marks.guess.lon, marks.guess.lat]) : null;
+    const answer = marks.answer ? projection([marks.answer.lon, marks.answer.lat]) : null;
+
+    // The answer's area scales with the map, so it is drawn in map space.
+    ctx.fillStyle = style.answerFill;
+    ctx.strokeStyle = style.answer;
+    ctx.lineWidth = 2 / k;
+    if (marksDistrict) {
+      ctx.fill(marksDistrict, 'evenodd');
+      ctx.stroke(marksDistrict);
+    } else if (answer && marks.answer?.radiusKm) {
+      ctx.beginPath();
+      ctx.arc(answer[0], answer[1], marks.answer.radiusKm / groundKmPerPixel, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // The pin, the centre dot and the line keep their size on screen.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const screen = (p: [number, number]) => [p[0] * k + x, p[1] * k + y] as const;
+    if (guess && answer) {
+      const [gx, gy] = screen(guess);
+      const [ax, ay] = screen(answer);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(ax, ay);
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = style.answerLine;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (answer) {
+      const [ax, ay] = screen(answer);
+      ctx.beginPath();
+      ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+      ctx.fillStyle = style.answer;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = style.cityDotRing;
+      ctx.stroke();
+    }
+    if (guess) {
+      // A teardrop whose tip is the chosen point.
+      const [gx, gy] = screen(guess);
+      const r = 9;
+      const cy = gy - 22;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.bezierCurveTo(gx - 3, gy - 8, gx - r, cy + 6, gx - r, cy);
+      ctx.arc(gx, cy, r, Math.PI, 0);
+      ctx.bezierCurveTo(gx + r, cy + 6, gx + 3, gy - 8, gx, gy);
+      ctx.closePath();
+      ctx.fillStyle = style.pin;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = style.cityDotRing;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(gx, cy, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = style.cityDotRing;
+      ctx.fill();
+    }
+  }
+
+  function focus(target: FocusTarget) {
+    if (!paths) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const extend = (px: number, py: number) => {
+      if (!Number.isFinite(px) || !Number.isFinite(py)) return;
+      x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py);
+    };
+    if (target.units?.length) {
+      const wanted = unitGeometries.filter((g) => target.units!.includes(props(g).name ?? ''));
+      if (wanted.length) {
+        const [[bx0, by0], [bx1, by1]] = geoPath(projection).bounds(merge(topology as never, wanted as never) as unknown as GeoPermissibleObjects);
+        extend(bx0, by0);
+        extend(bx1, by1);
+      }
+    }
+    for (const point of target.points ?? []) {
+      const p = projection([point.lon, point.lat]);
+      if (p) extend(p[0], p[1]);
+    }
+    if (!Number.isFinite(x0)) return;
+    const minSpan = FOCUS_MIN_SPAN_KM / groundKmPerPixel;
+    const boxWidth = Math.max(x1 - x0, minSpan);
+    const boxHeight = Math.max(y1 - y0, minSpan);
+    const pad = { top: 0, right: 0, bottom: 0, left: 0, ...target.padding };
+    const margin = 24;
+    const freeWidth = Math.max(40, width - pad.left - pad.right - margin * 2);
+    const freeHeight = Math.max(40, height - pad.top - pad.bottom - margin * 2);
+    const k = Math.max(1, Math.min(zoomLimit, freeWidth / boxWidth, freeHeight / boxHeight));
+    const tx = pad.left + margin + freeWidth / 2 - k * ((x0 + x1) / 2);
+    const ty = pad.top + margin + freeHeight / 2 - k * ((y0 + y1) / 2);
+    selection.call(zoomBehavior.transform, zoomIdentity.translate(tx, ty).scale(k));
+    // Clamp to the pan limits.
+    selection.call(zoomBehavior.scaleBy, 1);
   }
 
   /** An area name is centred on its point; every other name sits above its marker. */
@@ -478,13 +649,16 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
       for (const state of labels) measure(state);
       requestDraw();
     },
-    pointAt(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      const px = (clientX - rect.left - transform.x) / transform.k;
-      const py = (clientY - rect.top - transform.y) / transform.k;
-      const lonLat = projection.invert?.([px, py]);
-      if (!lonLat || !Number.isFinite(lonLat[0]) || !Number.isFinite(lonLat[1])) return null;
-      return { lon: lonLat[0], lat: lonLat[1], inside: geoContains(land as never, lonLat) };
+    pointAt,
+    setMarks(next) {
+      marks = next;
+      buildMarksDistrict();
+      requestDraw();
+    },
+    focus,
+    onTap(listener) {
+      tapListeners.add(listener);
+      return () => tapListeners.delete(listener);
     },
     onViewChange(listener) {
       listeners.add(listener);

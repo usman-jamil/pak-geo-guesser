@@ -2,7 +2,7 @@
 
 Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
 
-**Data and map come first.** The location list is being refined (see "Refinement pipeline") and the map is iterated in `apps/map-lab`. `libs/geo-core` and `apps/game` do not exist yet and are not started until the map and data are good enough.
+**State of the build.** All three libraries and both apps exist. `apps/game` is playable end to end and `npm run build` produces the static site with its share pages. Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), pre-compression and the deploy step, the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
 
 ## What this is
 
@@ -17,7 +17,7 @@ It is a hobby project. Keep everything simple and static.
 
 1. **Static site only.** No backend, no serverless functions, no database, no analytics service, no sign-in, no leaderboard, no adverts.
 2. **Urdu only in the product.** Every string the player can see is Urdu: interface, place names, neighbouring-country labels, share messages, share pages, credits. Code, comments, commit messages and these docs stay in English. **One exception:** on the credits screen, proper names that have no Urdu form (library names, author names, licence identifiers such as `CC BY-SA 4.0`) stay in Latin script. The headings and sentences around them are Urdu.
-3. **The map shows no place names.** The only labels are the four neighbouring countries, in Urdu: ایران، افغانستان، چین، بھارت. Province lines are drawn, but provinces are not labelled. **District lines are never drawn in the game**: they crowd the map and would turn a district question into picking a cell. Only the asked district's outline is shown, in the answer reveal. The map lab can draw them as a development aid.
+3. **The map shows no place names.** The only labels are the four neighbouring countries, in Urdu: ایران، افغانستان، چین، بھارت. Province lines are drawn, but provinces are not labelled. **The player can switch map layers on and off** from a panel in the game: province lines, district lines, elevation, rivers, lakes and roads (`PLAYER_LAYERS` in `apps/game/src/config.ts`). District lines start switched off, because they crowd the map and make a district question easier; everything else starts on. Place names are never offered as a layer.
 4. **The map is pure vector. No raster images, no satellite imagery.** It shows the national border, province lines, rivers, lakes, roads, and mountains as vector elevation bands (tinted polygons). There is no relief image.
 5. **Nothing is drawn outside Pakistan's border** except the neighbour labels. Outside the border is a flat colour. Taps outside the border are ignored.
 6. **The border follows the official Survey of Pakistan map** (the broader depiction, including all of Jammu and Kashmir, Junagadh and Sir Creek). Playable locations only exist in territory Pakistan administers.
@@ -111,11 +111,14 @@ Both limits are defined by what is visible on the ground, not by a fixed multipl
 
 At the end of a game the player can share to WhatsApp, Facebook or LinkedIn. The Urdu message must state the score and the number of questions answered, and the region if the game was restricted to one.
 
-- **WhatsApp:** pre-filled text via a share link.
+- **WhatsApp:** pre-filled text via a `wa.me` link, which opens the app on a phone and offers the desktop app (falling back to WhatsApp Web) on a computer.
 - **Facebook and LinkedIn:** they only accept a URL and build the post from that page's preview. Pre-generate one static share page per score (0 to 100), for each question count, for all of Pakistan and for each of the six regions: 2,121 pages at `https://geo.logfn.io/s/{region}/{count}/{score}/`, where `{region}` is `all` or a region slug. Each page has its own Urdu preview title and description. Preview images are per score only (101 images, shared by every region and count); the region and count appear in the text. Preview image URLs must be absolute. A visitor who opens a share page is offered the game.
 - **Phones:** also offer the native share sheet (Web Share API) with the text and a score-card image. Render the image to a canvas as soon as the results screen appears (after the font has loaded), so it is ready before the player taps share. Fall back to text only where file sharing is unsupported.
 - Example message: `میں نے سفرِ پاکستان میں 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔ https://geo.logfn.io/s/all/10/82/`
 - Example for one region: `میں نے سفرِ پاکستان میں پنجاب کے 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔`
+- The message ends with a challenge line, کیا آپ اس سے بہتر کر سکتے ہیں؟, and the link. The templates live in `apps/game/src/share-strings.json`, which the game and the share-page script both read so they cannot drift apart.
+- **Sharing is prominent**: the results screen leads with the score card and the three share buttons, then the system share sheet, copy link and save image. The home screen has the same buttons to invite friends to the game itself.
+- `tools/pipeline/build-share-pages.mjs` writes the pages and the preview images (101 scores plus one for the home page) into the built game. Images are drawn with `@resvg/resvg-js`, with the Urdu font converted from WOFF2 by `wawoff2`.
 
 ## Workspace
 
@@ -148,16 +151,31 @@ Commands:
 | Command | What it does |
 |---|---|
 | `npm run map-lab` | Serves the map lab at `http://localhost:4200` |
+| `npm run game` | Serves the game at `http://localhost:4201` |
+| `npm run build` | Builds the game into `dist/apps/game`: credits list, the app, then share pages and preview images |
 | `npm run typecheck` / `npm test` | Type-checks and tests every project |
 | `npm run data:candidates` | Rebuilds the candidate lists |
 | `npm run data:elevation` | Downloads elevation tiles (once) and builds the raw band polygons; run before `data:map` |
 | `npm run data:map` | Rebuilds `libs/data/assets/map/pakistan.topo.json` |
 | `npm run data:cities` | Rebuilds the city, district, mountain and mountain range lists the map lab labels |
+| `npm run data:locations` | Compiles the candidate lists into `libs/data/assets/locations/locations.json`, the list the game loads |
+| `npm run data:credits` | Rebuilds the list of runtime libraries and licences for the credits screen |
 
 Workspace notes:
 
-- Libraries are consumed as TypeScript source through the `@pkgeo/data` and `@pkgeo/map` path aliases (`tsconfig.base.json`, mirrored in each app's Vite `resolve.alias`). They are not built separately.
+- Libraries are consumed as TypeScript source through the `@pkgeo/data`, `@pkgeo/map` and `@pkgeo/geo-core` path aliases (`tsconfig.base.json`, mirrored in each app's Vite `resolve.alias`). They are not built separately.
 - `typecheck` and `test` are explicit targets in each `project.json`.
+
+### Game app
+
+`apps/game` is a small React app with four screens: home (region, question count, start, invite), play, results and credits. There is no router; every game URL is the site root.
+
+- `App.tsx` loads the map file and the location list once, behind a progress bar, and owns the screen state.
+- `Play.tsx` mounts the map from `libs/map` and never draws on it. It uses three things the map library offers for the game: `onTap` (a tap that was not a pan or pinch), `setMarks` (the pin, and after an answer the real circle or district outline with a line between them) and `focus` (fit a region, or the pin and the answer).
+- Scoring and selection come from `libs/geo-core`. District polygons are read from the map file in `geometry.ts` and passed to the distance function.
+- All player-visible text is in `strings.ts` and `share-strings.json`. It was written by a model and needs a native reader before release.
+- `scorecard.ts` draws the share image on a canvas; it is the only canvas text in the product.
+- The Line of Control is drawn in the game for now; see "Open questions".
 
 ### Map lab
 
@@ -369,5 +387,6 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 
 ## Open questions (not decided; ask before building)
 
+- Whether the game draws the Line of Control. It is drawn at present, as in the map lab.
 - A dedicated picture mode, where the player sees only a photo and guesses the location. The idea was raised; it is not confirmed. It does not block version 1.
 - The maximum-zoom value (50 km visible span) is a starting point to confirm on a phone once the map renders. It does not block building.

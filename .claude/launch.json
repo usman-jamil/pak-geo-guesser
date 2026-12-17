@@ -4,8 +4,22 @@
     {
       "name": "map-lab",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "dev", "map-lab"],
+      "runtimeArgs": [
+        "nx",
+        "dev",
+        "map-lab"
+      ],
       "port": 4200
+    },
+    {
+      "name": "game",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "nx",
+        "dev",
+        "game"
+      ],
+      "port": 4201
     }
   ]
 }
