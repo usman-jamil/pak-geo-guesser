@@ -3,7 +3,7 @@
 //   node tools/pipeline/build-city-labels.mjs
 //
 // Input   libs/data/candidates/cities.csv, places.csv; libs/data/sources/mountain-ranges.csv
-// Output  libs/data/assets/locations/cities.json, mountains.json, ranges.json
+// Output  libs/data/assets/locations/cities.json, mountains.json, ranges.json, districts.json
 //
 // This is a development aid for the map lab. The game is built from the curated
 // YAML, not from this file.
@@ -96,3 +96,14 @@ for (const r of rangeRows) {
 }
 writeFileSync(join(ROOT, 'libs/data/assets/locations/ranges.json'), JSON.stringify(ranges));
 console.log(`wrote ${ranges.length} mountain ranges`);
+
+// Districts: the label point is the centre of the district, computed with the candidates.
+const districtRows = parseCsv(readFileSync(join(ROOT, 'libs/data/candidates/districts.csv'), 'utf8'));
+const districts = [];
+for (const r of districtRows) {
+  const lat = Number(r.label_lat), lon = Number(r.label_lon), tier = Number(r.tier);
+  if (!r.name_ur || r.label_lat === '' || !Number.isFinite(lat) || !Number.isFinite(lon) || !(tier >= 1 && tier <= 4)) continue;
+  districts.push({ id: r.id, pcode: r.pcode, nameUr: r.name_ur, nameEn: r.name_en, lat, lon, tier, province: r.province, areaKm2: Number(r.area_km2) });
+}
+writeFileSync(join(ROOT, 'libs/data/assets/locations/districts.json'), JSON.stringify(districts));
+console.log(`wrote ${districts.length} districts`);

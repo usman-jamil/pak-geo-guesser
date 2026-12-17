@@ -17,7 +17,7 @@ import {
 import { placeLabels, type LabelBox } from './labels';
 import { kmPerPixel, maxZoom } from './zoom-limits';
 
-export type MapLayer = 'elevation' | 'lakes' | 'rivers' | 'roads' | 'provinceLines' | 'controlLine' | 'neighbours' | 'labels';
+export type MapLayer = 'elevation' | 'lakes' | 'rivers' | 'roads' | 'districtLines' | 'provinceLines' | 'controlLine' | 'neighbours' | 'labels';
 
 /** A named point drawn over the map. The game never passes these; the map lab does. */
 export interface MapLabel {
@@ -37,6 +37,10 @@ export interface MapLabel {
   marker?: 'dot' | 'triangle' | 'none';
   /** The label disappears once the zoom factor passes this value. Area names stop making sense close up. */
   maxZoom?: number;
+  /** Overrides the default text colour for this kind of label. */
+  color?: string;
+  /** Overrides the default font size in CSS pixels. */
+  fontSize?: number;
 }
 
 export interface MapView {
@@ -79,6 +83,7 @@ interface LayerPaths {
   /** One path per elevation band, lowest threshold first. */
   elevation: Path2D[];
   outline: Path2D;
+  districtLines: Path2D;
   provinceLines: Path2D;
   controlLine: Path2D;
   lakes: Path2D;
@@ -157,6 +162,13 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
     topology as never,
     units as never,
     (a, b) => a !== b && administered(a as never) && administered(b as never),
+  ) as unknown as GeoPermissibleObjects;
+  // Lines between districts of the same province. The game does not draw these
+  // while a question is open: they would turn a district question into "pick a cell".
+  const districtLine = mesh(
+    topology as never,
+    topology.objects.districts as never,
+    (a, b) => a !== b && props(a as never as GeometryObject<UnitProperties & { unit: string }>).unit === props(b as never as GeometryObject<UnitProperties & { unit: string }>).unit,
   ) as unknown as GeoPermissibleObjects;
   // The line between administered and non-administered parts of the outline.
   const controlLine = mesh(
@@ -252,6 +264,7 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
       land: toPath(land),
       elevation: elevationBands.map(toPath),
       outline: toPath(outlineLine),
+      districtLines: toPath(districtLine),
       provinceLines: toPath(provinceLine),
       controlLine: toPath(controlLine),
       lakes: toPath(geo.lakes),
@@ -327,6 +340,7 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
       ctx.fillStyle = style.lake;
       ctx.fill(paths.lakes, 'evenodd');
     }
+    if (show('districtLines')) stroke(paths.districtLines, style.districtLine, LINE_WIDTH.districtLine);
     if (show('provinceLines')) stroke(paths.provinceLines, style.provinceLine, LINE_WIDTH.provinceLine);
     if (show('controlLine')) {
       ctx.setLineDash([4 / k, 3 / k]);
@@ -457,7 +471,7 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
             : label.marker === 'triangle'
               ? { color: style.mountainLabel, size: 13 }
               : { color: style.label, size: 14 };
-        const state: LabelState = { label, element: makeLabelElement(label.text, look.color, look.size), width: 0, height: 0, x: 0, y: 0 };
+        const state: LabelState = { label, element: makeLabelElement(label.text, label.color ?? look.color, label.fontSize ?? look.size), width: 0, height: 0, x: 0, y: 0 };
         projectLabel(state);
         return state;
       });

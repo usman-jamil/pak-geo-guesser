@@ -7,6 +7,16 @@ export interface UnitProperties {
   administered: boolean;
 }
 
+/** A district. Its polygon is what a district question is scored against. */
+export interface DistrictProperties {
+  /** Boundary-data code, for example PAK.001.001.001. Matches `pcode` in the location list. */
+  id: string;
+  name: string;
+  /** Name of the province or territory the district belongs to. */
+  unit: string;
+  administered: boolean;
+}
+
 export interface ElevationProperties {
   /** Metres. The polygon covers all land at or above this elevation, so bands nest. */
   elevation: number;
@@ -31,6 +41,7 @@ export interface RoadProperties {
 /** The single TopoJSON file that holds every vector layer of the map. */
 export type MapTopology = Topology<{
   units: GeometryCollection<UnitProperties>;
+  districts: GeometryCollection<DistrictProperties>;
   elevation: GeometryCollection<ElevationProperties>;
   rivers: GeometryCollection<RiverProperties>;
   lakes: GeometryCollection<LakeProperties>;
@@ -58,6 +69,21 @@ export interface Mountain {
   /** Number of Wikipedia editions; a rough measure of how well known the peak is. */
   sitelinks: number;
   province: ProvinceSlug;
+}
+
+/** A district as compiled for the map lab. The point is only where its name is written. */
+export interface District {
+  id: string;
+  /** Matches `id` on the district polygon in the map data. */
+  pcode: string;
+  nameUr: string;
+  /** Development reference only; never shown to players. */
+  nameEn: string;
+  lat: number;
+  lon: number;
+  tier: 1 | 2 | 3 | 4;
+  province: ProvinceSlug;
+  areaKm2: number;
 }
 
 /** A mountain range. It is an area; the point is only where its name is written. */

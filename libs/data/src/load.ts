@@ -1,4 +1,4 @@
-import type { City, MapTopology, Mountain, MountainRange } from './types';
+import type { City, District, MapTopology, Mountain, MountainRange } from './types';
 
 /** Paths of the generated assets, relative to the site root they are served from. */
 export const ASSET_PATHS = {
@@ -6,6 +6,7 @@ export const ASSET_PATHS = {
   cities: 'locations/cities.json',
   mountains: 'locations/mountains.json',
   ranges: 'locations/ranges.json',
+  districts: 'locations/districts.json',
 } as const;
 
 export type ProgressListener = (loadedBytes: number, totalBytes: number | null) => void;
@@ -48,7 +49,7 @@ export function loadMapTopology(baseUrl: string, onProgress?: ProgressListener):
   return fetchJson<MapTopology>(joinUrl(baseUrl, ASSET_PATHS.map), onProgress);
 }
 
-function isPlace(value: unknown): value is City | Mountain | MountainRange {
+function isPlace(value: unknown): value is City | District | Mountain | MountainRange {
   if (typeof value !== 'object' || value === null) return false;
   const c = value as Record<string, unknown>;
   return (
@@ -80,4 +81,10 @@ export async function loadMountains(baseUrl: string): Promise<Mountain[]> {
 export async function loadMountainRanges(baseUrl: string): Promise<MountainRange[]> {
   const rows = await fetchJson<unknown>(joinUrl(baseUrl, ASSET_PATHS.ranges));
   return Array.isArray(rows) ? (rows.filter(isPlace) as MountainRange[]) : [];
+}
+
+/** Loads the district names used in the map lab. Malformed rows are dropped. */
+export async function loadDistricts(baseUrl: string): Promise<District[]> {
+  const rows = await fetchJson<unknown>(joinUrl(baseUrl, ASSET_PATHS.districts));
+  return Array.isArray(rows) ? (rows.filter(isPlace) as District[]) : [];
 }

@@ -1,21 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   loadCities,
+  loadDistricts,
   loadMapTopology,
   loadMountainRanges,
   loadMountains,
   type City,
+  type District,
   type MapTopology,
   type Mountain,
   type MountainRange,
 } from '@pkgeo/data';
 import { createPakistanMap, type MapLabel, type MapLayer, type MapPoint, type MapView, type PakistanMap } from '@pkgeo/map';
-import { LABEL_FONT_FAMILY, MOUNTAIN_TIER_MIN_ZOOM, RANGE_MAX_ZOOM, RANGE_TIER_MIN_ZOOM, TIER_MIN_ZOOM } from './lab-config';
+import {
+  DISTRICT_LABEL,
+  DISTRICT_TIER_MIN_ZOOM,
+  LABEL_FONT_FAMILY,
+  MOUNTAIN_TIER_MIN_ZOOM, 
+  RANGE_MAX_ZOOM,
+  RANGE_TIER_MIN_ZOOM,
+  TIER_MIN_ZOOM,
+} from './lab-config';
 
 const LAYERS: Array<{ id: MapLayer; name: string }> = [
   { id: 'labels', name: 'Place names' },
   { id: 'neighbours', name: 'Neighbour names' },
   { id: 'provinceLines', name: 'Province lines' },
+  { id: 'districtLines', name: 'District lines' },
   { id: 'controlLine', name: 'Line of Control' },
   { id: 'elevation', name: 'Elevation bands' },
   { id: 'rivers', name: 'Rivers' },
@@ -23,7 +34,10 @@ const LAYERS: Array<{ id: MapLayer; name: string }> = [
   { id: 'roads', name: 'Roads' },
 ];
 
-type Loaded = { topology: MapTopology; cities: City[]; mountains: Mountain[]; ranges: MountainRange[] };
+type Loaded = { topology: MapTopology; cities: City[]; districts: District[]; mountains: Mountain[]; ranges: MountainRange[] };
+
+/** Layers that start switched off: district lines are for checking the data, not the default view. */
+const INITIALLY_HIDDEN: MapLayer[] = ['districtLines'];
 
 export function App() {
   const [data, setData] = useState<Loaded | null>(null);
@@ -33,8 +47,8 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     const base = import.meta.env.BASE_URL;
-    Promise.all([loadMapTopology(base, (loaded, total) => !cancelled && setProgress({ loaded, total })), loadCities(base), loadMountains(base), loadMountainRanges(base)])
-      .then(([topology, cities, mountains, ranges]) => !cancelled && setData({ topology, cities, mountains, ranges }))
+    Promise.all([loadMapTopology(base, (loaded, total) => !cancelled && setProgress({ loaded, total })), loadCities(base), loadDistricts(base), loadMountains(base), loadMountainRanges(base)])
+      .then(([topology, cities, districts, mountains, ranges]) => !cancelled && setData({ topology, cities, districts, mountains, ranges }))
       .catch((e: unknown) => !cancelled && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       cancelled = true;
@@ -53,16 +67,17 @@ export function App() {
   return <Lab {...data} />;
 }
 
-function Lab({ topology, cities, mountains, ranges }: Loaded) {
+function Lab({ topology, cities, districts, mountains, ranges }: Loaded) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<PakistanMap | null>(null);
   const [view, setView] = useState<MapView | null>(null);
   const [cursor, setCursor] = useState<MapPoint | null>(null);
-  const [hidden, setHidden] = useState<ReadonlySet<MapLayer>>(new Set());
+  const [hidden, setHidden] = useState<ReadonlySet<MapLayer>>(new Set(INITIALLY_HIDDEN));
   const [english, setEnglish] = useState(false);
   const [showCities, setShowCities] = useState(true);
   const [showMountains, setShowMountains] = useState(true);
   const [showRanges, setShowRanges] = useState(true);
+  const [showDistricts, setShowDistricts] = useState(false);
 
   const labels = useMemo<MapLabel[]>(() => {
     const cityLabels: MapLabel[] = cities
@@ -101,12 +116,25 @@ function Lab({ topology, cities, mountains, ranges }: Loaded) {
         maxZoom: RANGE_MAX_ZOOM,
         marker: 'none',
       }));
-    return [...cityLabels, ...rangeLabels, ...mountainLabels];
-  }, [cities, mountains, ranges, english, showCities, showMountains, showRanges]);
+    const districtLabels: MapLabel[] = districts
+      .filter(() => showDistricts)
+      .map((d) => ({
+        id: d.id,
+        lon: d.lon,
+        lat: d.lat,
+        text: english ? d.nameEn : d.nameUr,
+        // District names give way to everything else.
+        priority: d.tier * 1e9 + 8e8,
+        minZoom: DISTRICT_TIER_MIN_ZOOM[d.tier],
+        marker: 'none',
+        ...DISTRICT_LABEL,
+      }));
+    return [...cityLabels, ...rangeLabels, ...mountainLabels, ...districtLabels];
+  }, [cities, districts, mountains, ranges, english, showCities, showMountains, showRanges, showDistricts]);
 
   useEffect(() => {
     if (!host.current) return;
-    const instance = createPakistanMap(host.current, topology, { fontFamily: LABEL_FONT_FAMILY });
+    const instance = createPakistanMap(host.current, topology, { fontFamily: LABEL_FONT_FAMILY, hiddenLayers: INITIALLY_HIDDEN });
     map.current = instance;
     const stop = instance.onViewChange(setView);
     return () => {
@@ -158,6 +186,10 @@ function Lab({ topology, cities, mountains, ranges }: Loaded) {
         <label>
           <input type="checkbox" checked={showRanges} onChange={(e) => setShowRanges(e.target.checked)} />
           Mountain ranges
+        </label>
+        <label>
+          <input type="checkbox" checked={showDistricts} onChange={(e) => setShowDistricts(e.target.checked)} />
+          Districts
         </label>
         <label>
           <input type="checkbox" checked={english} onChange={(e) => setEnglish(e.target.checked)} />

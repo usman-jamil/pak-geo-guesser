@@ -25,7 +25,7 @@ The map lab opens at `http://localhost:4200`. It shows the map with elevation ba
 ## Features
 
 - Unlabelled vector map of Pakistan showing the border, province lines, rivers, lakes, roads and mountains as elevation bands. No raster or satellite imagery.
-- Version 1 asks about 257 cities (from the 2023 census) and 227 places, 484 entries in all: heritage sites, monuments, mountains, lakes, dams and national parks.
+- Version 1 asks about 276 cities (from the 2023 census, plus hand-picked towns), 227 places and 156 districts, 659 entries in all: heritage sites, monuments, mountains, lakes, dams and national parks.
 - Scoring by kilometres off. Every location is a circle, so a tap inside a city counts as 0 km.
 - 10 questions per game by default (5 or 20 optional), chosen by quota across categories, difficulty tiers and provinces.
 - A game covers all of Pakistan, or one region you want to improve in (Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, Gilgit-Baltistan, Azad Jammu and Kashmir).

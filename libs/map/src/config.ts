@@ -28,6 +28,7 @@ export interface MapStyle {
   river: string;
   roadMajor: string;
   roadMinor: string;
+  districtLine: string;
   provinceLine: string;
   controlLine: string;
   outline: string;
@@ -50,6 +51,7 @@ export const DEFAULT_STYLE: MapStyle = {
   river: '#7fb6dc',
   roadMajor: '#c98b5e',
   roadMinor: '#dcc3a4',
+  districtLine: '#b3ad9d',
   provinceLine: '#8d8778',
   controlLine: '#b0534a',
   outline: '#3f3a33',
@@ -66,6 +68,7 @@ export const DEFAULT_STYLE: MapStyle = {
 /** Line widths in CSS pixels. They stay constant on screen at every zoom. */
 export const LINE_WIDTH = {
   outline: 1.6,
+  districtLine: 0.6,
   provinceLine: 1,
   controlLine: 1,
   riverMajor: 1.8,

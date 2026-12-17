@@ -17,7 +17,7 @@ It is a hobby project. Keep everything simple and static.
 
 1. **Static site only.** No backend, no serverless functions, no database, no analytics service, no sign-in, no leaderboard, no adverts.
 2. **Urdu only in the product.** Every string the player can see is Urdu: interface, place names, neighbouring-country labels, share messages, share pages, credits. Code, comments, commit messages and these docs stay in English. **One exception:** on the credits screen, proper names that have no Urdu form (library names, author names, licence identifiers such as `CC BY-SA 4.0`) stay in Latin script. The headings and sentences around them are Urdu.
-3. **The map shows no place names.** The only labels are the four neighbouring countries, in Urdu: ایران، افغانستان، چین، بھارت. Province lines are drawn, but provinces are not labelled.
+3. **The map shows no place names.** The only labels are the four neighbouring countries, in Urdu: ایران، افغانستان، چین، بھارت. Province lines are drawn, but provinces are not labelled. **District lines are never drawn in the game**: they crowd the map and would turn a district question into picking a cell. Only the asked district's outline is shown, in the answer reveal. The map lab can draw them as a development aid.
 4. **The map is pure vector. No raster images, no satellite imagery.** It shows the national border, province lines, rivers, lakes, roads, and mountains as vector elevation bands (tinted polygons). There is no relief image.
 5. **Nothing is drawn outside Pakistan's border** except the neighbour labels. Outside the border is a flat colour. Taps outside the border are ignored.
 6. **The border follows the official Survey of Pakistan map** (the broader depiction, including all of Jammu and Kashmir, Junagadh and Sir Creek). Playable locations only exist in territory Pakistan administers.
@@ -28,8 +28,8 @@ It is a hobby project. Keep everything simple and static.
 
 ## Version 1 scope
 
-- **Asked:** cities and places. Nothing else. Version 1 uses the **full candidate list: 257 cities and 227 places, 484 entries**, less any further row a reviewer drops.
-- **Not asked in v1:** rivers, roads, provinces, districts, and towns below 50,000. Rivers, roads and province lines are still drawn on the map as reference.
+- **Asked:** cities, places and districts. Nothing else. Version 1 uses the **full candidate list: 276 cities, 227 places and 156 districts, 659 entries**, less any further row a reviewer drops.
+- **Not asked in v1:** rivers, roads, provinces, and towns below 50,000 other than the hand-picked extras. Rivers, roads and province lines are still drawn on the map as reference.
 - **Version 2:** a larger list (smaller census towns, district headquarters, more places) as extra difficulty levels. Rivers and roads may return with their own scoring rules.
 
 ## Game rules
@@ -49,12 +49,15 @@ It is a hobby project. Keep everything simple and static.
 |---|---|
 | `city` | Cities (Wikidata type "city") |
 | `place` | Heritage sites, monuments, forts, mosques, archaeological sites, mountains and passes, lakes, dams, national parks |
+| `district` | Districts of the four provinces, Gilgit-Baltistan and Azad Kashmir. Always named with the word ضلع (ضلع کوئٹہ), so a district is never mistaken for the city it is named after |
 
-Different categories may use different scoring algorithms later. In v1 both use the one circle rule below.
+Cities and places use the circle rule below. Districts are areas and use their real boundary.
 
 ### Scoring
 
 Every location is a **circle**: a centre point and a radius. Distance is the great-circle distance in kilometres from the tap to the circle: **0 km inside, otherwise to the edge.** There are no city polygons; they are too costly to source and a circle is good enough for a game.
+
+**Districts are the exception: a district is scored against its boundary polygon**, 0 km inside and otherwise the distance to the nearest edge. The polygons are the `districts` object in the map file, matched to the location list by `pcode`. Points and the hint work the same way as for circles.
 
 | Circle | Used for |
 |---|---|
@@ -74,18 +77,26 @@ Every location is a **circle**: a centre point and a radius. Distance is the gre
 
 ### Question selection
 
-Selection is by quota, not by raw frequency, so the skew in the data does not decide the game. Quotas scale with the question count; for 10 questions:
+Selection is by quota, not by raw frequency, so the skew in the data does not decide the game. The quotas are a table in config, one row per game length, so each length can be tuned on its own:
+
+| Questions | Cities | Places | Districts | Easy | Medium | Hard | Expert | Max per province |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 3 | 1 | 1 | 2 | 2 | 1 | 0 | 2 |
+| 10 | 5 | 3 | 2 | 4 | 3 | 2 | 1 | 4 |
+| 20 | 10 | 6 | 4 | 8 | 6 | 4 | 2 | 8 |
+
+The rules behind the table:
 
 | Axis | Rule |
 |---|---|
-| Category | 6 cities, 4 places |
-| Tier | 4 easy, 3 medium, 2 hard, 1 expert. If a tier runs out, its slots go to the nearest tier |
-| Province | Inside each category-and-tier slot, weight each candidate by `1 / sqrt(n)` where `n` is the number of candidates from its province; at most 4 questions per province per game |
+| Category | Half cities, 30% places, 20% districts. If a category runs out (a single-region game), its slots go to the other categories |
+| Tier | 40% easy, 30% medium, 20% hard, 10% expert; a 5-question game has no expert question. If a tier runs out, its slots go to the nearest tier |
+| Province | Inside each category-and-tier slot, weight each candidate by `1 / sqrt(n)` where `n` is the number of candidates from its province; capped per game as in the table |
 
-- No repeats inside a game.
+- No repeats inside a game. A district and the city it is named after are never both asked in one game.
 - Tiers are derived by script and can be overridden per entry in the YAML. A city's tier is the better of its population tier (1 million, 300,000 and 100,000 as the cut-offs) and its Wikipedia-edition tier (60, 35 and 20). A place's tier uses editions only (50, 30 and 18).
 - **Duplicate names:** if two entries share an Urdu name, the province is always shown under the name for both, at no cost. Where both are in the same province, the smaller one keeps its district in its name instead: Sahiwal in Sargodha District is ساہیوال، سرگودھا. Such names are listed in `libs/data/sources/name-qualifiers-kept.csv` so the script does not flag them for trimming.
-- **Single-region games:** the pool is that region's entries and the province rule is dropped. A question count is only offered if the region has at least twice that many entries. If a tier runs out, its remaining slots go to the nearest tier.
+- **Single-region games:** the pool is that region's entries and the province rule is dropped. A question count is only offered if the region has at least twice that many entries. If a category or a tier runs out, its remaining slots go to the nearest tier.
 - The map opens fitted to the chosen region; panning and zooming still cover the whole country.
 - The quotas and weights live in the same config module as the scoring constants.
 
@@ -141,7 +152,7 @@ Commands:
 | `npm run data:candidates` | Rebuilds the candidate lists |
 | `npm run data:elevation` | Downloads elevation tiles (once) and builds the raw band polygons; run before `data:map` |
 | `npm run data:map` | Rebuilds `libs/data/assets/map/pakistan.topo.json` |
-| `npm run data:cities` | Rebuilds the city, mountain and mountain range lists the map lab labels |
+| `npm run data:cities` | Rebuilds the city, district, mountain and mountain range lists the map lab labels |
 
 Workspace notes:
 
@@ -154,6 +165,7 @@ Workspace notes:
 
 - **It shows city and mountain names; the game never does.** Names are passed to the map as labels, which is an option of `libs/map` that `apps/game` must not use for cities (hard rule 3).
 - **Names appear by tier as you zoom in.** `TIER_MIN_ZOOM` in `apps/map-lab/src/lab-config.ts` sets the zoom at which each tier starts to appear (tier 1 at 1x, tier 2 at 1.8x, tier 3 at 3.5x, tier 4 at 6x). Where two names would overlap, the better-known city (lower tier, then larger population) keeps its name and the other shows only a dot.
+- **Districts can be switched on**: "District lines" draws the boundaries and "Districts" writes the names (small, grey-brown, lowest priority, from 2x by tier: `DISTRICT_TIER_MIN_ZOOM`). Both start off.
 - **Mountains are named too**, with a triangle marker and a brown label. They use `MOUNTAIN_TIER_MIN_ZOOM` (1x, 2.5x, 5x, 8x) and yield to a city of the same tier. There are 61 peaks.
 - **Mountain ranges are named as areas.** The 18 ranges in `libs/data/sources/mountain-ranges.csv` are hand-placed: the point is only where the name is written, not a location to score. Their names are larger, green, centred on the point, and have no marker. They appear by tier (`RANGE_TIER_MIN_ZOOM`: 1x, 2x, 4x), yield to a city of the same tier but beat a single peak, and disappear past `RANGE_MAX_ZOOM` (12x), where an area name no longer points at anything. Seven of the Urdu range names are marked `ai` in that file and need review.
 
@@ -170,7 +182,7 @@ Elevation is a hint, not a feature: the player should be able to tell where the 
 | Layer | Now | Target |
 |---|---|---|
 | Outline | Union of the UN OCHA units: Pakistan plus all of Jammu and Kashmir. Not yet checked against the Survey of Pakistan map; no Junagadh, no Sir Creek correction; islands under 60 km² dropped | Corrected official outline |
-| Province lines | UN OCHA, simplified to 12% of vertices | Same source |
+| Province and district lines | UN OCHA districts, simplified to 12% of vertices. Provinces are the districts dissolved, so both sets of lines share the same arcs | Same source, checked against the current district list |
 | Line of Control | Drawn dashed, as the line between administered and non-administered units; can be switched off | Decide whether the game shows it |
 | Rivers, lakes, roads | Natural Earth 10m (7 rivers, 4 lakes, sparse roads), because `osmium` is not installed | OpenStreetMap extracts |
 | Elevation bands | Five nested bands (at or above 500, 1,000, 2,000, 3,000 and 4,500 m) built from open Terrain Tiles at about 1.1 km per pixel, blurred and simplified. Built in Node with `d3-contour`, so GDAL is not needed | Decide whether to keep this source or switch to Copernicus; at this scale the result is the same |
@@ -179,7 +191,7 @@ Layout inside `libs/data`:
 
 ```
 libs/data/
-  sources/      small hand-maintained inputs: census populations, extra cities, Urdu names, coordinate fixes, dropped items, kept name qualifiers, mountain ranges (committed)
+  sources/      small hand-maintained inputs: census populations, extra cities, Urdu names, coordinate fixes, dropped items, kept name qualifiers, district items, mountain ranges (committed)
   candidates/   generated review lists with an issues column (committed)
   locations/    curated YAML, one file per category (source of truth)
   raw/          large downloaded sources (not committed)
@@ -272,9 +284,12 @@ Inclusion rules for v1:
 
 | Category | Rule | Current count |
 |---|---|---|
-| `city` | Listed in the 2023 census with a population above 50,000 (`census-2023-cities.csv`, 235 rows), **or** listed by hand in `extra-cities.csv` as well known but outside that list (24 rows: Gilgit-Baltistan and Azad Kashmir towns, hill stations, border and coastal towns) | 257 after review drops, all in v1 |
+| `city` | Listed in the 2023 census with a population above 50,000 (`census-2023-cities.csv`, 235 rows), **or** listed by hand in `extra-cities.csv` as well known but outside that list (43 rows: Gilgit-Baltistan and Azad Kashmir towns, hill stations, border and coastal towns, and the Balochistan district headquarters the census cut-off leaves out) | 276 after review drops, all in v1 |
+| `district` | Every district in the UN OCHA boundary file that lies in administered territory and has a Wikidata district item (`district-wikidata.csv`). Left out: the six districts of Karachi, which are parts of one city, and Islamabad, which is already a city | 156, all in v1 |
 | `place` | Has a heritage flag (`her`), **or** is a mountain, pass, glacier, valley, lake, dam, park, desert, island, fort, mosque, shrine, archaeological site or monument with at least 10 Wikipedia editions | 227, all in v1 |
 
+- **Districts.** The script writes `libs/data/candidates/districts.csv` from `pak_admin3.geojson` (unzip it from the same download into `libs/data/raw/ocha/`). `libs/data/sources/district-wikidata.csv` ties each boundary district to its Wikidata item, which supplies the Urdu name; 26 were matched by hand because the spellings differ and carry a note. A district's tier is that of the city it is named after, otherwise 3 or 4 by Wikipedia editions. The `label_lat`/`label_lon` point is only where the name is written. Districts are created and split often: check the list against the current official one before release.
+- **Balochistan** had 23 cities because most of its district headquarters are below 50,000. Fifteen headquarters and four other well-known towns (Bela, Gadani, Mach, Nok Kundi) were added as extras, giving 42. Four headquarters are not in the Wikidata pull and are still missing: Duki, Killa Abdullah, Kohlu and Sherani.
 - The boundary file is not committed. Download `pak_admin_boundaries.geojson.zip` from the "Pakistan - Subnational Administrative Boundaries" dataset on the Humanitarian Data Exchange (`data.humdata.org/dataset/cod-ab-pak`, licence CC BY-IGO) and unzip `pak_admin1.geojson` into `libs/data/raw/ocha/`. Without it the script warns, uses a bounding box and leaves the province of places blank. In this dataset level 2 is divisions and level 3 is districts.
 - A reviewer removes an entry by adding its Wikidata ID and a reason to `libs/data/sources/dropped.csv`; the script then leaves it out of both lists. The census file itself stays faithful to its source. Dropped so far: Gujranwala Cantonment and Taxila Cantonment, whose circles overlap their parent cities. Wah Cantonment is a city in its own right and stays.
 - Wrong or missing Wikidata coordinates are corrected in `libs/data/sources/coordinate-fixes.csv` (`wikidata`, `lat`, `lon`, `reason`), which the script applies to cities and places alike. Never edit coordinates in the generated candidate files.
@@ -291,8 +306,8 @@ Schema for one entry:
 
 ```yaml
 - id: city-multan              # stable slug, ASCII
-  category: city               # city | place
-  kind: city                   # city | mountain | pass | glacier | valley | lake | dam | park | desert | island | fort | mosque | shrine | archaeological | monument | heritage
+  category: city               # city | place | district (a district has `pcode` and `area_km2` instead of `radius_km`)
+  kind: city                   # city | district | mountain | pass | glacier | valley | lake | dam | park | desert | island | fort | mosque | shrine | archaeological | monument | heritage
   name_ur: ملتان
   name_ur_source: wikidata     # wikidata | ai
   name_en: Multan              # development reference only; never shown to players

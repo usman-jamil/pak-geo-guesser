@@ -3,13 +3,13 @@
 //   node tools/pipeline/build-map-data.mjs
 //
 // Inputs (all under libs/data/raw, not committed; see CLAUDE.md for downloads)
-//   ocha/pak_admin1.geojson                          UN OCHA first-level units
+//   ocha/pak_admin3.geojson                          UN OCHA districts; provinces are built from them
 //   naturalearth/ne_10m_rivers_lake_centerlines/     PROVISIONAL rivers
 //   naturalearth/ne_10m_lakes/                       PROVISIONAL lakes
 //   naturalearth/ne_10m_roads/                       PROVISIONAL roads
 //   build/elevation-raw.geojson                      from build-elevation.mjs (run that first)
 // Output
-//   libs/data/assets/map/pakistan.topo.json          objects: units, elevation, rivers, lakes, roads
+//   libs/data/assets/map/pakistan.topo.json          objects: units, districts, elevation, rivers, lakes, roads
 //
 // PROVISIONAL: the outline is the union of the OCHA units (Pakistan plus all of Jammu
 // and Kashmir). It has not been corrected against the Survey of Pakistan map and lacks
@@ -28,7 +28,7 @@ const OUT = join(ROOT, 'libs/data/assets/map/pakistan.topo.json');
 mkdirSync(TMP, { recursive: true });
 
 // Tunable.
-const UNIT_SIMPLIFY = '12%'; // share of vertices kept on province and outline borders
+const UNIT_SIMPLIFY = '12%'; // share of vertices kept on district, province and outline borders
 const MIN_ISLAND_AREA = '60km2'; // drops the many tiny delta islands that render as a dark blot
 const ELEVATION_SIMPLIFY = '18%'; // elevation bands are soft shapes; they tolerate heavy simplification
 const ELEVATION_MIN_AREA = '150km2'; // drops specks and pinholes from the bands
@@ -38,13 +38,20 @@ const QUANTIZATION = 100000;
 const run = (cmd) => mapshaper.runCommands(cmd);
 const q = (p) => `"${p}"`;
 
-// 1. Units: keep one name field, mark administered territory, simplify with shared borders intact.
+// 1. Districts: the finest boundaries. Simplify once, with shared borders intact.
 await run(
-  `-i ${q(join(RAW, 'ocha/pak_admin1.geojson'))} ` +
-    `-each "name = adm1_name, administered = adm1_name != 'Jammu and Kashmir' && adm1_name != 'Siachen Glacier'" ` +
-    `-filter-fields name,administered ` +
+  `-i ${q(join(RAW, 'ocha/pak_admin3.geojson'))} ` +
+    `-each "id = adm3_pcode, name = adm3_name, unit = adm1_name, administered = adm1_name != 'Jammu and Kashmir' && adm1_name != 'Siachen Glacier'" ` +
+    `-filter-fields id,name,unit,administered ` +
     `-simplify weighted ${UNIT_SIMPLIFY} keep-shapes -filter-islands min-area=${MIN_ISLAND_AREA} -clean ` +
-    `-o ${q(join(TMP, 'units.geojson'))} force`,
+    `-o ${q(join(TMP, 'districts.geojson'))} force`,
+);
+
+// 1b. Units (provinces and territories) are the districts dissolved, so province
+// lines and district lines are the very same arcs and can never drift apart.
+await run(
+  `-i ${q(join(TMP, 'districts.geojson'))} -dissolve unit copy-fields=administered ` +
+    `-each "name = unit" -filter-fields name,administered -o ${q(join(TMP, 'units.geojson'))} force`,
 );
 
 // 2. Outline: every unit dissolved into one shape. Everything else is clipped to it.
@@ -80,7 +87,7 @@ await run(
 
 // 5. One topology, so shared borders are stored once.
 await run(
-  `-i ${['units', 'elevation', 'rivers', 'lakes', 'roads'].map((n) => q(join(TMP, `${n}.geojson`))).join(' ')} combine-files ` +
+  `-i ${['units', 'districts', 'elevation', 'rivers', 'lakes', 'roads'].map((n) => q(join(TMP, `${n}.geojson`))).join(' ')} combine-files ` +
     `-o ${q(OUT)} format=topojson quantization=${QUANTIZATION} force`,
 );
 console.log(`wrote ${OUT} (${Math.round(statSync(OUT).size / 1024)} KB)`);

@@ -6,6 +6,8 @@
 //   pkgeo-wikidata.json                         raw Wikidata pull (untrusted input)
 //   libs/data/sources/census-2023-cities.csv    2023 census cities above 50,000
 //   libs/data/sources/extra-cities.csv          well-known cities the census list lacks
+//   libs/data/sources/district-wikidata.csv     which Wikidata item each boundary district is
+//   libs/data/raw/ocha/pak_admin3.geojson       UN OCHA district boundaries (not committed)
 //   libs/data/sources/name-qualifiers-kept.csv  names that keep a district or province on purpose
 //   libs/data/sources/dropped.csv               items a reviewer removed, with the reason
 //   libs/data/sources/coordinate-fixes.csv      corrections for missing or wrong coordinates
@@ -18,6 +20,7 @@
 // Outputs
 //   libs/data/candidates/cities.csv
 //   libs/data/candidates/places.csv
+//   libs/data/candidates/districts.csv
 //   libs/data/candidates/urdu-names-todo.yaml   names that still need an Urdu form
 //
 // The outputs are for human review. Rows carry an `issues` column; nothing here
@@ -38,6 +41,8 @@ const CITY_DENSITY_PER_KM2 = 10000; // assumed urban density used to size city c
 const PLACE_MIN_SITELINKS = 10;
 const V1_MAX_CITY_TIER = 4; // version 1 uses every tier; lower this to hold tiers back
 const EXTRA_CITY_MAX_TIER = 3; // hand-picked extras are well known by definition
+const DISTRICT_FALLBACK_TIER_SITELINKS = 21; // a district with no same-named city is tier 3 at or above this, else tier 4
+const CITY_DISTRICT_DIVISIONS = new Set(['Karachi']); // districts that are parts of one city are not asked
 const CLUSTER_KM = 10; // places closer than this to a better-known place are flagged (kept, not merged)
 
 const BORDER_TOLERANCE_KM = 5; // peaks and passes on the border may sit just outside a polygon
@@ -417,19 +422,85 @@ for (const p of places) {
   p.issues = p._issues.join('; ');
 }
 
+// ---- Districts ---------------------------------------------------------------
+
+// A district is an area: it is scored against its real boundary (0 km inside,
+// otherwise distance to the edge). The point kept here is only where its name is
+// written on the map.
+const districts = [];
+const districtsSkipped = [];
+const districtFile = join(ROOT, 'libs/data/raw/ocha/pak_admin3.geojson');
+if (existsSync(districtFile)) {
+  const features = new Map(JSON.parse(readFileSync(districtFile, 'utf8')).features.map((f) => [f.properties.adm3_pcode, f]));
+  const cityTierByName = new Map(cities.filter((c) => c.tier).map((c) => [c.name_en.toLowerCase(), c.tier]));
+
+  // Area-weighted centroid of the largest outer ring; good enough to place a name.
+  const labelPoint = (geometry) => {
+    const polygons = geometry.type === 'MultiPolygon' ? geometry.coordinates : [geometry.coordinates];
+    let best = null;
+    for (const [ring] of polygons) {
+      let area = 0, cx = 0, cy = 0;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const cross = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+        area += cross; cx += (ring[j][0] + ring[i][0]) * cross; cy += (ring[j][1] + ring[i][1]) * cross;
+      }
+      if (area !== 0 && (!best || Math.abs(area) > Math.abs(best.area))) best = { area, lon: cx / (3 * area), lat: cy / (3 * area) };
+    }
+    return best;
+  };
+
+  for (const row of parseCsv(readFileSync(join(ROOT, 'libs/data/sources/district-wikidata.csv'), 'utf8'))) {
+    const feature = features.get(row.pcode);
+    const province = ADMINISTERED[row.unit];
+    if (!feature || !province) continue;
+    if (CITY_DISTRICT_DIVISIONS.has(row.division)) { districtsSkipped.push(`${row.name_en} (part of ${row.division} city)`); continue; }
+    const r = row.wikidata ? byQid.get(row.wikidata) : undefined;
+    if (!r) { districtsSkipped.push(`${row.name_en} (${row.note || 'no Wikidata item'})`); continue; }
+    if (dropped.has(row.wikidata)) continue;
+    const issues = [];
+    if (row.note) issues.push(`source: ${row.note.replaceAll(';', ',')}`);
+    const named = urduName(r, issues);
+    // Wikidata writes "ضلع X", "X ضلع" or just "X". The game always shows "ضلع X",
+    // so a district can never be mistaken for the city it is named after.
+    const bare = named.name_ur.replace(/^ضلع\s+/, '').replace(/\s+ضلع$/, '').trim();
+    const english = (r.en || row.name_en).replace(/\s+District$/i, '');
+    const sl = sitelinks(r);
+    const point = labelPoint(feature.geometry);
+    districts.push({
+      id: uniqueId('district', english, row.wikidata),
+      wikidata: row.wikidata,
+      pcode: row.pcode,
+      name_en: english,
+      name_ur: bare ? `ضلع ${bare}` : '',
+      name_ur_source: named.name_ur_source,
+      province,
+      division: row.division,
+      area_km2: Math.round(feature.properties.area_sqkm),
+      label_lat: point ? Math.round(point.lat * 1e4) / 1e4 : '',
+      label_lon: point ? Math.round(point.lon * 1e4) / 1e4 : '',
+      // As well known as the city it is named after; otherwise by Wikipedia editions.
+      tier: cityTierByName.get(english.toLowerCase()) ?? cityTierByName.get(row.name_en.toLowerCase()) ?? (sl >= DISTRICT_FALLBACK_TIER_SITELINKS ? 3 : 4),
+      sitelinks: sl,
+      issues: issues.join('; '),
+    });
+  }
+} else console.warn('WARNING: district boundaries not found; no district candidates written.');
+
 // ---- Write -------------------------------------------------------------------
 
 const cityColumns = ['id', 'wikidata', 'name_en', 'name_ur', 'name_ur_source', 'province', 'lat', 'lon', 'population_2023', 'radius_km', 'tier', 'release', 'sitelinks', 'origin', 'image_file', 'image_license', 'image_author', 'issues'];
 const placeColumns = ['id', 'wikidata', 'name_en', 'name_ur', 'name_ur_source', 'kind', 'heritage', 'province', 'lat', 'lon', 'radius_km', 'tier', 'sitelinks', 'near_better_known', 'inside_city', 'types', 'image_file', 'image_license', 'image_author', 'issues'];
 writeFileSync(join(ROOT, 'libs/data/candidates/cities.csv'), toCsv(cityColumns, cities));
 writeFileSync(join(ROOT, 'libs/data/candidates/places.csv'), toCsv(placeColumns, places));
+const districtColumns = ['id', 'wikidata', 'pcode', 'name_en', 'name_ur', 'name_ur_source', 'province', 'division', 'area_km2', 'label_lat', 'label_lon', 'tier', 'sitelinks', 'issues'];
+writeFileSync(join(ROOT, 'libs/data/candidates/districts.csv'), toCsv(districtColumns, districts));
 
 // ---- Urdu names still to do ---------------------------------------------------
 
 // One entry per row whose Urdu name is missing, not in Urdu script, or carries a
 // qualifier to trim. The translator fills in `name_ur`; everything else is context.
 const todo = [];
-for (const row of [...cities.filter((c) => c.wikidata && byQid.has(c.wikidata)), ...places]) {
+for (const row of [...cities.filter((c) => c.wikidata && byQid.has(c.wikidata)), ...places, ...districts]) {
   const issues = row.issues ?? '';
   const missing = /urdu-name-(missing|not-urdu)/.test(issues);
   const trim = /urdu-name-has-qualifier/.test(issues);
@@ -439,7 +510,7 @@ for (const row of [...cities.filter((c) => c.wikidata && byQid.has(c.wikidata)),
     id: row.id,
     wikidata: row.wikidata,
     name_en: row.name_en,
-    kind: row.kind ?? 'city',
+    kind: row.kind ?? (row.pcode ? 'district' : 'city'),
     province: row.province,
     description: r.desc ?? '',
     task: missing ? 'transliterate' : 'trim',
@@ -494,3 +565,11 @@ console.log('  by province', tally(places, 'province'));
 console.log('  standalone by province', tally(places.filter((p) => !p.near_better_known), 'province'));
 console.log(`  rejected, not in administered territory (${rejected.length}):`, rejected.join(', '));
 console.log('  issues', issueTally(places));
+console.log(`districts: ${districts.length}`);
+console.log('  by tier', tally(districts, 'tier'));
+console.log('  by province', tally(districts, 'province'));
+console.log('  issues', issueTally(districts));
+console.log(`  not asked (${districtsSkipped.length}):`, districtsSkipped.join(', '));
+const total = (slug) => [cities, places, districts].map((list) => list.filter((e) => e.province === slug).length);
+console.log('entries per province [cities, places, districts]:');
+for (const slug of Object.values(ADMINISTERED)) console.log(`  ${slug}: ${total(slug).join(', ')}`);

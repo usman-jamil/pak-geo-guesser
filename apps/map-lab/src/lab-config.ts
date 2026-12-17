@@ -31,4 +31,14 @@ export const RANGE_TIER_MIN_ZOOM: Record<City['tier'], number> = {
 /** Range names are hidden past this zoom: close up, an area name no longer points at anything. */
 export const RANGE_MAX_ZOOM = 12;
 
+/** Districts: the zoom at which each tier's name appears. They are the lowest priority names. */
+export const DISTRICT_TIER_MIN_ZOOM: Record<City['tier'], number> = {
+  1: 2,
+  2: 3,
+  3: 4,
+  4: 5,
+};
+
+export const DISTRICT_LABEL = { color: '#7a6f5a', fontSize: 12 };
+
 export const LABEL_FONT_FAMILY = "'Noto Nastaliq Urdu', serif";
