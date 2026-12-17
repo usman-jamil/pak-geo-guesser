@@ -2,7 +2,7 @@
 
 Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
 
-**State of the build.** All three libraries and both apps exist. `apps/game` is playable end to end and `npm run build` produces the static site with its share pages. Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), pre-compression and the deploy step, the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
+**State of the build.** All three libraries and both apps exist. `apps/game` is playable end to end and `npm run build` produces the static site with its share pages. Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the first deploy (the workflow and setup guide exist but have not been run), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
 
 ## What this is
 
@@ -174,6 +174,7 @@ Workspace notes:
 - `Play.tsx` mounts the map from `libs/map` and never draws on it. It uses three things the map library offers for the game: `onTap` (a tap that was not a pan or pinch), `setMarks` (the pin, and after an answer the real circle or district outline with a line between them) and `focus` (fit a region, or the pin and the answer).
 - Scoring and selection come from `libs/geo-core`. District polygons are read from the map file in `geometry.ts` and passed to the distance function.
 - All player-visible text is in `strings.ts` and `share-strings.json`. It was written by a model and needs a native reader before release.
+- **Icon:** `apps/game/src/assets/icon.svg` (a green pin with a cream outline on a green terrain tile) is the favicon, the mark at the top of the home screen and the mark in the top-right corner of the play screen. `icon-maskable.svg` is the full-bleed version for home-screen icons. The build writes `favicon.ico`, `apple-touch-icon.png` and `share/icon.svg` from them.
 - `scorecard.ts` draws the share image on a canvas; it is the only canvas text in the product.
 - The Line of Control is drawn in the game for now; see "Open questions".
 
@@ -373,7 +374,10 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 - The static website's 404 document is shared with the team website. Do not rely on it; every game URL must resolve to a real file.
 - Pre-compress map data at build time and upload with the correct `Content-Encoding`, because Front Door only compresses certain types and sizes.
 - Hashed asset file names with long cache lifetimes; short lifetime for `index.html` and the service worker.
-- Deploy with one upload command or a GitHub Action, scoped to the `geo/` prefix. Any step that deletes stale files must be limited to that prefix. Only `apps/game` is deployed; `apps/map-lab` is a development tool.
+- **Deploy:** `.github/workflows/deploy-game.yml` builds on every pull request and deploys on every push to `main`, once the setup in `deploy/azure-setup.md` is done. It gzips the map data and location lists itself and uploads them with `Content-Encoding: gzip`.
+- **This repository is public and the team website's is private.** Never commit the real names or IDs of the Azure resources: they are secrets of the GitHub `production` environment, and the docs use placeholders.
+- The team website's own deploy deletes files it does not know; it must exclude `geo/` (see the setup guide, step 1).
+- Deploys are scoped to the `geo/` prefix. Any step that deletes stale files must be limited to that prefix. Only `apps/game` is deployed; `apps/map-lab` is a development tool.
 
 ## Working conventions
 

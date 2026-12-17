@@ -6,6 +6,7 @@
 // Output  dist/apps/game/s/{region}/{count}/{score}/index.html   (2,121 pages)
 //         dist/apps/game/share/{score}.png, home.png             (102 images)
 //         dist/apps/game/share/*.woff2                           (font for the pages)
+//         dist/apps/game/share/icon.svg, favicon.ico, apple-touch-icon.png
 //
 // Facebook and LinkedIn only accept a URL and build the post from that page's
 // preview, so every possible result needs a real page.
@@ -32,6 +33,28 @@ const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => St
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const message = (region, count, score) =>
   fill(strings.message, { name: strings.name, scope: region === 'all' ? '' : fill(strings.regionScope, { region: strings.regions[region] }), count, score });
+
+// ---- Icons: fixed names that browsers and the share pages ask for ---------------
+
+const ICON_DIR = join(ROOT, 'apps/game/src/assets');
+const iconPng = (file, size) => new Resvg(readFileSync(join(ICON_DIR, file), 'utf8'), { fitTo: { mode: 'width', value: size } }).render().asPng();
+mkdirSync(join(OUT, 'share'), { recursive: true });
+copyFileSync(join(ICON_DIR, 'icon.svg'), join(OUT, 'share/icon.svg'));
+writeFileSync(join(OUT, 'apple-touch-icon.png'), iconPng('icon-maskable.svg', 180));
+{
+  // An .ico file may simply wrap one PNG: a 6-byte header, one 16-byte entry, the image.
+  const png = iconPng('icon.svg', 32);
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2); // type: icon
+  header.writeUInt16LE(1, 4); // one image
+  header.writeUInt8(32, 6); // width
+  header.writeUInt8(32, 7); // height
+  header.writeUInt16LE(1, 10); // colour planes
+  header.writeUInt16LE(32, 12); // bits per pixel
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(22, 18); // offset of the image
+  writeFileSync(join(OUT, 'favicon.ico'), Buffer.concat([header, png]));
+}
 
 // ---- Preview images: one per score, shared by every region and count ----------
 
@@ -101,7 +124,7 @@ function page(region, count, score) {
     `<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>${e(title)}</title><meta name="description" content="${e(description)}">` +
-    `<link rel="canonical" href="${e(url)}"><meta name="robots" content="noindex">` +
+    `<link rel="icon" type="image/svg+xml" href="/share/icon.svg"><link rel="canonical" href="${e(url)}"><meta name="robots" content="noindex">` +
     `<meta property="og:type" content="website"><meta property="og:site_name" content="${e(strings.name)}"><meta property="og:locale" content="ur_PK">` +
     `<meta property="og:url" content="${e(url)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">` +
     `<meta property="og:image" content="${e(imageUrl)}"><meta property="og:image:width" content="${WIDTH}"><meta property="og:image:height" content="${HEIGHT}"><meta property="og:image:alt" content="${e(title)}">` +

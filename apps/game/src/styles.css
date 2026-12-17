@@ -45,6 +45,7 @@ button { cursor: pointer; }
 }
 
 .hero { text-align: center; padding: 1.5rem 0 0.25rem; }
+.brand { display: block; width: 4.75rem; height: 4.75rem; margin: 0 auto 1.1rem; }
 .hero h1 { font-size: 2.6rem; font-weight: 700; color: var(--green); line-height: 2; }
 .hero.small h1 { font-size: 1.8rem; }
 .tagline { color: var(--green-dark); font-size: 1.1rem; }
@@ -166,10 +167,11 @@ footer { text-align: center; }
 .question {
   position: absolute;
   top: calc(0.6rem + env(safe-area-inset-top));
-  inset-inline: 0;
+  /* Clear of the tools on the left and the icon on the right. */
+  left: 3.8rem;
+  right: 3.5rem;
   margin-inline: auto;
-  width: min(30rem, calc(100% - 5.2rem));
-  transform: translateX(1.9rem);
+  width: min(30rem, calc(100% - 7.3rem));
   background: rgba(255, 253, 247, 0.96);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -193,6 +195,16 @@ footer { text-align: center; }
   padding: 0 0.9rem;
   min-height: 2.4rem;
   font-size: 0.9rem;
+}
+
+.brand-corner {
+  position: absolute;
+  top: calc(0.6rem + env(safe-area-inset-top));
+  right: 0.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  filter: drop-shadow(0 2px 6px rgba(38, 34, 28, 0.22));
+  pointer-events: none;
 }
 
 .tools {

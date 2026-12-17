@@ -1,0 +1,139 @@
+# Checks and builds the game on every pull request, and publishes it to the geo/
+# folder of an Azure Storage static website behind Azure Front Door on every push
+# to main. Setup: deploy/azure-setup.md
+#
+# This repository is public, and so are its workflow logs. Every Azure name and ID
+# is therefore a secret of the "production" environment (secrets are masked in
+# logs), and nothing here names an Azure resource.
+name: Deploy game
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "apps/map-lab/**"]
+  pull_request:
+    paths-ignore: ["**.md", "apps/map-lab/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-game-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: game
+          path: dist/apps/game
+          retention-days: 7
+
+  deploy:
+    needs: build
+    # Runs only for main, and only once the setup is done and the DEPLOY_ENABLED
+    # repository variable is "true". A pull request never reaches this job.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    # The environment holds the secrets and is limited to the main branch. Azure
+    # trusts tokens issued for this environment only.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # lets azure/login exchange a GitHub token for an Azure one (OIDC)
+    env:
+      STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+      RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+      FRONTDOOR_PROFILE: ${{ secrets.AZURE_FRONTDOOR_PROFILE }}
+      FRONTDOOR_ENDPOINT: ${{ secrets.AZURE_FRONTDOOR_ENDPOINT }}
+      # The game's folder in the $web container. The container is shared with
+      # another site: every step below must stay inside this folder.
+      PREFIX: geo
+      SITE_DOMAIN: geo.logfn.io
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: game
+          path: dist
+
+      - name: Sort the files by how they are cached
+        run: |
+          test -f dist/index.html
+          mkdir -p stage/assets stage/data
+          # Versioned files: their names change whenever their content does.
+          mv dist/assets stage/assets/assets
+          # Map data and location lists are stored gzipped (see the upload step).
+          (cd dist && find map locations -type f -name '*.json' -print0) |
+            while IFS= read -r -d '' f; do
+              mkdir -p "stage/data/$(dirname "$f")"
+              gzip -9 -n -c "dist/$f" > "stage/data/$f"
+              rm "dist/$f"
+            done
+          # The full list of files that make up the site, as blob names.
+          (cd stage/assets && find . -type f; cd ../data && find . -type f; cd ../../dist && find . -type f) |
+            sed "s|^\./|$PREFIX/|" | sort > local.txt
+          echo "$(wc -l < local.txt) files"
+
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Versioned assets first, cached for a year.
+      - name: Upload assets
+        run: |
+          az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' --destination-path "$PREFIX" --source stage/assets \
+            --overwrite --only-show-errors \
+            --content-cache-control "public, max-age=31536000, immutable"
+
+      # Stored gzipped and labelled as such, so the browser always gets the small
+      # file: Front Door only compresses some types and sizes on its own.
+      - name: Upload map data
+        run: |
+          az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' --destination-path "$PREFIX" --source stage/data \
+            --overwrite --only-show-errors \
+            --content-type "application/json" --content-encoding gzip \
+            --content-cache-control "public, max-age=300"
+
+      # Pages, share pages and share images last, with a short cache, so a page
+      # never points at an asset that is not there yet.
+      - name: Upload pages
+        run: |
+          az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' --destination-path "$PREFIX" --source dist \
+            --overwrite --only-show-errors \
+            --content-cache-control "public, max-age=300"
+
+      - name: Remove files that are no longer part of the game
+        run: |
+          az storage blob list --auth-mode login --account-name "$STORAGE_ACCOUNT" --container-name '$web' \
+            --prefix "$PREFIX/" --query "[].name" -o tsv --num-results "*" --only-show-errors | sort > remote.txt
+          comm -23 remote.txt local.txt | while IFS= read -r blob; do
+            # Never touch anything outside the game's folder.
+            case "$blob" in "$PREFIX"/*) ;; *) continue ;; esac
+            echo "Deleting $blob"
+            az storage blob delete --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+              --container-name '$web' --name "$blob" --only-show-errors
+          done
+
+      - name: Purge the Front Door cache for the game's domain
+        run: |
+          az afd endpoint purge --resource-group "$RESOURCE_GROUP" --profile-name "$FRONTDOOR_PROFILE" \
+            --endpoint-name "$FRONTDOOR_ENDPOINT" --domains "$SITE_DOMAIN" --content-paths '/*' --no-wait

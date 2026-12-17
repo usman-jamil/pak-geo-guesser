@@ -151,6 +151,8 @@ The game is served at `https://geo.logfn.io` by the same Azure Front Door profil
 - Map data is pre-compressed at build time and uploaded with its `Content-Encoding` header.
 - Hashed assets are cached for a long time; `index.html` and the service worker for a short time.
 
+Deploys run from GitHub Actions on every push to `main` (`.github/workflows/deploy-game.yml`). The one-time Azure and GitHub setup is in [deploy/azure-setup.md](deploy/azure-setup.md).
+
 ## Sharing
 
 - WhatsApp receives pre-filled Urdu text.

@@ -6,6 +6,7 @@ import { ALWAYS_HIDDEN, FONT_FAMILY, MAP_PADDING, PLAYER_LAYERS, type PlayerLaye
 import { scoreAnswer, type Answer } from './game';
 import type { Settings } from './Home';
 import { KIND_NAMES, LAYER_NAMES, PROVINCE_NAMES, S } from './strings';
+import iconUrl from './assets/icon.svg';
 
 interface Props {
   topology: MapTopology;
@@ -101,6 +102,8 @@ export function Play({ topology, districts, questions, settings, layers, onLayer
   return (
     <div className="play">
       <div className="map" ref={host} />
+
+      <img className="brand-corner" src={iconUrl} alt={S.name} width="40" height="40" />
 
       <section className="question" aria-live="polite">
         <p className="progress">

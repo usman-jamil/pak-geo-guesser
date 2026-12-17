@@ -3,6 +3,7 @@ import { REGIONS, availableCounts, type QuestionCount, type Region } from '@pkge
 import { ShareButtons } from './ShareButtons';
 import { inviteMessage, siteUrl } from './share';
 import { REGION_NAMES, S } from './strings';
+import iconUrl from './assets/icon.svg';
 
 export interface Settings {
   count: QuestionCount;
@@ -30,6 +31,7 @@ export function Home({ locations, settings, onChange, onStart, onCredits }: Prop
   return (
     <main className="page home">
       <header className="hero">
+        <img className="brand" src={iconUrl} alt="" width="76" height="76" />
         <h1>{S.name}</h1>
         <p className="tagline">{S.tagline}</p>
         <p className="how-to">{S.howTo}</p>
