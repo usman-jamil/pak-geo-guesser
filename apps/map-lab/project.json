@@ -1,0 +1,19 @@
+{
+  "name": "map-lab",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/map-lab/src",
+  "projectType": "application",
+  "tags": [
+    "type:app",
+    "scope:map-lab"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p tsconfig.json --noEmit",
+        "cwd": "apps/map-lab"
+      }
+    }
+  }
+}

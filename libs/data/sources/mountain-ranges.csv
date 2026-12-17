@@ -1,0 +1,19 @@
+id,name_en,name_ur,name_ur_source,lat,lon,tier,note
+range-karakoram,Karakoram,قراقرم,wikidata,36.05,75.6,1,
+range-himalayas,Himalayas,ہمالیہ,wikidata,34.85,75.0,1,label placed on the western Himalaya inside administered territory
+range-hindu-kush,Hindu Kush,ہندوکش,wikidata,36.15,71.95,1,
+range-sulaiman,Sulaiman Mountains,کوہ سلیمان,wikidata,30.6,69.95,1,
+range-kirthar,Kirthar Mountains,کوہ کیرتھر,ai,26.7,67.2,1,Wikidata label is کھیرتھر
+range-salt-range,Salt Range,سلسلہ کوہ نمک,wikidata,32.68,72.75,2,
+range-hindu-raj,Hindu Raj,ہندو راج,wikidata,36.3,73.0,2,
+range-safed-koh,Safed Koh,سفید کوہ,wikidata,33.98,70.45,2,
+range-toba-kakar,Toba Kakar Range,ٹوبہ کاکڑ,wikidata,31.2,68.0,2,
+range-central-brahui,Central Brahui Range,وسطی براہوئی سلسلہ,ai,29.3,66.9,2,
+range-central-makran,Central Makran Range,وسطی مکران سلسلہ,wikidata,26.6,64.2,2,
+range-makran-coast,Makran Coastal Range,ساحلی مکران سلسلہ,wikidata,25.6,64.6,2,
+range-ras-koh,Ras Koh,راس کوہ,ai,28.85,65.2,3,
+range-chagai,Chagai Hills,کوہ چاغی,ai,29.3,63.9,3,
+range-siahan,Siahan Range,سیاہان سلسلہ,ai,27.4,64.4,3,
+range-pir-panjal,Pir Panjal Range,پیر پنجال,ai,33.9,73.95,3,only its western end is in administered territory
+range-margalla,Margalla Hills,مارگلہ,wikidata,33.76,73.05,3,
+range-kala-chitta,Kala Chitta Range,کالا چٹا,wikidata,33.7,72.2,3,

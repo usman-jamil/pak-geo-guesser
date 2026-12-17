@@ -1,0 +1,44 @@
+{
+  "name": "pak-geo-guesser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "map-lab": "nx dev map-lab",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "data:candidates": "node tools/pipeline/build-candidates.mjs",
+    "data:elevation": "node tools/pipeline/build-elevation.mjs",
+    "data:map": "node tools/pipeline/build-map-data.mjs",
+    "data:cities": "node tools/pipeline/build-city-labels.mjs"
+  },
+  "devDependencies": {
+    "@nx/js": "^24.1.1",
+    "@nx/vite": "^24.1.1",
+    "@types/d3-geo": "^3.1.1",
+    "@types/d3-selection": "^3.0.14",
+    "@types/d3-zoom": "^3.0.9",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "d3-array": "^3.2.5",
+    "d3-contour": "^4.0.3",
+    "mapshaper": "^0.8.23",
+    "nx": "^24.1.1",
+    "pngjs": "^7.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/noto-nastaliq-urdu": "^5.3.1",
+    "d3-geo": "^3.1.2",
+    "d3-selection": "^3.0.1",
+    "d3-zoom": "^3.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "topojson-client": "^3.1.0"
+  }
+}

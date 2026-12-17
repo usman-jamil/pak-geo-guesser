@@ -1,0 +1,358 @@
+# CLAUDE.md
+
+Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
+
+**Data and map come first.** The location list is being refined (see "Refinement pipeline") and the map is iterated in `apps/map-lab`. `libs/geo-core` and `apps/game` do not exist yet and are not started until the map and data are good enough.
+
+## What this is
+
+A free, ad-free browser game that teaches the geography of Pakistan. The game names a city or a well-known place (with a photo when one exists) and the player taps where it is on an unlabelled map of Pakistan. The score depends on how many kilometres the tap is from the real location.
+
+- **Name:** سفرِ پاکستان. This is the page title, the installed-app name and the name used in share messages. Project and package names in the code stay in English.
+- **URL:** `https://geo.logfn.io`, served from the site root.
+
+It is a hobby project. Keep everything simple and static.
+
+## Hard rules
+
+1. **Static site only.** No backend, no serverless functions, no database, no analytics service, no sign-in, no leaderboard, no adverts.
+2. **Urdu only in the product.** Every string the player can see is Urdu: interface, place names, neighbouring-country labels, share messages, share pages, credits. Code, comments, commit messages and these docs stay in English. **One exception:** on the credits screen, proper names that have no Urdu form (library names, author names, licence identifiers such as `CC BY-SA 4.0`) stay in Latin script. The headings and sentences around them are Urdu.
+3. **The map shows no place names.** The only labels are the four neighbouring countries, in Urdu: ایران، افغانستان، چین، بھارت. Province lines are drawn, but provinces are not labelled.
+4. **The map is pure vector. No raster images, no satellite imagery.** It shows the national border, province lines, rivers, lakes, roads, and mountains as vector elevation bands (tinted polygons). There is no relief image.
+5. **Nothing is drawn outside Pakistan's border** except the neighbour labels. Outside the border is a flat colour. Taps outside the border are ignored.
+6. **The border follows the official Survey of Pakistan map** (the broader depiction, including all of Jammu and Kashmir, Junagadh and Sir Creek). Playable locations only exist in territory Pakistan administers.
+7. **Pakistan always stays in the viewport.** Panning is clamped to the country. Zoom is limited at both ends (see "Zoom limits"). A reset control always returns to the full view.
+8. **All map data loads once when the canvas loads**, behind a progress indicator. Photos are the only images in the product and the only exception: they load on demand, one per question.
+9. **Everything is self-hosted.** Photos, fonts and map data are served from the site. No third-party runtime requests.
+10. **React never renders the map.** The map is one 2D canvas driven by plain TypeScript in its own library, with no React import. React apps mount it and own everything else (menus, question card, results).
+
+## Version 1 scope
+
+- **Asked:** cities and places. Nothing else. Version 1 uses the **full candidate list: 257 cities and 227 places, 484 entries**, less any further row a reviewer drops.
+- **Not asked in v1:** rivers, roads, provinces, districts, and towns below 50,000. Rivers, roads and province lines are still drawn on the map as reference.
+- **Version 2:** a larger list (smaller census towns, district headquarters, more places) as extra difficulty levels. Rivers and roads may return with their own scoring rules.
+
+## Game rules
+
+- A game is **10 questions by default**. The player can change the count (5, 10 or 20).
+- A game covers **all of Pakistan by default**. The player can restrict it to one region to improve there: Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, Gilgit-Baltistan or Azad Jammu and Kashmir. Islamabad Capital Territory is not offered on its own; its entries count as Punjab for this purpose only.
+- **Numbers use Western digits** (1, 2, 3) everywhere, inside Urdu text.
+- Each question shows the Urdu name and, if available, a photo.
+- **Answering takes two steps.** A tap places a movable pin; a confirm button submits it. Double-tap zoom is disabled so it cannot collide with placing the pin.
+- After each answer, show the real location, the line between tap and answer, and the kilometres off.
+- The score is calculated **at the end of the game**.
+- No account is needed. Nothing is sent anywhere.
+
+### Categories
+
+| Category | Contains |
+|---|---|
+| `city` | Cities (Wikidata type "city") |
+| `place` | Heritage sites, monuments, forts, mosques, archaeological sites, mountains and passes, lakes, dams, national parks |
+
+Different categories may use different scoring algorithms later. In v1 both use the one circle rule below.
+
+### Scoring
+
+Every location is a **circle**: a centre point and a radius. Distance is the great-circle distance in kilometres from the tap to the circle: **0 km inside, otherwise to the edge.** There are no city polygons; they are too costly to source and a circle is good enough for a game.
+
+| Circle | Used for |
+|---|---|
+| Radius from 2023 census population | Cities |
+| 10 km | Places (default) |
+| Larger radius set per entry | Large places: national parks, big lakes and reservoirs, deserts |
+
+- **Minimum radius:** 10 km for every location, so a small city is never harder to hit than a monument.
+- **City radius:** `radius_km = clamp(10, 25, sqrt(population / (10000 * PI)))`, using the 2023 census population and assuming about 10,000 people per square kilometre. With 2023 figures only four cities exceed the minimum: Karachi 24.5 km, Lahore 20.3 km, Faisalabad 10.8 km, Rawalpindi 10.3 km. Lowering the assumed density widens more cities; it is one constant.
+- **Overlap is fine.** Circles of different locations may overlap; only the asked location is scored.
+- **Points per question:** 100 inside the circle, then halving every 75 km, and 0 beyond 500 km.
+  `points = d === 0 ? 100 : d > 500 ? 0 : round(100 * 0.5 ** (d / 75))`
+  where `d` is the distance to the circle.
+- **Hint:** an optional hint button reveals the province name. A question answered with the hint is capped at 70 points. The hint is not offered in a single-region game, where it would say nothing new.
+- **Score:** `round(sum(points) / questions)`, a whole number from 0 to 100. There is no separate accuracy figure; score is the only result.
+- All of these constants live in one config module so they can be tuned. Every scoring rule needs a Vitest test.
+
+### Question selection
+
+Selection is by quota, not by raw frequency, so the skew in the data does not decide the game. Quotas scale with the question count; for 10 questions:
+
+| Axis | Rule |
+|---|---|
+| Category | 6 cities, 4 places |
+| Tier | 4 easy, 3 medium, 2 hard, 1 expert. If a tier runs out, its slots go to the nearest tier |
+| Province | Inside each category-and-tier slot, weight each candidate by `1 / sqrt(n)` where `n` is the number of candidates from its province; at most 4 questions per province per game |
+
+- No repeats inside a game.
+- Tiers are derived by script and can be overridden per entry in the YAML. A city's tier is the better of its population tier (1 million, 300,000 and 100,000 as the cut-offs) and its Wikipedia-edition tier (60, 35 and 20). A place's tier uses editions only (50, 30 and 18).
+- **Duplicate names:** if two entries share an Urdu name, the province is always shown under the name for both, at no cost. Where both are in the same province, the smaller one keeps its district in its name instead: Sahiwal in Sargodha District is ساہیوال، سرگودھا. Such names are listed in `libs/data/sources/name-qualifiers-kept.csv` so the script does not flag them for trimming.
+- **Single-region games:** the pool is that region's entries and the province rule is dropped. A question count is only offered if the region has at least twice that many entries. If a tier runs out, its remaining slots go to the nearest tier.
+- The map opens fitted to the chosen region; panning and zooming still cover the whole country.
+- The quotas and weights live in the same config module as the scoring constants.
+
+### Zoom limits
+
+Both limits are defined by what is visible on the ground, not by a fixed multiplier, so they behave the same on a phone and a desktop. They are recomputed when the viewport changes size.
+
+- **Minimum zoom:** the entire official outline, including the detached Junagadh area, fits in the viewport with a small margin. The player cannot zoom out further.
+- **Maximum zoom:** the shorter side of the viewport never shows less than `MIN_VISIBLE_SPAN_KM` of ground. The starting value is 50 km (about 30x on a phone), to be confirmed on a real phone. At that level a 10 km target fills a large part of the screen; zooming further adds nothing because the map data is simplified.
+
+### Sharing
+
+At the end of a game the player can share to WhatsApp, Facebook or LinkedIn. The Urdu message must state the score and the number of questions answered, and the region if the game was restricted to one.
+
+- **WhatsApp:** pre-filled text via a share link.
+- **Facebook and LinkedIn:** they only accept a URL and build the post from that page's preview. Pre-generate one static share page per score (0 to 100), for each question count, for all of Pakistan and for each of the six regions: 2,121 pages at `https://geo.logfn.io/s/{region}/{count}/{score}/`, where `{region}` is `all` or a region slug. Each page has its own Urdu preview title and description. Preview images are per score only (101 images, shared by every region and count); the region and count appear in the text. Preview image URLs must be absolute. A visitor who opens a share page is offered the game.
+- **Phones:** also offer the native share sheet (Web Share API) with the text and a score-card image. Render the image to a canvas as soon as the results screen appears (after the font has loaded), so it is ready before the player taps share. Fall back to text only where file sharing is unsupported.
+- Example message: `میں نے سفرِ پاکستان میں 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔ https://geo.logfn.io/s/all/10/82/`
+- Example for one region: `میں نے سفرِ پاکستان میں پنجاب کے 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔`
+
+## Workspace
+
+The repository is an **Nx workspace**. Each concern is its own project so the map can be improved independently of the game.
+
+```
+apps/
+  map-lab/      React app that renders only the map; used to iterate on rendering
+  game/         the actual game (React, Urdu, RTL)
+libs/
+  map/          canvas renderer, projection, pan and zoom; plain TypeScript, no React
+  data/         map geometry and the curated location list, plus typed loaders
+  geo-core/     distance and scoring functions, and question selection; pure TypeScript
+tools/
+  pipeline/     Node and shell scripts that build map data, photos and share pages
+```
+
+| Project | May depend on | Must not import |
+|---|---|---|
+| `libs/geo-core` | nothing | React, DOM, `libs/map` |
+| `libs/data` | nothing | React, `libs/map` |
+| `libs/map` | `d3-geo`, `d3-zoom`, types from `libs/data` | React, game logic |
+| `apps/map-lab` | `libs/map`, `libs/data` | `libs/geo-core` scoring, game UI |
+| `apps/game` | all three libraries | — |
+
+Projects carry tags for these boundaries. The Nx module-boundary lint rule is not set up yet; until it is, keep to the table by hand.
+
+Commands:
+
+| Command | What it does |
+|---|---|
+| `npm run map-lab` | Serves the map lab at `http://localhost:4200` |
+| `npm run typecheck` / `npm test` | Type-checks and tests every project |
+| `npm run data:candidates` | Rebuilds the candidate lists |
+| `npm run data:elevation` | Downloads elevation tiles (once) and builds the raw band polygons; run before `data:map` |
+| `npm run data:map` | Rebuilds `libs/data/assets/map/pakistan.topo.json` |
+| `npm run data:cities` | Rebuilds the city, mountain and mountain range lists the map lab labels |
+
+Workspace notes:
+
+- Libraries are consumed as TypeScript source through the `@pkgeo/data` and `@pkgeo/map` path aliases (`tsconfig.base.json`, mirrored in each app's Vite `resolve.alias`). They are not built separately.
+- `typecheck` and `test` are explicit targets in each `project.json`.
+
+### Map lab
+
+`apps/map-lab` renders only the map, with switches for each layer, a zoom and span readout, and the cursor's latitude and longitude. Its own interface is in English because it is a development tool and is never deployed.
+
+- **It shows city and mountain names; the game never does.** Names are passed to the map as labels, which is an option of `libs/map` that `apps/game` must not use for cities (hard rule 3).
+- **Names appear by tier as you zoom in.** `TIER_MIN_ZOOM` in `apps/map-lab/src/lab-config.ts` sets the zoom at which each tier starts to appear (tier 1 at 1x, tier 2 at 1.8x, tier 3 at 3.5x, tier 4 at 6x). Where two names would overlap, the better-known city (lower tier, then larger population) keeps its name and the other shows only a dot.
+- **Mountains are named too**, with a triangle marker and a brown label. They use `MOUNTAIN_TIER_MIN_ZOOM` (1x, 2.5x, 5x, 8x) and yield to a city of the same tier. There are 61 peaks.
+- **Mountain ranges are named as areas.** The 18 ranges in `libs/data/sources/mountain-ranges.csv` are hand-placed: the point is only where the name is written, not a location to score. Their names are larger, green, centred on the point, and have no marker. They appear by tier (`RANGE_TIER_MIN_ZOOM`: 1x, 2x, 4x), yield to a city of the same tier but beat a single peak, and disappear past `RANGE_MAX_ZOOM` (12x), where an area name no longer points at anything. Seven of the Urdu range names are marked `ai` in that file and need review.
+
+### Elevation rendering
+
+Elevation is a hint, not a feature: the player should be able to tell where the high ground is without it competing with rivers and borders.
+
+- Each band is the area at or above its threshold, so bands nest. The renderer paints them lowest first, each in its own shade of green, from light green at 500 m to darker green above 4,500 m. Land below 500 m keeps the plain land colour.
+- The shades are `elevationBands` in the map style (`libs/map/src/config.ts`), one per band. Keep them pale: labels, rivers and borders must stay readable on the darkest one. Thresholds are `ELEVATION_THRESHOLDS_M` in `tools/pipeline/build-elevation.mjs`.
+- Nested bands overlap, and mapshaper's clean step removes overlaps within a layer, so the pipeline processes each band as its own layer and merges them afterwards.
+
+### Current state of the map data (provisional)
+
+| Layer | Now | Target |
+|---|---|---|
+| Outline | Union of the UN OCHA units: Pakistan plus all of Jammu and Kashmir. Not yet checked against the Survey of Pakistan map; no Junagadh, no Sir Creek correction; islands under 60 km² dropped | Corrected official outline |
+| Province lines | UN OCHA, simplified to 12% of vertices | Same source |
+| Line of Control | Drawn dashed, as the line between administered and non-administered units; can be switched off | Decide whether the game shows it |
+| Rivers, lakes, roads | Natural Earth 10m (7 rivers, 4 lakes, sparse roads), because `osmium` is not installed | OpenStreetMap extracts |
+| Elevation bands | Five nested bands (at or above 500, 1,000, 2,000, 3,000 and 4,500 m) built from open Terrain Tiles at about 1.1 km per pixel, blurred and simplified. Built in Node with `d3-contour`, so GDAL is not needed | Decide whether to keep this source or switch to Copernicus; at this scale the result is the same |
+
+Layout inside `libs/data`:
+
+```
+libs/data/
+  sources/      small hand-maintained inputs: census populations, extra cities, Urdu names, coordinate fixes, dropped items, kept name qualifiers, mountain ranges (committed)
+  candidates/   generated review lists with an issues column (committed)
+  locations/    curated YAML, one file per category (source of truth)
+  raw/          large downloaded sources (not committed)
+  assets/map/   generated TopoJSON layers (one file, every layer)
+  assets/locations/  generated city list for the map lab
+  assets/img/   place photos (WebP)
+  src/          types and loaders
+```
+
+Both apps copy `libs/data/assets` into their build output. Share pages are generated into the game app's output under `s/`.
+
+### Build order
+
+0. **Refine the location data** (in progress): candidate lists, issue review, curated YAML.
+1. **`libs/map` and `apps/map-lab` come first among the code.** The first thing that runs is an otherwise empty page showing the map. Map work continues there without touching game code.
+2. National outline, verified against the Survey of Pakistan map. Everything else is clipped to it.
+3. Province lines, then rivers, lakes, roads and elevation bands.
+4. `libs/geo-core` with tests.
+5. Photos and the compiled location list in `libs/data`.
+6. `apps/game`, then share pages.
+
+## Stack
+
+### Runtime (browser)
+
+| Concern | Choice |
+|---|---|
+| Workspace | Nx |
+| Build | Vite |
+| Language | TypeScript (strict) |
+| Interface | React |
+| Map rendering | One 2D canvas; every layer is vector, cached as `Path2D` |
+| Projection | `d3-geo`, conic conformal centred on Pakistan; `projection.invert` turns a tap into latitude and longitude |
+| Pan and zoom | `d3-zoom` with `scaleExtent` and `translateExtent`, both computed from the zoom limits above |
+| Geometry maths | Plain TypeScript: great-circle distance and distance to a circle; point-in-polygon only to reject taps outside the border |
+| Offline and install | `vite-plugin-pwa` (precache map data; runtime-cache photos with a size limit) |
+| Font | Noto Nastaliq Urdu, self-hosted and subset |
+| Tests | Vitest, mainly for scoring and question selection |
+
+Interface notes:
+
+- The document is `lang="ur"` and `dir="rtl"`.
+- Urdu text is rendered in normal DOM elements positioned over the canvas, not drawn with canvas text calls. This includes the four neighbour labels. The score-card image for sharing is the one place canvas text is used.
+- Handle `devicePixelRatio` on the canvas. Pan and zoom by changing the canvas transform; do not re-project geometry per frame. Keep line widths constant on screen by dividing by the zoom factor.
+- The question card needs a state for "no photo" (none exists, or the player is offline).
+
+### Build pipeline (run locally; output is static files)
+
+| Step | Tool |
+|---|---|
+| Filter OpenStreetMap to major rivers, lakes above a size threshold, motorways and highways | `osmium` |
+| Elevation bands: nested polygons at five elevation thresholds | Node with `pngjs`, `d3-array` (blur) and `d3-contour`; no GDAL |
+| Clip all vectors to the border, simplify, write TopoJSON at two or three detail levels | `mapshaper` |
+| Compile location YAML to JSON, download and resize photos to WebP, generate share pages, collect library licences | Node scripts with `sharp` |
+
+### Source data
+
+| Layer | Source |
+|---|---|
+| National outline | Natural Earth Pakistan point-of-view boundary, manually checked and corrected against the Survey of Pakistan map |
+| Province lines | UN OCHA administrative boundaries for Pakistan, snapped to the national outline |
+| Rivers, lakes, roads | OpenStreetMap extracts (Pakistan, plus India for the claimed areas inside the border) |
+| Elevation bands | Terrain Tiles on AWS Open Data (Mapzen; Terrarium encoding), zoom 7. Originally planned as Copernicus 90 m |
+| City populations | 2023 census (Pakistan Bureau of Statistics), cities above 50,000, in `libs/data/sources/census-2023-cities.csv` |
+| Places and photos | Wikidata and Wikimedia Commons (`pkgeo-wikidata.json`) |
+
+The national outline is the riskiest asset. No open dataset matches the Survey of Pakistan map exactly, so verify it by eye before building other layers on it. District polygons are used at build time only, to assign provinces.
+
+## Location data
+
+### `pkgeo-wikidata.json` (raw pull, 25,353 items)
+
+- `det`: a list with one record per place. Fields: `item` (Wikidata URI), `en`, `ur`, `desc`, `c` (`Point(lon lat)`), `img` (Commons file URL), `pop`, `elev`, `len`, `osm` (relation ID), `cc` (Commons category), `adm` (parent area), `rng` (mountain range), `inc` (inception), `types` (comma-separated type IDs), `her` (heritage status IDs), `sl` (number of Wikipedia editions).
+- `enwiki`, `urwiki`: article titles keyed by Wikidata ID.
+- `types`: a list of `{t, l}` pairs giving the English label for each type ID.
+- `cinfo`: per photo, keyed by file name: `w`, `h`, `mime`, `lic`, `licurl`, `artist`.
+
+The pull has **no geometry**: each item has at most one point, and almost none link to an OpenStreetMap boundary. Its "city" type is unreliable (Karachi and Islamabad are typed "big city"; neighbourhoods and shrines are typed "city"), so it is never used to decide what a city is. Treat the file as read-only input; it is only read at build time, so there is no need to split it.
+
+### Refinement pipeline
+
+The game is only as good as this data, so the list is refined before any game code is written.
+
+1. `tools/pipeline/build-candidates.mjs` reads the pull and the files in `libs/data/sources/`, validates every value, and writes `libs/data/candidates/cities.csv` and `places.csv`.
+2. Each row has an `issues` column. A human clears the issues (fixes the source file or decides to drop the row).
+3. The script assigns a province to every place by point-in-polygon against the UN OCHA first-level boundaries, and drops places outside administered territory (it prints the dropped names). The OCHA file also contains Indian-administered Jammu and Kashmir and the Siachen Glacier as separate units; points inside those are rejected. A point within 5 km outside a province (peaks and passes on the border) is kept and flagged `on-border`. For cities the census province is kept and compared with the boundaries; a disagreement is flagged `province-mismatch` and usually means the Wikidata coordinate is wrong.
+4. Cleared rows move into the curated YAML, which is what the game is built from.
+
+Inclusion rules for v1:
+
+| Category | Rule | Current count |
+|---|---|---|
+| `city` | Listed in the 2023 census with a population above 50,000 (`census-2023-cities.csv`, 235 rows), **or** listed by hand in `extra-cities.csv` as well known but outside that list (24 rows: Gilgit-Baltistan and Azad Kashmir towns, hill stations, border and coastal towns) | 257 after review drops, all in v1 |
+| `place` | Has a heritage flag (`her`), **or** is a mountain, pass, glacier, valley, lake, dam, park, desert, island, fort, mosque, shrine, archaeological site or monument with at least 10 Wikipedia editions | 227, all in v1 |
+
+- The boundary file is not committed. Download `pak_admin_boundaries.geojson.zip` from the "Pakistan - Subnational Administrative Boundaries" dataset on the Humanitarian Data Exchange (`data.humdata.org/dataset/cod-ab-pak`, licence CC BY-IGO) and unzip `pak_admin1.geojson` into `libs/data/raw/ocha/`. Without it the script warns, uses a bounding box and leaves the province of places blank. In this dataset level 2 is divisions and level 3 is districts.
+- A reviewer removes an entry by adding its Wikidata ID and a reason to `libs/data/sources/dropped.csv`; the script then leaves it out of both lists. The census file itself stays faithful to its source. Dropped so far: Gujranwala Cantonment and Taxila Cantonment, whose circles overlap their parent cities. Wah Cantonment is a city in its own right and stays.
+- Wrong or missing Wikidata coordinates are corrected in `libs/data/sources/coordinate-fixes.csv` (`wikidata`, `lat`, `lon`, `reason`), which the script applies to cities and places alike. Never edit coordinates in the generated candidate files.
+- Each census row is tied to a Wikidata item by ID, which supplies the coordinates, Urdu name and photo. The census supplies the population and province.
+- The census has no city figures for Gilgit-Baltistan and only two cities for Azad Kashmir, which is why the extras file exists. Extras have no census population and get the 10 km minimum radius.
+- **Version 1 uses all four tiers** for both cities and places. Tier 4 cities are the 95 census towns of 50,000 to 100,000 that are not otherwise well known. Hand-picked extras are never lower than tier 3. The `release` column in `cities.csv` exists so tiers can be held back later (`V1_MAX_CITY_TIER` in the script).
+- **Clusters are kept, not merged.** A place within 10 km of a better-known place is flagged in the `near_better_known` column (87 rows: the Lahore monuments, the Gasherbrum peaks, the Taxila sites). All of them are questions in v1; their circles overlap, which is fine because only the asked location is scored. A reviewer may still drop a row that is not worth asking (a wetland-register entry, a museum inside a famous site).
+- Places that fall inside a city's circle are flagged with `inside_city` so a reviewer can decide whether they add anything.
+- Known issue codes: `urdu-name-ai-unverified`, `urdu-name-missing`, `urdu-name-not-urdu`, `urdu-name-has-qualifier` (a label such as "حب، بلوچستان" that needs trimming), `duplicate-urdu-name`, `no-photo`, `photo-not-a-photograph-format`, `photo-licence-gfdl`, `no-coordinates`, `no-wikidata-item`, `no-census-population`, `province-mismatch`, `on-border`, `coordinates-outside-administered-territory`, and `source:` notes on census rows whose Wikidata item is the wrong kind of thing.
+
+### Curated list (source of truth: YAML, compiled to JSON at build time)
+
+Schema for one entry:
+
+```yaml
+- id: city-multan              # stable slug, ASCII
+  category: city               # city | place
+  kind: city                   # city | mountain | pass | glacier | valley | lake | dam | park | desert | island | fort | mosque | shrine | archaeological | monument | heritage
+  name_ur: ملتان
+  name_ur_source: wikidata     # wikidata | ai
+  name_en: Multan              # development reference only; never shown to players
+  province: punjab
+  lat: 30.1978
+  lon: 71.4711
+  radius_km: 10                # derived from population_2023 for cities; 10 by default for places
+  population_2023: 2215381     # cities only
+  tier: 1                      # 1 (easy) to 4 (expert); derived, can be overridden
+  wikidata: Q185453
+  image:
+    file: city-multan.webp
+    license: CC BY-SA 4.0
+    author: "..."
+    source: "https://commons.wikimedia.org/wiki/File:..."
+```
+
+### Urdu names
+
+- Use the Wikidata Urdu label when it exists. Of the current candidates, 12 cities and 38 places have none, and 19 labels carry a qualifier that must be trimmed.
+- Where it is missing or carries a qualifier, the script lists the row in `libs/data/candidates/urdu-names-todo.yaml`. That file is translated by a model and the results are stored in `libs/data/sources/urdu-names.csv` (`wikidata`, `name_ur`, `confidence`, `verified`). The same file is used to correct a wrong Wikidata label (Wikidata had Abbottabad labelled as مانسہرہ).
+- Names from that file get `name_ur_source: ai` and the issue `urdu-name-ai-unverified` until a person sets `verified` to `yes`. Place-name transliteration is error-prone; never set that flag on a model's behalf.
+- Wikidata labels can be wrong too. Every v1 name is read by a person before release.
+
+### Photos
+
+- Download from Wikimedia Commons at build time, resize to WebP, and store with the site. The game loads one per question.
+- Exclude maps, logos, flags, signboards and anything else that gives the answer away or is not a photo of the place. The script already drops SVG, PNG, GIF and TIFF files (almost always maps or logos) and GFDL-only photos (the licence requires reproducing its full text).
+- Keep licence and author for every photo.
+
+## Credits and attribution
+
+A credits screen is mandatory. Headings and sentences are Urdu; proper names follow the exception in hard rule 2. It has three sections:
+
+1. **Photos:** author, licence and source for every photo.
+2. **Data:** OpenStreetMap contributors (ODbL), Wikidata, Natural Earth, the Terrain Tiles elevation sources (check its attribution list before release), UN OCHA boundaries.
+3. **Libraries:** every runtime library with its licence, generated at build time from the installed packages so it cannot go stale.
+
+## Hosting
+
+- Served at `https://geo.logfn.io` by the existing Azure Front Door profile and the existing storage account that already host the logfn.io team website. Nothing runs in Dokploy.
+- A storage account has a single `$web` container, so the game lives in a subfolder of it: `$web/geo/`. The team website's files in the same container must never be touched.
+- Use the static website endpoint, not the plain blob endpoint, so folder paths resolve to `index.html` (the share pages depend on this).
+- Front Door: add `geo.logfn.io` as a custom domain with its own route, origin path `/geo`, and the origin host header set to the storage web endpoint. The browser sees the game at the domain root, so all asset and share URLs are root-relative.
+- The static website's 404 document is shared with the team website. Do not rely on it; every game URL must resolve to a real file.
+- Pre-compress map data at build time and upload with the correct `Content-Encoding`, because Front Door only compresses certain types and sizes.
+- Hashed asset file names with long cache lifetimes; short lifetime for `index.html` and the service worker.
+- Deploy with one upload command or a GitHub Action, scoped to the `geo/` prefix. Any step that deletes stale files must be limited to that prefix. Only `apps/game` is deployed; `apps/map-lab` is a development tool.
+
+## Working conventions
+
+- Do not add a dependency that makes a network request at runtime.
+- Do not introduce English strings into the UI, including placeholders, alt text, error messages and page titles (credits exception aside).
+- Do not add labels to the map beyond the four neighbours.
+- Do not add a raster layer to the map.
+- Keep scoring constants, selection quotas, zoom limits and question counts in config, not scattered through components.
+- Respect the project dependency table; map code never imports game code.
+- Data from Wikidata, OpenStreetMap and Commons is untrusted input: validate coordinates, escape text, and never execute anything from it.
+
+## Open questions (not decided; ask before building)
+
+- A dedicated picture mode, where the player sees only a photo and guesses the location. The idea was raised; it is not confirmed. It does not block version 1.
+- The maximum-zoom value (50 km visible span) is a starting point to confirm on a phone once the map renders. It does not block building.

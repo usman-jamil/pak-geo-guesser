@@ -1,0 +1,88 @@
+import type { GeometryCollection, Topology } from 'topojson-specification';
+
+/** A first-level unit from the boundary data: a province or territory. */
+export interface UnitProperties {
+  name: string;
+  /** False for the parts of the official outline that Pakistan does not administer. */
+  administered: boolean;
+}
+
+export interface ElevationProperties {
+  /** Metres. The polygon covers all land at or above this elevation, so bands nest. */
+  elevation: number;
+}
+
+export interface RiverProperties {
+  name: string | null;
+  /** Lower is more important. */
+  rank: number;
+}
+
+export interface LakeProperties {
+  name: string | null;
+  rank: number;
+}
+
+export interface RoadProperties {
+  kind: string;
+  rank: number;
+}
+
+/** The single TopoJSON file that holds every vector layer of the map. */
+export type MapTopology = Topology<{
+  units: GeometryCollection<UnitProperties>;
+  elevation: GeometryCollection<ElevationProperties>;
+  rivers: GeometryCollection<RiverProperties>;
+  lakes: GeometryCollection<LakeProperties>;
+  roads: GeometryCollection<RoadProperties>;
+}>;
+
+export type ProvinceSlug =
+  | 'punjab'
+  | 'sindh'
+  | 'khyber-pakhtunkhwa'
+  | 'balochistan'
+  | 'gilgit-baltistan'
+  | 'azad-kashmir'
+  | 'islamabad';
+
+/** A mountain peak as compiled for the map lab from the candidate list. */
+export interface Mountain {
+  id: string;
+  nameUr: string;
+  /** Development reference only; never shown to players. */
+  nameEn: string;
+  lat: number;
+  lon: number;
+  tier: 1 | 2 | 3 | 4;
+  /** Number of Wikipedia editions; a rough measure of how well known the peak is. */
+  sitelinks: number;
+  province: ProvinceSlug;
+}
+
+/** A mountain range. It is an area; the point is only where its name is written. */
+export interface MountainRange {
+  id: string;
+  nameUr: string;
+  /** Development reference only; never shown to players. */
+  nameEn: string;
+  lat: number;
+  lon: number;
+  tier: 1 | 2 | 3 | 4;
+}
+
+/** A city as compiled for the map lab from the candidate list. */
+export interface City {
+  id: string;
+  nameUr: string;
+  /** Development reference only; never shown to players. */
+  nameEn: string;
+  lat: number;
+  lon: number;
+  /** 1 (best known) to 4. */
+  tier: 1 | 2 | 3 | 4;
+  population: number | null;
+  radiusKm: number;
+  province: ProvinceSlug;
+  release: 'v1' | 'v2';
+}

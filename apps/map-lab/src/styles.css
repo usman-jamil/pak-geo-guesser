@@ -1,0 +1,92 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font: 13px/1.4 system-ui, sans-serif;
+  color: #222;
+  background: #dfe7ea;
+  overflow: hidden;
+}
+
+.lab {
+  position: relative;
+  height: 100%;
+}
+
+.lab-map {
+  position: absolute;
+  inset: 0;
+}
+
+.lab-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 210px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #c9d1d4;
+  border-radius: 8px;
+}
+
+.lab-panel h1 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.lab-panel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0;
+}
+
+.lab-panel hr {
+  border: 0;
+  border-top: 1px solid #dde3e6;
+  margin: 8px 0;
+}
+
+.lab-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.lab-panel dt {
+  color: #667;
+}
+
+.lab-panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-panel button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 5px;
+}
+
+.lab-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.lab-loading progress {
+  width: 220px;
+}
+
+.lab-error {
+  color: #a22;
+}

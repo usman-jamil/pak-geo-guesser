@@ -1,0 +1,169 @@
+# سفرِ پاکستان (Pakistan Geography Game)
+
+Live at `https://geo.logfn.io` once released.
+
+A free browser game for learning the geography of Pakistan. The game names a city or a well-known place, sometimes with a photo, and you tap where you think it is on a blank map. The closer you are, the higher your score.
+
+The game itself is entirely in Urdu. This README is for developers.
+
+**Status:** the Nx workspace, the data library, the map library and the map lab exist. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). The scoring library and the game do not exist yet.
+
+## Getting started
+
+Use the Node version in `.nvmrc`.
+
+```bash
+npm install
+```
+
+```bash
+npm run map-lab
+```
+
+The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map` and `data:cities` to rebuild the generated data.
+
+## Features
+
+- Unlabelled vector map of Pakistan showing the border, province lines, rivers, lakes, roads and mountains as elevation bands. No raster or satellite imagery.
+- Version 1 asks about 257 cities (from the 2023 census) and 227 places, 484 entries in all: heritage sites, monuments, mountains, lakes, dams and national parks.
+- Scoring by kilometres off. Every location is a circle, so a tap inside a city counts as 0 km.
+- 10 questions per game by default (5 or 20 optional), chosen by quota across categories, difficulty tiers and provinces.
+- A game covers all of Pakistan, or one region you want to improve in (Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, Gilgit-Baltistan, Azad Jammu and Kashmir).
+- An optional hint reveals the province, at a cost (not offered in single-region games).
+- Numbers are shown in Western digits.
+- Share your score to WhatsApp, Facebook or LinkedIn.
+- No sign-in, no adverts, no tracking, no leaderboard.
+- Installable and playable offline once loaded.
+
+Not in version 1: rivers, roads, provinces and districts as questions, and towns below 50,000. A larger list is planned as extra difficulty levels in version 2.
+
+## Principles
+
+- **Static only.** The whole game is static files. There is no backend.
+- **Urdu only.** Nothing the player sees is in English. The one exception is proper names on the credits screen (libraries, authors, licence identifiers).
+- **Self-hosted.** Map data, fonts and photos are served with the site; no third-party requests at runtime.
+- **Pure vector map.** Place photos are the only images, and they load one per question.
+- **Bounded map.** Pakistan always stays in view and nothing is drawn outside the border except the names of the four neighbouring countries. You cannot zoom out past the whole country (including Junagadh) or in past a view about 50 km across.
+- **Official border.** The outline follows the Survey of Pakistan map. Questions only cover territory Pakistan administers.
+
+## How scoring works
+
+Every location is a circle. The distance is 0 km if you tap inside it; otherwise it is measured to its edge. There are no city boundaries.
+
+| Location | Circle |
+|---|---|
+| Cities | Sized from 2023 census population, 10 to 25 km |
+| Places | 10 km; larger for national parks, big lakes and deserts |
+
+- Each question is worth up to 100 points: full marks inside the circle, halving every 75 km, and nothing beyond 500 km.
+- Using the hint caps that question at 70 points.
+- The score is the average points per question, a whole number from 0 to 100. It is the only result; there is no separate accuracy figure.
+
+You answer in two steps: tap to place a pin, then confirm.
+
+## Workspace
+
+The repository is an Nx workspace.
+
+```
+apps/
+  map-lab/      React app that renders only the map, for iterating on rendering
+  game/         the game itself
+libs/
+  map/          canvas map renderer, projection, pan and zoom (plain TypeScript, no React)
+  data/         map geometry, source and candidate lists, curated location list (YAML), photos, typed loaders
+  geo-core/     distance, shape, scoring and question-selection functions (pure TypeScript)
+tools/
+  pipeline/     scripts that build map data, photos and share pages
+```
+
+The map library never imports game code, so map rendering can be improved on its own in `map-lab`.
+
+## Stack
+
+**In the browser**
+
+- Nx, Vite, TypeScript, React (interface only)
+- 2D canvas map renderer in plain TypeScript, all layers vector
+- `d3-geo` for the projection, `d3-zoom` for bounded pan and zoom
+- Scoring maths in plain TypeScript
+- `vite-plugin-pwa` for offline play
+- Noto Nastaliq Urdu, self-hosted
+- Vitest
+
+**Build pipeline**
+
+- `osmium` to filter OpenStreetMap
+- Node (`pngjs`, `d3-contour`) to turn elevation tiles into vector elevation bands
+- `mapshaper` to clip, simplify and export TopoJSON
+- Node scripts with `sharp` for location data, photos, share pages and library licences
+
+## Data sources
+
+| Layer | Source |
+|---|---|
+| National outline | Natural Earth (Pakistan point of view), corrected against the Survey of Pakistan map |
+| Province lines | UN OCHA administrative boundaries |
+| Rivers, lakes, roads | OpenStreetMap |
+| Elevation bands | Terrain Tiles on AWS Open Data (Mapzen), built into vector bands in Node |
+| Places and photos | Wikidata and Wikimedia Commons |
+| City populations | 2023 census, Pakistan Bureau of Statistics |
+
+Place data starts from `pkgeo-wikidata.json`, a pull of 25,353 Wikidata items located in Pakistan. The pull has no geometry and its "city" type is unreliable, so cities come from the 2023 census list instead and are tied to Wikidata by ID.
+
+Refining the data comes before any game code:
+
+```bash
+node tools/pipeline/build-candidates.mjs
+```
+
+It needs the UN OCHA province boundaries (`pak_admin1.geojson`, from the Humanitarian Data Exchange dataset `cod-ab-pak`) in `libs/data/raw/ocha/`, which is not committed; they are used to assign provinces and to drop places outside administered territory.
+
+This writes `libs/data/candidates/cities.csv` and `places.csv`, each with an `issues` column to clear by hand. Cleared rows move into the curated YAML under `libs/data/locations/`, which is compiled to JSON at build time.
+
+Where Wikidata has no Urdu name, one is generated with AI and flagged for human review.
+
+## Build order
+
+0. **Location data.** Refine the candidate lists into the curated list (in progress).
+1. **Map first.** `libs/map` and `apps/map-lab`: an otherwise empty page that renders the map.
+2. **National outline.** Build and verify it against the Survey of Pakistan map. Everything else is clipped to it.
+3. **Other map layers.** Province lines, rivers, lakes, roads, elevation bands.
+4. **Scoring library.** `libs/geo-core`, with tests.
+5. **Photos.** Download, resize, record credits; compile the location list.
+6. **Game.** `apps/game`: interface, question flow, sharing.
+7. **Share pages.** One static page per score for each question count.
+
+## Hosting
+
+The game is served at `https://geo.logfn.io` by the same Azure Front Door profile and storage account as the logfn.io team website. It lives in the `geo/` subfolder of the `$web` container, with a Front Door route for the subdomain and origin path `/geo`.
+
+- Deploys are scoped to the `geo/` prefix and never touch the team website's files.
+
+- Use the storage account's static website endpoint as the Front Door origin so folder paths resolve to `index.html`.
+- Map data is pre-compressed at build time and uploaded with its `Content-Encoding` header.
+- Hashed assets are cached for a long time; `index.html` and the service worker for a short time.
+
+## Sharing
+
+- WhatsApp receives pre-filled Urdu text.
+- Facebook and LinkedIn only accept a link, so each possible score has its own static page with an Urdu preview title and image, for each question count and region (`/s/{region}/{count}/{score}/`, 2,121 pages).
+- The message states the score, the number of questions, and the region if the game was restricted to one.
+- On phones, the native share sheet sends the text and a score-card image.
+
+Scores are computed in the browser and cannot be verified. That is acceptable because there is no leaderboard.
+
+## Credits and licences
+
+The game includes a credits screen, in Urdu, with three sections:
+
+- **Photos:** authors and licences (Wikimedia Commons; most require attribution)
+- **Data:** OpenStreetMap contributors (ODbL), Wikidata (CC0), Natural Earth (public domain), Terrain Tiles elevation sources, UN OCHA boundary data
+- **Libraries:** every runtime library and its licence, generated at build time
+
+Check each source's current licence terms before release.
+
+## Not decided yet
+
+- A photo-only guessing mode (not part of version 1)
+- The exact maximum zoom, to be confirmed on a phone once the map renders

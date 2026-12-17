@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "map-lab",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["nx", "dev", "map-lab"],
+      "port": 4200
+    }
+  ]
+}
