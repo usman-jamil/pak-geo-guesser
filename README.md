@@ -172,6 +172,10 @@ The game includes a credits screen, in Urdu, with three sections:
 
 Check each source's current licence terms before release.
 
+## Next: Revision 1
+
+Planned after the first player feedback and not built yet: a 25 km city radius, river and motorway names on the map, an exploration mode with text from Wikipedia, public lists, score percentiles, and a small Cloudflare Worker for lists and share previews. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
+
 ## Not decided yet
 
 - A photo-only guessing mode (not part of version 1)
