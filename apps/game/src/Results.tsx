@@ -21,7 +21,8 @@ interface Props {
 export function Results({ topology, answers, settings, percentile, onPlayAgain, onHome }: Props) {
   const score = useMemo(() => gameScore(answers.map((a) => a.points)), [answers]);
   // The share page exists for the three standard lengths; a short pool can end a game early.
-  const result: GameResult = useMemo(() => ({ score, count: settings.count, region: settings.region }), [score, settings]);
+  // The percentile arrives after the score; the card and the message are made again when it does.
+  const result: GameResult = useMemo(() => ({ score, count: settings.count, region: settings.region, percentile }), [score, settings, percentile]);
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
 
   // Render the score card as soon as the results appear, so it is ready before the player taps share.
@@ -55,7 +56,7 @@ export function Results({ topology, answers, settings, percentile, onPlayAgain, 
       <section className="card share-card">
         <h2>{S.shareHeading}</h2>
         {card && <img className="score-card" src={card.url} alt={S.scoreCardAlt} width={1080} height={1080} />}
-        <ShareButtons text={resultMessage({ ...result, percentile })} url={resultUrl(result)} image={card?.blob ?? null} />
+        <ShareButtons text={resultMessage(result)} url={resultUrl(result)} image={card?.blob ?? null} />
         {card && (
           <a className="link-button" href={card.url} download="safar-e-pakistan.png">{S.saveImage}</a>
         )}

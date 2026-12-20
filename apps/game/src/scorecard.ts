@@ -7,6 +7,8 @@ import type { GameResult } from './share';
 import { SHARE as shared } from '@pkgeo/share';
 
 const SIZE = 1080;
+/** The percentile pill above the score, in card pixels. */
+const PERCENTILE = { y: 300, height: 104, font: 46, padding: 52 };
 
 export async function renderScoreCard(topology: MapTopology, result: GameResult): Promise<Blob | null> {
   // Canvas text falls back silently, so wait for the font first.
@@ -44,6 +46,20 @@ export async function renderScoreCard(topology: MapTopology, result: GameResult)
   ctx.fillStyle = '#ffffff';
   ctx.font = `700 84px ${FONT_FAMILY}`;
   ctx.fillText(shared.name, SIZE / 2, 150);
+
+  // The percentile, once known: a light pill between the name and the score.
+  if (typeof result.percentile === 'number') {
+    const label = shared.cardPercentile.replace('{percent}', String(result.percentile));
+    ctx.font = `700 ${PERCENTILE.font}px ${FONT_FAMILY}`;
+    const width = ctx.measureText(label).width + PERCENTILE.padding * 2;
+    ctx.fillStyle = '#eef6e6';
+    ctx.beginPath();
+    ctx.roundRect((SIZE - width) / 2, PERCENTILE.y - PERCENTILE.height / 2, width, PERCENTILE.height, PERCENTILE.height / 2);
+    ctx.fill();
+    ctx.fillStyle = '#17703f';
+    ctx.fillText(label, SIZE / 2, PERCENTILE.y);
+    ctx.fillStyle = '#ffffff';
+  }
 
   ctx.font = `700 300px ${FONT_FAMILY}`;
   ctx.fillText(String(result.score), SIZE / 2, 520);

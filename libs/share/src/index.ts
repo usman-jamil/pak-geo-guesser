@@ -21,6 +21,8 @@ export const SHARE = {
   regionScope: '{region} کے ',
   /** Added to the message once enough games are recorded for a percentile. */
   percentile: 'میرا اسکور {percent}% کھلاڑیوں سے بہتر ہے۔',
+  /** The same fact on the score-card image, above the score. */
+  cardPercentile: '{percent}% کھلاڑیوں سے بہتر',
   challenge: 'کیا آپ اس سے بہتر کر سکتے ہیں؟',
   invite: '{name}: نقشے پر پاکستان کے شہر، اضلاع اور مشہور مقامات تلاش کریں۔',
   outOf: '100 میں سے',
