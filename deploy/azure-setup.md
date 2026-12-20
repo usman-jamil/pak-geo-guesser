@@ -1,6 +1,6 @@
 # Deploying the game to Azure
 
-The game is served at `https://geo.logfn.io` from the `geo/` folder of an existing Azure Storage static website, through an existing Azure Front Door profile. Both already serve another website. GitHub Actions builds and publishes the game on every push to `main`.
+The game is served at `https://geo.logfn.io` from the `geo/` folder of an existing Azure Storage static website, through an existing Azure Front Door profile. Both already serve another website. GitHub Actions checks and builds the game on every push to `main`, and publishes it when a tag named `prod-*` is pushed.
 
 ```
 Player ──DNS──▶ geo.logfn.io
@@ -140,7 +140,7 @@ az afd custom-domain show --resource-group "$RG" --profile-name "$AFD_PROFILE" -
 
 GitHub signs in to Azure with OpenID Connect, so no password or storage key is stored anywhere. The game gets **its own identity**, separate from the other website's, because this repository is public:
 
-- Azure only accepts tokens issued for this repository's `production` environment, which GitHub limits to the `main` branch. A pull request from a fork cannot get one.
+- Azure only accepts tokens issued for this repository's `production` environment, which GitHub limits to tags named `prod-*`. A pull request from a fork cannot get one.
 - The identity can only read, write and delete blobs under `geo/` in `$web`.
 - On Front Door it can only purge the cache.
 
@@ -151,10 +151,12 @@ gh api -X PUT "repos/${GITHUB_REPO}/environments/production" \
   -F "deployment_branch_policy[protected_branches]=false" \
   -F "deployment_branch_policy[custom_branch_policies]=true"
 gh api -X POST "repos/${GITHUB_REPO}/environments/production/deployment-branch-policies" \
-  -f name=main
+  -f name='prod-*' -f type=tag
 ```
 
-Or in the repository: **Settings → Environments → New environment**, name `production`, then **Deployment branches and tags → Selected branches and tags → `main`**.
+Or in the repository: **Settings → Environments → New environment**, name `production`, then **Deployment branches and tags → Selected branches and tags → Add rule → Tag → `prod-*`**.
+
+If the environment was set up earlier with a rule for the `main` branch, add the tag rule and remove the branch one: deploys no longer run from the branch.
 
 ### App registration and trust
 
@@ -280,12 +282,13 @@ gh variable set DEPLOY_ENABLED         --repo "$GITHUB_REPO" --body "true"
 
 - **Settings → Actions → General → Fork pull request workflows:** require approval for all outside collaborators. A fork's pull request gets no secrets and cannot reach the deploy job either way; this stops strangers from using build minutes.
 - **Settings → Actions → General → Workflow permissions:** read repository contents only.
-- **Protect `main`** (Settings → Branches or Rules), so only you can push to the branch that deploys.
+- **Protect `main`** (Settings → Branches or Rules), so only you can push to it.
+- **Protect `prod-*` tags** (Settings → Rules → Rulesets → New tag ruleset, target `prod-*`, restrict creations, updates and deletions), so only you can create the tag that deploys.
 
 ## 6. First deploy and checks
 
 1. Confirm step 1 is done in the other website's repository.
-2. Run **Actions → Deploy game → Run workflow** on `main`, or push to `main`.
+2. Push a release tag: `git tag prod-2026-12-20 && git push origin prod-2026-12-20`. Any name starting with `prod-` works; use a new name for each release.
 3. Storage, directly: `https://<storage web host>/geo/` should show the game's page (its files are root-relative, so it will not fully load there; you are checking that the files arrived). `https://<storage web host>/` must still show the other website.
 4. Once the domain shows `Approved`: `https://geo.logfn.io/` should load the game and `https://geo.logfn.io/s/all/10/82/` a share page.
 5. Headers:
@@ -303,12 +306,15 @@ gh variable set DEPLOY_ENABLED         --repo "$GITHUB_REPO" --body "true"
 `.github/workflows/deploy-game.yml`:
 
 - **On a pull request:** type-checks, tests and builds. Nothing is deployed and no secret is available.
-- **On a push to `main`** (other than changes to Markdown files or the map lab):
+- **On a push to `main`** (other than changes to Markdown files, the map lab or the API): type-checks, tests and builds. Nothing is deployed.
+- **On a pushed tag named `prod-*`** (whatever files changed):
   1. type-checks, tests and builds the game, the share pages and the preview images;
   2. uploads the versioned assets, then the gzipped map data, then the pages;
   3. deletes files under `geo/` that are no longer part of the game;
   4. purges `geo.logfn.io/*` from Front Door.
-- **Manually:** from the Actions tab.
+- **Manually:** from the Actions tab. It deploys only when the chosen ref is a `prod-*` tag, which is how a release is run again.
+
+The same tag also starts the `Deploy API` workflow, which deploys only once `DEPLOY_API_ENABLED` is `true`.
 
 The actions it uses are pinned to commit IDs, so a changed tag cannot alter what runs with the deploy identity. Update the IDs deliberately when moving to a new release.
 

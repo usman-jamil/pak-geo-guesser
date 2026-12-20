@@ -2,11 +2,11 @@
 
 Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
 
-**State of the build.** All three libraries and both apps exist. `apps/game` is playable end to end and `npm run build` produces the static site with its share pages. Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the first deploy (the workflow and setup guide exist but have not been run), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
+**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share pages. `apps/api` is built and tested locally but has never been deployed. Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the first API deploy and its Front Door route (`deploy/cloudflare-setup.md`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
 
-## Revision 1 (decided, mostly not built yet)
+## Revision 1 (built; the API is not deployed yet)
 
-Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. Until it is built, the code still behaves as the rest of this file describes. Built so far: the 25 km city radius, river and motorway names on the game map, the English names, the collected exploration text, the search, and exploration mode in the game (Phase B). Not built: the API, percentiles and Worker-written share previews (Phase C). The decisions:
+Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. All three phases are built. What is left is operational: the Worker has not been deployed, so in production the percentile never appears yet and the share pages are still the static ones. The static pages are removed by a switch once Front Door sends `/s/*` to the Worker (see "The API" under Hosting). The decisions:
 
 - **City radius 25 km** (was 10). Places keep 10 km; districts keep their boundary.
 - **Rivers and motorways are named on the game map**, in Urdu, on by default, with a "names" switch. Motorways read "ایم 2" (Western digits).
@@ -132,9 +132,9 @@ At the end of a game the player can share to WhatsApp, Facebook or LinkedIn. The
 - **Phones:** also offer the native share sheet (Web Share API) with the text and a score-card image. Render the image to a canvas as soon as the results screen appears (after the font has loaded), so it is ready before the player taps share. Fall back to text only where file sharing is unsupported.
 - Example message: `میں نے سفرِ پاکستان میں 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔ https://geo.logfn.io/s/all/10/82/`
 - Example for one region: `میں نے سفرِ پاکستان میں پنجاب کے 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔`
-- The message ends with a challenge line, کیا آپ اس سے بہتر کر سکتے ہیں؟, and the link. The templates live in `apps/game/src/share-strings.json`, which the game and the share-page script both read so they cannot drift apart.
+- The message ends with a challenge line, کیا آپ اس سے بہتر کر سکتے ہیں؟, and the link. The wording and the preview page itself live in `libs/share/src/index.ts`, which the game, the API Worker and the share-page script all use, so they cannot drift apart. Once a percentile is known the message also says "میرا اسکور N% کھلاڑیوں سے بہتر ہے۔".
 - **Sharing is prominent**: the results screen leads with the score card and the three share buttons, then the system share sheet, copy link and save image. The home screen has the same buttons to invite friends to the game itself.
-- `tools/pipeline/build-share-pages.mjs` writes the pages and the preview images (101 scores plus one for the home page) into the built game. Images are drawn with `@resvg/resvg-js`, with the Urdu font converted from WOFF2 by `wawoff2`.
+- `tools/pipeline/build-share-pages.mjs` writes the preview images (101 scores plus one for the home page), the icons and, unless `SHARE_PAGES=worker` is set, the static pages into the built game. Images are drawn with `@resvg/resvg-js`, with the Urdu font converted from WOFF2 by `wawoff2`.
 
 ## Workspace
 
@@ -144,11 +144,12 @@ The repository is an **Nx workspace**. Each concern is its own project so the ma
 apps/
   map-lab/      React app that renders only the map; used to iterate on rendering
   game/         the actual game (React, Urdu, RTL)
+  api/          the Cloudflare Worker: score percentiles and share previews
 libs/
   map/          canvas renderer, projection, pan and zoom; plain TypeScript, no React
   data/         map geometry and the curated location list, plus typed loaders
   geo-core/     distance and scoring functions, and question selection; pure TypeScript
-  (Revision 1 adds apps/api, the Cloudflare Worker, and libs/share, the share templates used by the game and the Worker)
+  share/        the share messages and the preview page; one self-contained TypeScript file
 tools/
   pipeline/     Node and shell scripts that build map data, photos and share pages
 ```
@@ -159,7 +160,9 @@ tools/
 | `libs/data` | nothing | React, `libs/map` |
 | `libs/map` | `d3-geo`, `d3-zoom`, types from `libs/data` | React, game logic |
 | `apps/map-lab` | `libs/map`, `libs/data` | `libs/geo-core` scoring, game UI |
-| `apps/game` | all three libraries | — |
+| `libs/share` | types from `libs/geo-core` | React, DOM, anything that survives type-stripping (Node build scripts load the file directly) |
+| `apps/game` | all four libraries | — |
+| `apps/api` | `libs/geo-core`, `libs/share` | React, `libs/map`, `libs/data` |
 
 Projects carry tags for these boundaries. The Nx module-boundary lint rule is not set up yet; until it is, keep to the table by hand.
 
@@ -169,6 +172,7 @@ Commands:
 |---|---|
 | `npm run map-lab` | Serves the map lab at `http://localhost:4200` |
 | `npm run game` | Serves the game at `http://localhost:4201` |
+| `npm run api` | Runs the Worker at `http://localhost:8787` with a local D1 database; the game's dev server calls it |
 | `npm run build` | Builds the game into `dist/apps/game`: credits list, the app, then share pages and preview images |
 | `npm run typecheck` / `npm test` | Type-checks and tests every project |
 | `npm run data:candidates` | Rebuilds the candidate lists |
@@ -194,11 +198,12 @@ Workspace notes:
 - `App.tsx` loads the map file and the location list once, behind a progress bar, and owns the screen state.
 - `Play.tsx` mounts the map from `libs/map` and never draws on it. It uses three things the map library offers for the game: `onTap` (a tap that was not a pan or pinch), `setMarks` (the pin, and after an answer the real circle or district outline with a line between them) and `focus` (fit a region, or the pin and the answer).
 - Scoring and selection come from `libs/geo-core`. District polygons are read from the map file in `geometry.ts` and passed to the distance function.
-- All player-visible text is in `strings.ts` and `share-strings.json`. It was written by a model and needs a native reader before release.
+- All player-visible text is in `strings.ts` and `libs/share`. It was written by a model and needs a native reader before release.
 - **Icon:** `apps/game/src/assets/icon.svg` (a green pin with a cream outline on a green terrain tile) is the favicon, the mark at the top of the home screen and the mark in the top-right corner of the play screen. `icon-maskable.svg` is the full-bleed version for home-screen icons. The build writes `favicon.ico`, `apple-touch-icon.png` and `share/icon.svg` from them.
 - `scorecard.ts` draws the share image on a canvas; it is the only canvas text in the product.
 - **River and motorway names.** `libs/data/sources/river-names.csv` and `motorways.csv` hold the Urdu names and hand-placed label points; `tools/pipeline/build-line-names.mjs` refuses a point more than 3 km from a drawn river of that name or a drawn major highway, and a river point less than 15 km from a city or place (the two names would collide). `Play.tsx` passes them to the map as labels (`LINE_NAME_STYLE`, `LINE_NAME_MIN_ZOOM` in the game's config). A name is hidden when its own layer (rivers or roads) is off, and the "names" switch hides them all. The current road data draws only M-2, the Pindi Bhattian to Faisalabad part of M-4, and M-9, so only those are named; the other motorways are listed in the file as not drawn. Motorway names ("ایم 2") are model-written and unverified. If the file fails to load the game plays without names.
 - **Exploration mode** (`Explore.tsx`, `explore-labels.ts`, `PlaceCard.tsx`) is the only screen that shows place names. It labels cities, peaks, other places, mountain ranges, rivers and motorways by tier as the player zooms, using the tier tables and `tapTargetAt` that `libs/map/src/place-labels.ts` shares with the map lab; "اضلاع" switches district lines and names on. The search box uses the shared search module and shows Urdu results only. Tapping a name or choosing a result pins the place and opens its card: a dialog on a wide screen, a bottom sheet under 640 px, with the facts, the district the place lies in, the description, nearby places within `NEARBY_KM` (for a district, the cities and places inside its boundary) and the source line with the unverified note. A tap within `LINE_TAP_TOLERANCE_PX` of a river or motorway name opens the line's card; otherwise the best-known place in reach wins. River cards (`explore/river-*.json`) carry length, source and mouth from `river-names.csv` and the Urdu Wikipedia text; motorway cards (`explore/motorway-*.json`) carry the two ends and the length from `motorways.csv` and no prose. Those river and motorway facts were entered by hand or by a model and are not checked. Mountain ranges are named but have no card.
+- **The API is an extra.** `api.ts` owns every call: one try, a 4-second timeout (`API_TIMEOUT_MS`), any failure returns null. `App.tsx` reports a finished game from the play screen's finish handler (never from an effect, which would report twice in development) and only when the game ran its full length. `percentileOf` in `libs/geo-core` turns the answer into a whole percent, or null below `PERCENTILE_MIN_GAMES` (5). The results screen shows the score at once and adds the percentile line when it arrives. `API_URL` is `http://localhost:8787` in development and `https://geo-api.logfn.io` in a build (`VITE_API_URL` overrides it). The credits screen carries the privacy note.
 - The Line of Control is drawn in the game for now; see "Open questions".
 
 ### Map lab
@@ -423,14 +428,19 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 - The static website's 404 document is shared with the team website. Do not rely on it; every game URL must resolve to a real file.
 - Pre-compress map data at build time and upload with the correct `Content-Encoding`, because Front Door only compresses certain types and sizes.
 - Hashed asset file names with long cache lifetimes; short lifetime for `index.html` and the service worker.
-- **Deploy:** `.github/workflows/deploy-game.yml` builds on every pull request and deploys on every push to `main`, once the setup in `deploy/azure-setup.md` is done. It gzips the map data and location lists itself and uploads them with `Content-Encoding: gzip`.
+- **Deploy:** `.github/workflows/deploy-game.yml` builds on every pull request and every push to `main`, and deploys only when a tag named `prod-*` is pushed (for example `prod-2026-12-20`), once the setup in `deploy/azure-setup.md` is done. The same tag deploys the API when that is switched on. The `production` environment must allow `prod-*` tags. It gzips the map data and location lists itself and uploads them with `Content-Encoding: gzip`.
 - **This repository is public and the team website's is private.** Never commit the real names or IDs of the Azure resources: they are secrets of the GitHub `production` environment, and the docs use placeholders.
 - The team website's own deploy deletes files it does not know; it must exclude `geo/` (see the setup guide, step 1).
 - Deploys are scoped to the `geo/` prefix. Any step that deletes stale files must be limited to that prefix. Only `apps/game` is deployed; `apps/map-lab` is a development tool.
 
 ### The API (Revision 1)
 
-- One Cloudflare Worker with a D1 database, at `geo-api.logfn.io`, deployed by its own GitHub workflow. Setup: `deploy/cloudflare-setup.md`.
+- One Cloudflare Worker with a D1 database, at `geo-api.logfn.io`, deployed by its own GitHub workflow on a `prod-*` tag (`.github/workflows/deploy-api.yml`, switched on by the `DEPLOY_API_ENABLED` variable). Setup: `deploy/cloudflare-setup.md`. **It has not been deployed yet.**
+- `apps/api/src/index.ts` is the whole Worker: `POST /api/scores` (answers `{ games, lower }`), `GET /api/health`, and the preview page at `/s/{region}/{count}/{score}/`; any other path gets a 404 page with a play link. Refusals are the codes `invalid`, `busy` and `not-found`. One table, `score_counts` (`apps/api/migrations/`).
+- The accepted game types are `apps/api/src/generated/game-types.json`, written by `npm run data:locations`; a test holds the list equal to what the home screen offers.
+- Tests run the bundled Worker in Miniflare with a real D1 database and the real rate-limit binding. The Workers Vitest pool is not used because it does not support Vitest 5 yet.
+- **Static share pages are still built and deployed.** When Front Door serves `/s/*` from the Worker, set the `SHARE_PAGES_FROM_WORKER` repository variable to `true`: the game build then leaves the pages out and the deploy deletes the old copies. After that the page loop in `build-share-pages.mjs` can be deleted.
+- Wrangler's telemetry is off (`send_metrics = false`, and `WRANGLER_SEND_METRICS` in the workflow).
 - The browser calls `https://geo-api.logfn.io/api/*` directly. Front Door forwards `/s/*` on `geo.logfn.io` to the Worker, with health probes off and caching on.
 - The Cloudflare account ID, database ID and API token are never committed. The Worker has no secrets of its own.
 

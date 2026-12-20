@@ -20,6 +20,16 @@
         "game"
       ],
       "port": 4201
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "nx",
+        "dev",
+        "api"
+      ],
+      "port": 8787
     }
   ]
 }

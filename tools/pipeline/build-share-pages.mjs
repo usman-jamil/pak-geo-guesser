@@ -1,15 +1,21 @@
-// Generates the static share pages and their preview images into the built game.
+// Generates the share preview images, the icons and (for now) the static share
+// pages into the built game.
 //
 //   node tools/pipeline/build-share-pages.mjs      (run after the game is built)
 //
-// Input   apps/game/src/share-strings.json, the map file, the Urdu font
-// Output  dist/apps/game/s/{region}/{count}/{score}/index.html   (2,121 pages)
-//         dist/apps/game/share/{score}.png, home.png             (102 images)
+// Input   libs/share/src/index.ts (the wording and the page), the map file, the Urdu font
+// Output  dist/apps/game/share/{score}.png, home.png             (102 images)
 //         dist/apps/game/share/*.woff2                           (font for the pages)
 //         dist/apps/game/share/icon.svg, favicon.ico, apple-touch-icon.png
+//         dist/apps/game/s/{region}/{count}/{score}/index.html   (2,121 pages)
 //
 // Facebook and LinkedIn only accept a URL and build the post from that page's
-// preview, so every possible result needs a real page.
+// preview, so every possible result needs a page. From Revision 1 the API Worker
+// writes those pages (apps/api) from the same function used here. The static
+// copies are still built until Front Door sends /s/* to the Worker; set
+// SHARE_PAGES=worker to leave them out, which the deploy does once the
+// SHARE_PAGES_FROM_WORKER repository variable is "true". After that switch this
+// script's page loop can be deleted.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,16 +29,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'dist/apps/game');
 const FONT_DIR = join(ROOT, 'node_modules/@fontsource/noto-nastaliq-urdu/files');
 const COUNTS = [5, 10, 20];
-const WIDTH = 1200, HEIGHT = 630;
 
 if (!existsSync(join(OUT, 'index.html'))) throw new Error('Build the game first: dist/apps/game/index.html is missing.');
-const strings = JSON.parse(readFileSync(join(ROOT, 'apps/game/src/share-strings.json'), 'utf8'));
-const regions = ['all', ...Object.keys(strings.regions)];
-
-const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const message = (region, count, score) =>
-  fill(strings.message, { name: strings.name, scope: region === 'all' ? '' : fill(strings.regionScope, { region: strings.regions[region] }), count, score });
+// Node runs the TypeScript file directly by stripping its types.
+const { SHARE: strings, SHARE_IMAGE, escapeHtml, sharePage } = await import('../../libs/share/src/index.ts');
+const { width: WIDTH, height: HEIGHT } = SHARE_IMAGE;
+const regions = [null, ...Object.keys(strings.regions)];
 
 // ---- Icons: fixed names that browsers and the share pages ask for ---------------
 
@@ -106,43 +108,14 @@ writeFileSync(join(OUT, 'share', 'home.png'), image(text(850, 290, 96, 700, stri
 
 for (const file of ['noto-nastaliq-urdu-arabic-400-normal.woff2', 'noto-nastaliq-urdu-latin-400-normal.woff2']) copyFileSync(join(FONT_DIR, file), join(OUT, 'share', file));
 
-const CSS =
-  `@font-face{font-family:'Noto Nastaliq Urdu';src:url(/share/noto-nastaliq-urdu-arabic-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}` +
-  `@font-face{font-family:'Noto Nastaliq Urdu';src:url(/share/noto-nastaliq-urdu-latin-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF}` +
-  `body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f1e4;color:#26221c;font-family:'Noto Nastaliq Urdu',serif;line-height:2.2;text-align:center}` +
-  `main{max-width:30rem;padding:1.5rem 1rem}h1{color:#17703f;font-size:2.2rem;margin:0}` +
-  `img{width:100%;height:auto;border-radius:16px;margin:1rem 0}p{margin:.5rem 0}` +
-  `a{display:inline-block;background:#17703f;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;border-radius:12px;padding:.2rem 2rem;margin-top:1rem}`;
-
-function page(region, count, score) {
-  const url = `${strings.siteUrl}/s/${region}/${count}/${score}/`;
-  const imageUrl = `${strings.siteUrl}/share/${score}.png`;
-  const title = `${strings.name}: ${strings.outOf} ${score}`;
-  const description = `${message(region, count, score)} ${strings.challenge}`;
-  const e = escapeHtml;
-  return (
-    `<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8">` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<title>${e(title)}</title><meta name="description" content="${e(description)}">` +
-    `<link rel="icon" type="image/svg+xml" href="/share/icon.svg"><link rel="canonical" href="${e(url)}"><meta name="robots" content="noindex">` +
-    `<meta property="og:type" content="website"><meta property="og:site_name" content="${e(strings.name)}"><meta property="og:locale" content="ur_PK">` +
-    `<meta property="og:url" content="${e(url)}"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">` +
-    `<meta property="og:image" content="${e(imageUrl)}"><meta property="og:image:width" content="${WIDTH}"><meta property="og:image:height" content="${HEIGHT}"><meta property="og:image:alt" content="${e(title)}">` +
-    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(description)}"><meta name="twitter:image" content="${e(imageUrl)}">` +
-    `<style>${CSS}</style></head><body><main>` +
-    `<h1>${e(strings.name)}</h1><img src="/share/${score}.png" width="${WIDTH}" height="${HEIGHT}" alt="${e(title)}">` +
-    `<p>${e(message(region, count, score))}</p><p>${e(strings.challenge)}</p>` +
-    `<a href="/">${e(strings.play)}</a></main></body></html>\n`
-  );
-}
-
 let pages = 0;
-for (const region of regions) {
+for (const region of process.env.SHARE_PAGES === 'worker' ? [] : regions) {
   for (const count of COUNTS) {
     for (let score = 0; score <= 100; score++) {
-      const dir = join(OUT, 's', region, String(count), String(score));
+      const dir = join(OUT, 's', region ?? 'all', String(count), String(score));
       mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, 'index.html'), page(region, count, score));
+      // Served from the site itself, so its links are site-relative.
+      writeFileSync(join(dir, 'index.html'), sharePage({ region, count, score }, ''));
       pages++;
     }
   }

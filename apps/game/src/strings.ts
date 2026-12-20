@@ -1,5 +1,5 @@
 // Every string the player can see. All of it is Urdu (hard rule 2); numbers use Western digits.
-import shared from './share-strings.json';
+import { SHARE as shared } from '@pkgeo/share';
 import type { PlayerLayer } from './config';
 
 export const REGION_NAMES: Record<string, string> = shared.regions;
@@ -64,6 +64,7 @@ export const S = {
   quit: 'کھیل ختم کریں',
   close: 'بند کریں',
   yourScore: 'آپ کا اسکور',
+  percentile: (n: number) => `آپ کا اسکور ${n}% کھلاڑیوں سے بہتر ہے`,
   outOf: shared.outOf,
   verdict: (score: number) =>
     score >= 90 ? 'شاندار! آپ پاکستان کو خوب جانتے ہیں۔' : score >= 70 ? 'بہت خوب!' : score >= 40 ? 'اچھی کوشش!' : 'مشق جاری رکھیں، اگلی بار بہتر ہوگا۔',
@@ -89,6 +90,8 @@ export const S = {
   creditsDataIntro: 'نقشہ اور مقامات ان ذرائع سے تیار کیے گئے ہیں:',
   creditsLibraries: 'لائبریریاں',
   creditsLibrariesIntro: 'یہ کھیل ان اوپن سورس لائبریریوں سے بنا ہے:',
+  privacyHeading: 'رازداری',
+  privacyText: 'کھیل ختم ہونے پر صرف آپ کا اسکور اور کھیل کی قسم (علاقہ اور سوالات کی تعداد) بھیجی جاتی ہے، تاکہ بتایا جا سکے کہ آپ کا اسکور کتنے کھلاڑیوں سے بہتر ہے۔ اس کے علاوہ کچھ نہیں بھیجا جاتا۔ کوئی اکاؤنٹ نہیں اور کوئی کوکیز نہیں۔',
   license: 'لائسنس',
   // Exploration mode
   exploreHeading: 'پاکستان کو جانیں',

@@ -2,7 +2,7 @@
 
 This is the brief for the first revision after player feedback. It is written as a prompt: hand it to Claude Code in this repository and work through it phase by phase. Read `CLAUDE.md` first; it already records these decisions and its rules apply to everything here.
 
-**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), and exploration mode in the game (B2, B3, B5). Phase C and A4 are still to build.
+**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), exploration mode in the game (B2, B3, B5), and the API with percentiles and share previews (Phase C). **Not done:** the Worker has never been deployed, so nothing in Phase C is verified against Cloudflare or Front Door, and A4 waits behind a switch (below).
 
 **Changed since the first plan:** public lists are left out of this revision. With them go the create-list form, Turnstile, the `lists` table and the `/l/*` share links. Search moves to exploration mode and is built in the map lab first.
 
@@ -62,7 +62,9 @@ What the map file has today (checked): 7 river lines carrying the names Indus, J
 - **Rendering:** names are DOM labels over the canvas, like the four neighbour labels (no canvas text). Rivers in a blue-grey, motorways in a road brown, both small and unobtrusive. Labels hide when their layer (rivers or roads) is switched off, and one new player switch, "names", hides them all. It starts on.
 - This uses the label option of `libs/map`. The game still never passes city, district, peak or range names to the map on the play screen.
 
-### A4. Remove the static share pages
+### A4. Remove the static share pages (behind a switch)
+
+Built as a switch rather than a removal, because the share links must not break if the game is released before the Worker answers them. The build still writes the static pages, from the same function the Worker uses. Once Front Door serves `/s/*` from the Worker, set the repository variable `SHARE_PAGES_FROM_WORKER` to `true`; the next game deploy leaves the pages out and deletes the old copies. Then delete the page loop from the script.
 
 Do this together with Phase C, not before: `tools/pipeline/build-share-pages.mjs` stops writing `s/**/index.html` and keeps writing the preview images, the icons and the fonts. Rename the script if its name no longer fits. Nothing else static is removed.
 
@@ -127,7 +129,9 @@ Add Wikipedia text (CC BY-SA 4.0) to the data section of the credits screen.
 
 The Worker does two things: it counts scores for the percentile, and it writes the share preview pages.
 
-### C1. Project
+### C1. Project (built)
+
+Differences from the plan: the tests run the bundled Worker in Miniflare directly instead of the Workers Vitest pool, which does not support this repository's Vitest 5; and the share templates are a TypeScript module (`libs/share/src/index.ts`) rather than a JSON file, so Node scripts and the Worker load the same code.
 
 - A new Nx project, `apps/api`: one Cloudflare Worker in TypeScript, deployed with Wrangler, with a D1 binding `DB` and a rate-limit binding. It has no secrets. It may import `libs/geo-core` and the shared share templates; it must not import React or `libs/map`.
 - Move the share templates and message builders out of `apps/game/src` into a small shared library (`libs/share`) used by the game and the Worker, so the wording cannot drift apart.
@@ -135,7 +139,7 @@ The Worker does two things: it counts scores for the percentile, and it writes t
 - Hostname: `geo-api.logfn.io`, a Worker custom domain. The browser calls it directly for `/api/*` (CORS limited to `https://geo.logfn.io`, plus the local dev origin from a variable). Front Door forwards `/s/*` on `geo.logfn.io` to it.
 - Tests with Vitest and the Workers test pool. Local runs use `wrangler dev` with a local D1.
 
-### C2. Database
+### C2. Database (built)
 
 Migrations in `apps/api/migrations/`.
 
@@ -150,13 +154,15 @@ CREATE TABLE score_counts (
 
 Nothing about a player is stored: no name, no address, no identifier.
 
-### C3. Protection
+### C3. Protection (built)
 
 - A rate limit of 10 requests per 10 seconds per client address on every `/api/*` request, using the Workers rate-limit binding keyed on `CF-Connecting-IP`. Over the limit: HTTP 429 with code `busy`. Counts are kept per Cloudflare location, so this is a ceiling, not an exact quota.
 - Validate every input: body size limit, JSON shape, a game type from the generated list, a whole-number score from 0 to 100. Anything else: HTTP 400 with code `invalid`. Parameterised SQL only.
 - No Turnstile: there is no form to protect. A faked score can only shift a percentile, which C4 tolerates.
 
-### C4. Scores and percentiles
+### C4. Scores and percentiles (built)
+
+The Worker answers `{ games, lower }`; the game computes the percent and applies the five-game rule (`percentileOf`, `PERCENTILE_MIN_GAMES` in `libs/geo-core`). A game cut short by a small pool is not reported.
 
 - **The score always shows as it does today.** The results screen shows the score for every game, with or without the API.
 - When a game ends, the game sends `POST /api/scores` with `{ gameType, score }`. The Worker adds one to that score's count and answers with the number of games recorded for that type and the share of them with a lower score.
@@ -166,7 +172,7 @@ Nothing about a player is stored: no name, no address, no identifier.
 - When the API fails or is slow, the percentile is simply left out.
 - Scores are not verified and can be faked; a percentile tolerates that. Do not present it as a ranking or a record.
 
-### C5. Share previews from the Worker
+### C5. Share previews from the Worker (built, not deployed)
 
 - `GET /s/{region}/{count}/{score}/` returns a small Urdu HTML page with the same preview tags the static pages have today (title, description, absolute image URL, canonical URL), the message text, and a play link to `/`.
 - Images stay static: `https://geo.logfn.io/share/{score}.png`.
@@ -175,12 +181,12 @@ Nothing about a player is stored: no name, no address, no identifier.
 - Escape every value written into HTML.
 - **Keeping the Worker available:** Workers do not sleep and need no keep-warm pings; a request starts one in a few milliseconds. What can make a share link fail is the Workers Free plan's 100,000 requests a day. So: cache previews at Front Door as above, keep Front Door health probes **off** for the Worker origin (probes from every Front Door location would use up the allowance), and add a `GET /api/health` endpoint for manual checks.
 
-### C6. Game changes for the API
+### C6. Game changes for the API (built)
 
 - One module in the game owns every API call, with a short timeout and no retries that could block the interface.
 - A privacy note in Urdu on the credits screen: a finished game sends its score and game type, nothing else; no account and no cookies.
 
-### C7. Deployment
+### C7. Deployment (workflow written, never run with deploy on)
 
 - `.github/workflows/deploy-api.yml`: on pull requests, type-check and test the Worker and run `wrangler deploy --dry-run`; on pushes to `main`, apply D1 migrations and deploy. Same public-repository rules as the game's workflow: actions pinned to commit IDs, secrets from the `production` environment, a `DEPLOY_API_ENABLED` variable as the switch.
 - The committed `wrangler.toml` carries a placeholder for the database ID; the workflow fills it from a secret before deploying.

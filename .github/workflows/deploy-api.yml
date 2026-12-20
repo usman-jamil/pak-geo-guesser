@@ -1,0 +1,105 @@
+# Checks the API Worker on every pull request and push to main that touches it,
+# and deploys it to Cloudflare when a tag named prod-* is pushed.
+# Setup: deploy/cloudflare-setup.md
+#
+# This repository is public, and so are its workflow logs. The Cloudflare account
+# ID, database ID and token are secrets of the "production" environment (secrets
+# are masked in logs), and nothing here names them.
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    # A release: push a tag such as prod-2026-12-20. Path filters do not apply
+    # to tags, so a release tag always runs this workflow.
+    tags: ["prod-*"]
+    paths:
+      - "apps/api/**"
+      - "libs/share/**"
+      - "libs/geo-core/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.base.json"
+      - ".github/workflows/deploy-api.yml"
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "libs/share/**"
+      - "libs/geo-core/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.base.json"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Wrangler sends no usage telemetry from this project.
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx nx run-many -t typecheck test -p api share geo-core
+      # Bundles the Worker exactly as a deploy would, without contacting Cloudflare.
+      - run: npx nx run api:check-deploy
+
+  deploy:
+    needs: check
+    # Runs only for a prod-* tag (pushed, or chosen in "Run workflow"), and only
+    # once the setup is done and the DEPLOY_API_ENABLED repository variable is
+    # "true". A push to main or a pull request never reaches this job.
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/prod-') && vars.DEPLOY_API_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    # One deploy at a time, whichever tag started it.
+    concurrency:
+      group: deploy-api-production
+      cancel-in-progress: false
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        working-directory: .
+
+      # The committed wrangler.toml carries a placeholder for the database ID.
+      - name: Fill in the database ID
+        env:
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+        run: |
+          test -n "$D1_DATABASE_ID"
+          grep -q '00000000-0000-0000-0000-000000000000' wrangler.toml
+          sed -i "s/00000000-0000-0000-0000-000000000000/$D1_DATABASE_ID/" wrangler.toml
+
+      # Migrations first, so the Worker never runs against a table it lacks.
+      - name: Apply database migrations
+        run: npx wrangler d1 migrations apply pkgeo --remote
+
+      - name: Deploy the Worker
+        run: npx wrangler deploy

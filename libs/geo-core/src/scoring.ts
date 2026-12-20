@@ -1,4 +1,4 @@
-import { SCORING } from './config';
+import { PERCENTILE_MIN_GAMES, SCORING } from './config';
 
 /** Points for one question, from the distance between the tap and the target. */
 export function pointsFor(distanceKm: number, hintUsed = false): number {
@@ -11,4 +11,15 @@ export function pointsFor(distanceKm: number, hintUsed = false): number {
 export function gameScore(points: readonly number[]): number {
   if (points.length === 0) return 0;
   return Math.round(points.reduce((sum, p) => sum + p, 0) / points.length);
+}
+
+/**
+ * The whole percent of recorded games that scored lower than this one, or null
+ * while too few games are recorded for the number to mean anything. `games`
+ * counts every recorded game of the type, this one included.
+ */
+export function percentileOf(games: number, lower: number): number | null {
+  if (!Number.isInteger(games) || !Number.isInteger(lower) || lower < 0 || lower >= games) return null;
+  if (games < PERCENTILE_MIN_GAMES) return null;
+  return Math.round((100 * lower) / games);
 }

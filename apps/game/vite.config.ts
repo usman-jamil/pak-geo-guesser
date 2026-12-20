@@ -14,7 +14,7 @@ export default defineConfig({
   publicDir: '../../libs/data/assets',
   plugins: [react()],
   // Keep in step with "paths" in tsconfig.base.json.
-  resolve: { alias: { '@pkgeo/data': lib('data'), '@pkgeo/map': lib('map'), '@pkgeo/geo-core': lib('geo-core') } },
+  resolve: { alias: { '@pkgeo/data': lib('data'), '@pkgeo/map': lib('map'), '@pkgeo/geo-core': lib('geo-core'), '@pkgeo/share': lib('share') } },
   server: { port: 4201, host: 'localhost' },
   preview: { port: 4301, host: 'localhost' },
   build: { outDir: '../../dist/apps/game', emptyOutDir: true },

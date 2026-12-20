@@ -27,6 +27,9 @@
       ],
       "@pkgeo/map": [
         "./libs/map/src/index.ts"
+      ],
+      "@pkgeo/share": [
+        "./libs/share/src/index.ts"
       ]
     }
   }

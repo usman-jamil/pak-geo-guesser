@@ -25,6 +25,7 @@ The game itself:
 ```bash
 npm run game     # development server at http://localhost:4201
 npm run build    # static site, share pages included, in dist/apps/game
+npm run api      # the API Worker at http://localhost:8787, with a local database
 ```
 
 The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map`, `data:cities`, `data:lines` and `data:locations` to rebuild the generated data.
@@ -76,10 +77,12 @@ The repository is an Nx workspace.
 apps/
   map-lab/      React app that renders only the map, for iterating on rendering
   game/         the game itself
+  api/          the Cloudflare Worker: score percentiles and share previews (see apps/api/README.md)
 libs/
   map/          canvas map renderer, projection, pan and zoom (plain TypeScript, no React)
   data/         map geometry, source and candidate lists, curated location list (YAML), photos, typed loaders
   geo-core/     distance, shape, scoring and question-selection functions (pure TypeScript)
+  share/        the share messages and the preview page, used by the game and the Worker
 tools/
   pipeline/     scripts that build map data, photos and share pages
 ```
@@ -151,7 +154,7 @@ The game is served at `https://geo.logfn.io` by the same Azure Front Door profil
 - Map data is pre-compressed at build time and uploaded with its `Content-Encoding` header.
 - Hashed assets are cached for a long time; `index.html` and the service worker for a short time.
 
-Deploys run from GitHub Actions on every push to `main` (`.github/workflows/deploy-game.yml`). The one-time Azure and GitHub setup is in [deploy/azure-setup.md](deploy/azure-setup.md).
+Deploys run from GitHub Actions when a tag named `prod-*` is pushed, for example `git tag prod-2026-12-20 && git push origin prod-2026-12-20` (`.github/workflows/deploy-game.yml`). A push to `main` only checks and builds. The one-time Azure and GitHub setup is in [deploy/azure-setup.md](deploy/azure-setup.md).
 
 ## Sharing
 
@@ -179,8 +182,8 @@ Planned after the first player feedback:
 - A 25 km city radius (built).
 - River and motorway names on the map, in Urdu, with a switch (built; only the motorways the current road data draws are named).
 - An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset (built; no person has read the texts yet).
-- Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard.
-- A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are.
+- Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard. (Built; it appears in production once the Worker is deployed.)
+- A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are. (Built and tested locally; not deployed yet. Setup: `deploy/cloudflare-setup.md`.)
 
 Public lists were considered and left out of this revision. Besides the two items marked built, the English names and the Wikipedia text are collected, and the map lab has the search and a draft of the place card; the rest is not built. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
 

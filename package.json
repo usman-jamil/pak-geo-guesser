@@ -12,6 +12,7 @@
     "data:map": "node tools/pipeline/build-map-data.mjs",
     "data:cities": "node tools/pipeline/build-city-labels.mjs",
     "game": "nx dev game",
+    "api": "nx dev api",
     "data:lines": "node tools/pipeline/build-line-names.mjs",
     "data:locations": "node tools/pipeline/build-locations.mjs",
     "data:credits": "node tools/pipeline/build-credits.mjs",
@@ -21,12 +22,14 @@
     "build": "node tools/pipeline/build-credits.mjs && nx build game && node tools/pipeline/build-share-pages.mjs"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@nx/js": "^24.1.1",
     "@nx/vite": "^24.1.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/d3-geo": "^3.1.1",
     "@types/d3-selection": "^3.0.14",
     "@types/d3-zoom": "^3.0.9",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
@@ -34,13 +37,16 @@
     "@vitejs/plugin-react": "^6.3.1",
     "d3-array": "^3.2.5",
     "d3-contour": "^4.0.3",
+    "esbuild": "^0.28.2",
     "mapshaper": "^0.8.23",
+    "miniflare": "^5.20261216.0",
     "nx": "^24.1.1",
     "pngjs": "^7.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "wawoff2": "^2.0.1"
+    "wawoff2": "^2.0.1",
+    "wrangler": "^4.176.0"
   },
   "dependencies": {
     "@fontsource/noto-nastaliq-urdu": "^5.3.1",

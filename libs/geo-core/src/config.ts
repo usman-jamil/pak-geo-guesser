@@ -14,6 +14,9 @@ export const SCORING = {
   hintCap: 70,
 } as const;
 
+/** A percentile is shown only once this many games of a type are recorded, the player's own included. */
+export const PERCENTILE_MIN_GAMES = 5;
+
 export const QUESTION_COUNTS = [5, 10, 20] as const;
 export type QuestionCount = (typeof QUESTION_COUNTS)[number];
 export const DEFAULT_QUESTION_COUNT: QuestionCount = 10;

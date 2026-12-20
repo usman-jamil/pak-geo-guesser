@@ -1,6 +1,6 @@
-# Checks and builds the game on every pull request, and publishes it to the geo/
-# folder of an Azure Storage static website behind Azure Front Door on every push
-# to main. Setup: deploy/azure-setup.md
+# Checks and builds the game on every pull request and every push to main, and
+# publishes it to the geo/ folder of an Azure Storage static website behind Azure
+# Front Door when a tag named prod-* is pushed. Setup: deploy/azure-setup.md
 #
 # This repository is public, and so are its workflow logs. Every Azure name and ID
 # is therefore a secret of the "production" environment (secrets are masked in
@@ -10,9 +10,12 @@ name: Deploy game
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "apps/map-lab/**"]
+    # A release: push a tag such as prod-2026-12-20. Path filters do not apply
+    # to tags, so a release tag always runs this workflow.
+    tags: ["prod-*"]
+    paths-ignore: ["**.md", "apps/map-lab/**", "apps/api/**", ".github/workflows/deploy-api.yml"]
   pull_request:
-    paths-ignore: ["**.md", "apps/map-lab/**"]
+    paths-ignore: ["**.md", "apps/map-lab/**", "apps/api/**", ".github/workflows/deploy-api.yml"]
   workflow_dispatch:
 
 permissions:
@@ -36,7 +39,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # The static share pages are built until the API Worker serves /s/*
+      # (deploy/cloudflare-setup.md, step 6). Once the SHARE_PAGES_FROM_WORKER
+      # repository variable is "true" they are left out, and the deploy below
+      # removes the old copies from storage.
       - run: npm run build
+        env:
+          SHARE_PAGES: ${{ vars.SHARE_PAGES_FROM_WORKER == 'true' && 'worker' || 'static' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: game
@@ -45,11 +54,16 @@ jobs:
 
   deploy:
     needs: build
-    # Runs only for main, and only once the setup is done and the DEPLOY_ENABLED
-    # repository variable is "true". A pull request never reaches this job.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    # Runs only for a prod-* tag (pushed, or chosen in "Run workflow"), and only
+    # once the setup is done and the DEPLOY_ENABLED repository variable is
+    # "true". A push to main or a pull request never reaches this job.
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/prod-') && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-    # The environment holds the secrets and is limited to the main branch. Azure
+    # One deploy at a time, whichever tag started it.
+    concurrency:
+      group: deploy-game-production
+      cancel-in-progress: false
+    # The environment holds the secrets and is limited to prod-* tags. Azure
     # trusts tokens issued for this environment only.
     environment: production
     permissions:

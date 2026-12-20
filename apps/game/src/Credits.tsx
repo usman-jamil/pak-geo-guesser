@@ -40,6 +40,11 @@ export function Credits({ onBack }: { onBack(): void }) {
         </ul>
       </section>
 
+      <section className="card">
+        <h2>{S.privacyHeading}</h2>
+        <p>{S.privacyText}</p>
+      </section>
+
       <footer>
         <button type="button" className="primary" onClick={onBack}>{S.back}</button>
       </footer>

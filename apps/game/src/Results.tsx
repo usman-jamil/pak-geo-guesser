@@ -12,11 +12,13 @@ interface Props {
   topology: MapTopology;
   answers: Answer[];
   settings: Settings;
+  /** Whole percent of recorded games this one beat; null until known, or when too few are recorded. */
+  percentile: number | null;
   onPlayAgain(): void;
   onHome(): void;
 }
 
-export function Results({ topology, answers, settings, onPlayAgain, onHome }: Props) {
+export function Results({ topology, answers, settings, percentile, onPlayAgain, onHome }: Props) {
   const score = useMemo(() => gameScore(answers.map((a) => a.points)), [answers]);
   // The share page exists for the three standard lengths; a short pool can end a game early.
   const result: GameResult = useMemo(() => ({ score, count: settings.count, region: settings.region }), [score, settings]);
@@ -46,12 +48,14 @@ export function Results({ topology, answers, settings, onPlayAgain, onHome }: Pr
           <span>{S.outOf}</span>
         </p>
         <p className="verdict">{S.verdict(score)}</p>
+        {/* Arrives a moment after the score, or not at all when the API is unreachable. */}
+        <p className="percentile" aria-live="polite">{percentile === null ? '' : S.percentile(percentile)}</p>
       </header>
 
       <section className="card share-card">
         <h2>{S.shareHeading}</h2>
         {card && <img className="score-card" src={card.url} alt={S.scoreCardAlt} width={1080} height={1080} />}
-        <ShareButtons text={resultMessage(result)} url={resultUrl(result)} image={card?.blob ?? null} />
+        <ShareButtons text={resultMessage({ ...result, percentile })} url={resultUrl(result)} image={card?.blob ?? null} />
         {card && (
           <a className="link-button" href={card.url} download="safar-e-pakistan.png">{S.saveImage}</a>
         )}

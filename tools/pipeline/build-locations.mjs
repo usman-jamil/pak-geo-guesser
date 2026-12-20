@@ -72,6 +72,22 @@ for (const l of locations) if (byName.get(l.nameUr) > 1) l.showProvince = true;
 
 mkdirSync(join(ROOT, 'libs/data/assets/locations'), { recursive: true });
 writeFileSync(join(ROOT, 'libs/data/assets/locations/locations.json'), JSON.stringify(locations));
+
+// The game types the API counts scores for: `all-10`, `punjab-5`. This repeats the
+// rule the home screen uses to offer a question count (availableCounts in
+// libs/geo-core); a test in apps/api holds the two together.
+const QUESTION_COUNTS = [5, 10, 20];
+const REGIONS = ['punjab', 'sindh', 'khyber-pakhtunkhwa', 'balochistan', 'gilgit-baltistan', 'azad-kashmir'];
+const REGION_POOL_FACTOR = 2;
+const regionOf = (province) => (province === 'islamabad' ? 'punjab' : province);
+const gameTypes = [null, ...REGIONS].flatMap((region) => {
+  const size = region ? locations.filter((l) => regionOf(l.province) === region).length : locations.length;
+  return QUESTION_COUNTS.filter((n) => size >= n * REGION_POOL_FACTOR).map((n) => `${region ?? 'all'}-${n}`);
+});
+mkdirSync(join(ROOT, 'apps/api/src/generated'), { recursive: true });
+writeFileSync(join(ROOT, 'apps/api/src/generated/game-types.json'), `${JSON.stringify(gameTypes, null, 2)}\n`);
+console.log(`wrote ${gameTypes.length} game types for the API`);
+
 const count = (c) => locations.filter((l) => l.category === c).length;
 console.log(`wrote ${locations.length} locations: ${count('city')} cities, ${count('place')} places, ${count('district')} districts`);
 console.log(`same-name entries shown with their province: ${locations.filter((l) => l.showProvince).map((l) => l.nameUr).join('، ') || 'none'}`);

@@ -1,30 +1,8 @@
-// Share links and messages. The text templates are shared with the script that
-// generates the static share pages, so the two can never drift apart.
-import type { QuestionCount, Region } from '@pkgeo/geo-core';
-import shared from './share-strings.json';
+// Share links for the browser. The wording of what is shared lives in the shared
+// library, which the API Worker also uses for the preview pages.
+import { SHARE } from '@pkgeo/share';
 
-export interface GameResult {
-  score: number;
-  count: QuestionCount;
-  region: Region | null;
-}
-
-const fill = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
-
-export const siteUrl = `${shared.siteUrl}/`;
-
-/** The static page for this result; Facebook and LinkedIn build their preview from it. */
-export function resultUrl({ score, count, region }: GameResult): string {
-  return `${shared.siteUrl}/s/${region ?? 'all'}/${count}/${score}/`;
-}
-
-export function resultMessage({ score, count, region }: GameResult): string {
-  const scope = region ? fill(shared.regionScope, { region: shared.regions[region] }) : '';
-  return `${fill(shared.message, { name: shared.name, scope, count, score })} ${shared.challenge}`;
-}
-
-export const inviteMessage = fill(shared.invite, { name: shared.name });
+export { inviteMessage, resultMessage, resultUrl, siteUrl, type GameResult } from '@pkgeo/share';
 
 /**
  * wa.me opens the WhatsApp app on a phone and, on a computer, offers the desktop
@@ -39,7 +17,7 @@ export const canNativeShare = () => typeof navigator !== 'undefined' && typeof n
 
 /** Opens the system share sheet, with the score card when the device can share files. */
 export async function nativeShare(text: string, url: string, image: Blob | null): Promise<void> {
-  const data: ShareData = { text, url, title: shared.name };
+  const data: ShareData = { text, url, title: SHARE.name };
   if (image) {
     const file = new File([image], 'safar-e-pakistan.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) data.files = [file];

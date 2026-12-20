@@ -136,6 +136,8 @@ footer { text-align: center; }
 .score strong { font-family: system-ui, sans-serif; font-size: 5rem; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; }
 .score span { color: var(--muted); line-height: 2.2; }
 .verdict { font-size: 1.15rem; color: var(--green-dark); }
+/* Keeps its line while empty, so the page does not jump when the number arrives. */
+.percentile { min-height: 2.2em; color: var(--muted); }
 
 .answers { list-style: none; margin: 0; padding: 0; }
 .answers li {

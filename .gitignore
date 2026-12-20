@@ -160,6 +160,10 @@ vite.config.ts.timestamp-*
 # Large downloaded source data (see CLAUDE.md, "Refinement pipeline")
 libs/data/raw/
 
+# Wrangler's local state (the local D1 database) and local-only variables
+.wrangler/
+.dev.vars
+
 # Scratch files from deploy/azure-setup.md; they hold Azure resource IDs
 /condition.txt
 /purge-role.json

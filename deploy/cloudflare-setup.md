@@ -10,7 +10,7 @@ Browser ──https://geo.logfn.io──▶ Azure Front Door
 Browser ──https://geo-api.logfn.io/api/*──▶ Worker ──▶ D1 database
 ```
 
-**Status:** written before the Worker exists. `apps/api` and its `wrangler.toml` are created in Revision 1 (`revisions/revision-1.md`, Phase C); steps 2 to 5 can only be done after that. None of the commands here has been run for this project. Correct this file as you go.
+**Status:** the Worker (`apps/api`) and its deploy workflow exist and pass their tests locally. **None of the commands here has been run for this project**, and the Worker has never been deployed. Correct this file as you go.
 
 **This repository is public.** The account ID, the database ID and the API token must never be committed. They live in GitHub environment secrets. The Worker has no secrets of its own, and there is no Turnstile: the revision has no form to protect.
 
@@ -35,7 +35,7 @@ If you already have a token for another repository, create a separate one for th
 
 ## 2. Create the database
 
-From the repository root, once `apps/api` exists:
+From the repository root:
 
 ```bash
 cd apps/api
@@ -43,36 +43,13 @@ npx wrangler login          # opens the browser
 npx wrangler d1 create pkgeo
 ```
 
-The command prints a `database_id`. **Do not paste it into the committed `wrangler.toml`.** The committed file carries a placeholder; keep the real ID for step 4 and, for your own local deploys, in an untracked copy or an environment variable as the Worker project's README describes.
+The command prints a `database_id`. If Wrangler offers to add the database to `wrangler.toml` for you, answer **no**: the committed file keeps a placeholder, and the real ID goes into a GitHub secret in the next step. **Never commit the real ID.**
 
-Create the tables:
+You do not create the table by hand. The deploy workflow applies the migrations in `apps/api/migrations/` before every deploy.
 
-```bash
-npx wrangler d1 migrations apply pkgeo --remote
-```
+## 3. GitHub secrets and variable
 
-## 3. First deploy
-
-```bash
-npx wrangler deploy                         # creates the Worker and geo-api.logfn.io
-```
-
-- The Worker's route is a **custom domain**, so Cloudflare creates the DNS record and the certificate for `geo-api.logfn.io` on the first deploy. You do not add a DNS record yourself.
-- The rate limit (10 requests per 10 seconds per address) is a binding declared in `wrangler.toml`. It needs no dashboard setup. Its period can only be 10 or 60 seconds.
-
-Check it:
-
-```bash
-curl -s https://geo-api.logfn.io/api/health
-curl -si -X OPTIONS https://geo-api.logfn.io/api/scores -H "Origin: https://geo.logfn.io" -H "Access-Control-Request-Method: POST" | head -5
-curl -sI https://geo-api.logfn.io/s/all/10/82/ | head -5
-```
-
-The second should allow `https://geo.logfn.io` and refuse any other origin. The third should return `200` with `content-type: text/html`.
-
-## 4. GitHub secrets and variable
-
-Add these to the existing **`production` environment** (Settings → Environments → production → Environment secrets). Environment secrets are only available to jobs on `main`.
+Add these to the existing **`production` environment** (Settings → Environments → production → Environment secrets). Environment secrets are only available to jobs started by a `prod-*` tag (see "GitHub environment" in `deploy/azure-setup.md`).
 
 | Secret | Value |
 |---|---|
@@ -99,11 +76,39 @@ gh variable set DEPLOY_API_ENABLED  --repo usman-jamil/pak-geo-guesser --body "t
 
 Each `gh secret set` asks for the value, so it never appears in your shell history.
 
+## 4. First deploy
+
+Push a release tag. The same tag deploys the game too:
+
+```bash
+git tag prod-2026-12-21 && git push origin prod-2026-12-21
+```
+
+To run it again for a tag that already exists: `gh workflow run "Deploy API" --repo usman-jamil/pak-geo-guesser --ref prod-2026-12-21`.
+
+It type-checks and tests the Worker, applies the database migrations, and deploys.
+
+- The Worker's route is a **custom domain**, so Cloudflare creates the DNS record and the certificate for `geo-api.logfn.io` on the first deploy. You do not add a DNS record yourself. If the deploy is refused at this point, the token is missing a zone permission for `logfn.io` (step 1).
+- The rate limit (10 requests per 10 seconds per address) is a binding declared in `wrangler.toml`. It needs no dashboard setup. Its period can only be 10 or 60 seconds.
+- To deploy from your own machine instead, see `apps/api/README.md`.
+
+Check it:
+
+```bash
+curl -s https://geo-api.logfn.io/api/health
+curl -si -X OPTIONS https://geo-api.logfn.io/api/scores -H "Origin: https://geo.logfn.io" -H "Access-Control-Request-Method: POST" | head -5
+curl -sI https://geo-api.logfn.io/s/all/10/82/ | head -5
+```
+
+The first answers `{"ok":true}`. The second should carry `access-control-allow-origin: https://geo.logfn.io`; with any other origin that header is absent. The third should return `200` with `content-type: text/html`. Opened directly on `geo-api.logfn.io`, a preview page shows a fallback font, because the font is served by the game's site; through `geo.logfn.io` (step 5) it shows the real one.
+
+From this point the live game starts sending scores, and a percentile appears on the results screen once five games of a type are recorded.
+
 ## 5. Azure Front Door: send share links to the Worker
 
 Share links stay on `geo.logfn.io`. Front Door forwards `/s/*` to the Worker and everything else to storage. This is the only Azure change; it uses the variables from `deploy/azure-setup.md`, step 0.
 
-Do this **after** step 3 answers correctly and **before** the game deploy that stops shipping the static share pages.
+Do this **after** step 4 answers correctly and **before** step 6.
 
 ```bash
 # An origin group for the Worker. Health probes are switched off on purpose:
@@ -148,6 +153,21 @@ curl -sI https://geo.logfn.io/ | head -1        # the game itself, still from st
 
 Then paste a share link into the [Facebook sharing debugger](https://developers.facebook.com/tools/debug/) and the [LinkedIn post inspector](https://www.linkedin.com/post-inspector/).
 
+## 6. Stop shipping the static share pages
+
+Until now the game deploy still uploads the 2,121 static share pages, and Front Door has been choosing the Worker over them since step 5. Once the checks in step 5 pass:
+
+```bash
+gh variable set SHARE_PAGES_FROM_WORKER --repo usman-jamil/pak-geo-guesser --body "true"
+git tag prod-2026-12-22 && git push origin prod-2026-12-22
+```
+
+(Or run `Deploy game` again on the last release tag with `gh workflow run "Deploy game" --repo usman-jamil/pak-geo-guesser --ref <tag>`.)
+
+That build leaves the pages out, and the deploy deletes the old copies under `geo/s/` from storage. Check a share link again afterwards. To go back, set the variable to `false` and run the game deploy again.
+
+When this has run for a while, the page loop in `tools/pipeline/build-share-pages.mjs` and this variable can be removed from the code.
+
 ## Keeping the Worker available
 
 - **Workers do not sleep.** There is nothing to keep warm and no ping to schedule; a request starts the Worker in a few milliseconds.
@@ -180,4 +200,8 @@ Keep backups out of the repository.
 
 ## Running it locally
 
-`wrangler dev` runs the Worker with a local D1 database and needs no Cloudflare account. Point the game at the local API through its dev configuration. The exact commands are written into the Worker project's README in Revision 1.
+```bash
+npm run api
+```
+
+runs the Worker at `http://localhost:8787` with a local D1 database and needs no Cloudflare account. The game's dev server (`npm run game`) calls that address by itself. More in `apps/api/README.md`.

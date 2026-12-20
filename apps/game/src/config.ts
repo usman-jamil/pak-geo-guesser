@@ -43,5 +43,12 @@ export const NEARBY_MAX = 8;
 /** A district's card lists at most this many of the places inside it. */
 export const DISTRICT_PLACES_MAX = 12;
 
+/**
+ * The game's own API (score percentiles). The game plays without it: every call
+ * has a short timeout, is tried once and fails quietly.
+ */
+export const API_URL: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8787' : 'https://geo-api.logfn.io');
+export const API_TIMEOUT_MS = 4000;
+
 /** Screen space taken by the question card and the action bar, so the map can avoid it. */
 export const MAP_PADDING = { top: 150, bottom: 96 };

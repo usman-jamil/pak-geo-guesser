@@ -1,0 +1,42 @@
+{
+  "name": "api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/api/src",
+  "projectType": "application",
+  "tags": [
+    "type:app",
+    "scope:api"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": ["tsc -p tsconfig.json --noEmit", "tsc -p tsconfig.test.json --noEmit"],
+        "parallel": false,
+        "cwd": "apps/api"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run",
+        "cwd": "apps/api"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": ["wrangler d1 migrations apply pkgeo --local", "wrangler dev --port 8787 --var DEV_ORIGIN:http://localhost:4201"],
+        "parallel": false,
+        "cwd": "apps/api"
+      }
+    },
+    "check-deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "wrangler deploy --dry-run --outdir ../../dist/apps/api",
+        "cwd": "apps/api"
+      }
+    }
+  }
+}

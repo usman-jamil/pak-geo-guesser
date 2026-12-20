@@ -4,7 +4,7 @@ import type { MapTopology } from '@pkgeo/data';
 import { FONT_FAMILY } from './config';
 import { countryOutline } from './geometry';
 import type { GameResult } from './share';
-import shared from './share-strings.json';
+import { SHARE as shared } from '@pkgeo/share';
 
 const SIZE = 1080;
 

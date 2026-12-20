@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadGameLocations, loadLineNames, loadMapTopology, loadMountainRanges, type GameLocation, type LineName, type MapTopology, type MountainRange } from '@pkgeo/data';
-import { DEFAULT_QUESTION_COUNT, selectQuestions } from '@pkgeo/geo-core';
+import { DEFAULT_QUESTION_COUNT, gameScore, percentileOf, selectQuestions } from '@pkgeo/geo-core';
+import { gameType } from '@pkgeo/share';
+import { reportScore, type Standing } from './api';
 import { Credits } from './Credits';
 import { DEFAULT_LAYERS } from './config';
 import type { Answer } from './game';
@@ -11,7 +13,7 @@ import { Play } from './Play';
 import { Results } from './Results';
 import { S } from './strings';
 
-type Screen = { name: 'home' } | { name: 'credits' } | { name: 'explore' } | { name: 'play'; questions: GameLocation[]; game: number } | { name: 'results'; answers: Answer[] };
+type Screen = { name: 'home' } | { name: 'credits' } | { name: 'explore' } | { name: 'play'; questions: GameLocation[]; game: number } | { name: 'results'; answers: Answer[]; game: number };
 type Data = { topology: MapTopology; locations: GameLocation[]; lineNames: LineName[]; ranges: MountainRange[] };
 
 export function App() {
@@ -22,6 +24,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [settings, setSettings] = useState<Settings>({ count: DEFAULT_QUESTION_COUNT, region: null });
   const [layers, setLayers] = useState(DEFAULT_LAYERS);
+  // How the last finished game stands among recorded games; null until the API answers, and for good if it does not.
+  const [standing, setStanding] = useState<(Standing & { game: number }) | null>(null);
 
   // All map data loads once, behind a progress indicator.
   useEffect(() => {
@@ -68,6 +72,14 @@ export function App() {
     if (questions.length) setScreen({ name: 'play', questions, game: Date.now() });
   };
 
+  /** Shows the results at once; the percentile is added if and when the API answers. */
+  const finish = (answers: Answer[], game: number) => {
+    setScreen({ name: 'results', answers, game });
+    // A game cut short by a small pool is not the game type its settings name.
+    if (answers.length !== settings.count) return;
+    void reportScore(gameType(settings.region, settings.count), gameScore(answers.map((a) => a.points))).then((result) => result && setStanding({ ...result, game }));
+  };
+
   switch (screen.name) {
     case 'credits':
       return <Credits onBack={() => setScreen({ name: 'home' })} />;
@@ -84,12 +96,12 @@ export function App() {
           settings={settings}
           layers={layers}
           onLayersChange={setLayers}
-          onFinish={(answers) => setScreen({ name: 'results', answers })}
+          onFinish={(answers) => finish(answers, screen.game)}
           onQuit={() => setScreen({ name: 'home' })}
         />
       );
     case 'results':
-      return <Results topology={data.topology} answers={screen.answers} settings={settings} onPlayAgain={start} onHome={() => setScreen({ name: 'home' })} />;
+      return <Results topology={data.topology} answers={screen.answers} settings={settings} percentile={standing?.game === screen.game ? percentileOf(standing.games, standing.lower) : null} onPlayAgain={start} onHome={() => setScreen({ name: 'home' })} />;
     default:
       return <Home locations={data.locations} settings={settings} onChange={setSettings} onStart={start} onExplore={() => setScreen({ name: 'explore' })} onCredits={() => setScreen({ name: 'credits' })} />;
   }
