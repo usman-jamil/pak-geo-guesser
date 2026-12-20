@@ -2,7 +2,7 @@
 
 This is the brief for the first revision after player feedback. It is written as a prompt: hand it to Claude Code in this repository and work through it phase by phase. Read `CLAUDE.md` first; it already records these decisions and its rules apply to everything here.
 
-**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), exploration mode in the game (B2, B3, B5), and the API with percentiles and share previews (Phase C). **Status: complete.** Everything was deployed with release `prod-0.2` on 2026-12-20: the Worker answers at `geo-api.logfn.io`, Front Door sends `/s/*` to it, and the Facebook and LinkedIn previews were checked. For A4 the switch is set, so the release after `prod-0.2` stops shipping the static share pages.
+**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), exploration mode in the game (B2, B3, B5), and the API with percentiles and share previews (Phase C). **Status: complete.** Everything was deployed with release `prod-0.2` on 2026-12-20: the Worker answers at `geo-api.logfn.io`, Front Door sends `/s/*` to it, and the Facebook and LinkedIn previews were checked. For A4, release `prod-0.3` removed the static share pages.
 
 **Changed since the first plan:** public lists are left out of this revision. With them go the create-list form, Turnstile, the `lists` table and the `/l/*` share links. Search moves to exploration mode and is built in the map lab first.
 
@@ -62,9 +62,9 @@ What the map file has today (checked): 7 river lines carrying the names Indus, J
 - **Rendering:** names are DOM labels over the canvas, like the four neighbour labels (no canvas text). Rivers in a blue-grey, motorways in a road brown, both small and unobtrusive. Labels hide when their layer (rivers or roads) is switched off, and one new player switch, "names", hides them all. It starts on.
 - This uses the label option of `libs/map`. The game still never passes city, district, peak or range names to the map on the play screen.
 
-### A4. Remove the static share pages (behind a switch)
+### A4. Remove the static share pages (done)
 
-Built as a switch rather than a removal, because the share links must not break if the game is released before the Worker answers them. The build still writes the static pages, from the same function the Worker uses. Once Front Door serves `/s/*` from the Worker, set the repository variable `SHARE_PAGES_FROM_WORKER` to `true`; the next game deploy leaves the pages out and deletes the old copies. Then delete the page loop from the script.
+Done. It was first built as a switch, so the share links could not break before the Worker answered them. Once Front Door served `/s/*` from the Worker, the `prod-0.3` release left the pages out and deleted the old copies from storage, and the page loop and the switch were then deleted from the script and the workflow.
 
 Do this together with Phase C, not before: `tools/pipeline/build-share-pages.mjs` stops writing `s/**/index.html` and keeps writing the preview images, the icons and the fonts. Rename the script if its name no longer fits. Nothing else static is removed.
 

@@ -39,13 +39,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # The static share pages are built until the API Worker serves /s/*
-      # (deploy/cloudflare-setup.md, step 6). Once the SHARE_PAGES_FROM_WORKER
-      # repository variable is "true" they are left out, and the deploy below
-      # removes the old copies from storage.
       - run: npm run build
-        env:
-          SHARE_PAGES: ${{ vars.SHARE_PAGES_FROM_WORKER == 'true' && 'worker' || 'static' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: game

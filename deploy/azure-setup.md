@@ -308,7 +308,7 @@ gh variable set DEPLOY_ENABLED         --repo "$GITHUB_REPO" --body "true"
 - **On a pull request:** type-checks, tests and builds. Nothing is deployed and no secret is available.
 - **On a push to `main`** (other than changes to Markdown files, the map lab or the API): type-checks, tests and builds. Nothing is deployed.
 - **On a pushed tag named `prod-*`** (whatever files changed):
-  1. type-checks, tests and builds the game, the share pages and the preview images;
+  1. type-checks, tests and builds the game and the share preview images;
   2. uploads the versioned assets, then the gzipped map data, then the pages;
   3. deletes files under `geo/` that are no longer part of the game;
   4. purges `geo.logfn.io/*` from Front Door.

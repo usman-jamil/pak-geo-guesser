@@ -10,7 +10,7 @@ Browser ──https://geo.logfn.io──▶ Azure Front Door
 Browser ──https://geo-api.logfn.io/api/*──▶ Worker ──▶ D1 database
 ```
 
-**Status:** done on 2026-12-20. The Worker was first deployed by the `prod-0.2` tag, the Front Door route is live and `SHARE_PAGES_FROM_WORKER` is `true`. The Front Door commands in step 5 were run with Azure CLI 2.91.
+**Status:** done on 2026-12-20. The Worker was first deployed by the `prod-0.2` tag, the Front Door route is live, and `prod-0.3` removed the static share pages. The Front Door commands in step 5 were run with Azure CLI 2.91.
 
 **This repository is public.** The account ID, the database ID and the API token must never be committed. They live in GitHub environment secrets. The Worker has no secrets of its own, and there is no Turnstile: the revision has no form to protect.
 
@@ -154,20 +154,15 @@ curl -sI https://geo.logfn.io/ | head -1        # the game itself, still from st
 
 Then paste a share link into the [Facebook sharing debugger](https://developers.facebook.com/tools/debug/) and the [LinkedIn post inspector](https://www.linkedin.com/post-inspector/).
 
-## 6. Stop shipping the static share pages
+## 6. The static share pages are gone
 
-Until now the game deploy still uploads the 2,121 static share pages, and Front Door has been choosing the Worker over them since step 5. Once the checks in step 5 pass:
+Done with release `prod-0.3` on 2026-12-20: the deploy deleted the 2,121 old static share pages under `geo/s/` from storage, and the build no longer writes them. Nothing is left to do here. The `SHARE_PAGES_FROM_WORKER` repository variable is no longer read and can be deleted:
 
 ```bash
-gh variable set SHARE_PAGES_FROM_WORKER --repo usman-jamil/pak-geo-guesser --body "true"
-git tag prod-2026-12-22 && git push origin prod-2026-12-22
+gh variable delete SHARE_PAGES_FROM_WORKER --repo usman-jamil/pak-geo-guesser
 ```
 
-(Or run `Deploy game` again on the last release tag with `gh workflow run "Deploy game" --repo usman-jamil/pak-geo-guesser --ref <tag>`.)
-
-That build leaves the pages out, and the deploy deletes the old copies under `geo/s/` from storage. Check a share link again afterwards. To go back, set the variable to `false` and run the game deploy again.
-
-When this has run for a while, the page loop in `tools/pipeline/build-share-pages.mjs` and this variable can be removed from the code.
+There is no way back to static pages short of restoring the loop from git history: if the Worker is down, share links fail until it is back.
 
 ## Keeping the Worker available
 
@@ -178,10 +173,11 @@ When this has run for a while, the page loop in `tools/pipeline/build-share-page
 
 ## Operating it
 
+Run these from the repository root, not from `apps/api`: the `wrangler.toml` there carries a placeholder database ID, so Wrangler answers "database could not be found". From the root it finds the database by its name.
+
 Look at the numbers:
 
 ```bash
-cd apps/api
 npx wrangler d1 execute pkgeo --remote --command "SELECT game_type, SUM(count) AS games FROM score_counts GROUP BY game_type ORDER BY games DESC LIMIT 20"
 ```
 

@@ -2,11 +2,11 @@
 
 Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
 
-**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share pages. `apps/api` is deployed at `geo-api.logfn.io` (first release `prod-0.2`, 2026-12-20). Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
+**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share preview images. `apps/api` is deployed at `geo-api.logfn.io` (first release `prod-0.2`, 2026-12-20). Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
 
 ## Revision 1 (complete and live since `prod-0.2`)
 
-Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. All three phases are built and deployed: the Worker answers at `geo-api.logfn.io`, Front Door sends `/s/*` on `geo.logfn.io` to it, and the Facebook and LinkedIn previews were checked by the owner on 2026-12-20. The `SHARE_PAGES_FROM_WORKER` variable is `true`, so the next release stops shipping the static share pages (see "The API" under Hosting). The decisions:
+Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. All three phases are built and deployed: the Worker answers at `geo-api.logfn.io`, Front Door sends `/s/*` on `geo.logfn.io` to it, and the Facebook and LinkedIn previews were checked by the owner on 2026-12-20. Release `prod-0.3` removed the static share pages (see "The API" under Hosting). The decisions:
 
 - **City radius 25 km** (was 10). Places keep 10 km; districts keep their boundary.
 - **Rivers and motorways are named on the game map**, in Urdu, on by default, with a "names" switch. Motorways read "ایم 2" (Western digits).
@@ -14,7 +14,7 @@ Player feedback led to a first revision. The full brief is `revisions/revision-1
 - **Search in exploration mode:** the player types English or Urdu and finds any entry of the dataset; results are shown in Urdu only. Matching is loose (spelling variants, doubled letters, Urdu letter forms). It is one pure module in `libs/data`, built and tried in the map lab first, then used by the game.
 - **Percentiles, not leaderboards:** a finished game sends its score and game type; the player is told what share of recorded games scored lower. Counted separately per game type: `all-5`, `all-10`, `all-20` and `{region}-{count}`. The score itself always shows as it does now; the percentile is added under it once 5 games of that type are recorded. Only a count per score is stored.
 - **A small API:** one Cloudflare Worker (`apps/api`) with one D1 database at `geo-api.logfn.io`. Every API request is rate limited to 10 per 10 seconds per address. Refusals are returned as codes and worded in Urdu by the game. There is no form and so no Turnstile.
-- **Share previews come from the Worker.** The 2,121 static share pages go away; every other static asset stays, the preview images included. Share links stay on `geo.logfn.io`: Front Door forwards `/s/*` to the Worker.
+- **Share previews come from the Worker.** The 2,121 static share pages are gone (removed from the build and from storage with `prod-0.3`); every other static asset stays, the preview images included. Share links stay on `geo.logfn.io`: Front Door forwards `/s/*` to the Worker.
 - **English names are in the location data for search only** and are never shown.
 - **Not in this revision:** public lists (dropped on 2026-12-20: more complexity than they return), photo challenges, difficulty levels, live news, an events feed.
 - **The game must keep working when the API is unreachable.**
@@ -127,14 +127,13 @@ Both limits are defined by what is visible on the ground, not by a fixed multipl
 At the end of a game the player can share to WhatsApp, Facebook or LinkedIn. The Urdu message must state the score and the number of questions answered, and the region if the game was restricted to one.
 
 - **WhatsApp:** pre-filled text via a `wa.me` link, which opens the app on a phone and offers the desktop app (falling back to WhatsApp Web) on a computer.
-- **Revision 1:** the share pages below become pages written by the Worker at the same addresses; the images stay static files.
-- **Facebook and LinkedIn:** they only accept a URL and build the post from that page's preview. Pre-generate one static share page per score (0 to 100), for each question count, for all of Pakistan and for each of the six regions: 2,121 pages at `https://geo.logfn.io/s/{region}/{count}/{score}/`, where `{region}` is `all` or a region slug. Each page has its own Urdu preview title and description. Preview images are per score only (101 images, shared by every region and count); the region and count appear in the text. Preview image URLs must be absolute. A visitor who opens a share page is offered the game.
+- **Facebook and LinkedIn:** they only accept a URL and build the post from that page's preview. The API Worker writes one share page per score (0 to 100), for each question count, for all of Pakistan and for each of the six regions, at `https://geo.logfn.io/s/{region}/{count}/{score}/`, where `{region}` is `all` or a region slug. Each page has its own Urdu preview title and description. Preview images are static files, per score only (101 images, shared by every region and count); the region and count appear in the text. Preview image URLs must be absolute. A visitor who opens a share page is offered the game.
 - **Phones:** also offer the native share sheet (Web Share API) with the text and a score-card image. Render the image to a canvas as soon as the results screen appears (after the font has loaded), so it is ready before the player taps share. Fall back to text only where file sharing is unsupported.
 - Example message: `میں نے سفرِ پاکستان میں 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔ https://geo.logfn.io/s/all/10/82/`
 - Example for one region: `میں نے سفرِ پاکستان میں پنجاب کے 10 سوالات میں 100 میں سے 82 اسکور حاصل کیا۔`
 - The message ends with a challenge line, کیا آپ اس سے بہتر کر سکتے ہیں؟, and the link. The wording and the preview page itself live in `libs/share/src/index.ts`, which the game, the API Worker and the share-page script all use, so they cannot drift apart. Once a percentile is known the message also says "میرا اسکور N% کھلاڑیوں سے بہتر ہے۔".
 - **Sharing is prominent**: the results screen leads with the score card and the three share buttons, then the system share sheet, copy link and save image. The home screen has the same buttons to invite friends to the game itself.
-- `tools/pipeline/build-share-pages.mjs` writes the preview images (101 scores plus one for the home page), the icons and, unless `SHARE_PAGES=worker` is set, the static pages into the built game. Images are drawn with `@resvg/resvg-js`, with the Urdu font converted from WOFF2 by `wawoff2`.
+- `tools/pipeline/build-share-pages.mjs` writes the preview images (101 scores plus one for the home page), the icons and the share pages' font files into the built game. It writes no pages. Images are drawn with `@resvg/resvg-js`, with the Urdu font converted from WOFF2 by `wawoff2`.
 
 ## Workspace
 
@@ -173,7 +172,7 @@ Commands:
 | `npm run map-lab` | Serves the map lab at `http://localhost:4200` |
 | `npm run game` | Serves the game at `http://localhost:4201` |
 | `npm run api` | Runs the Worker at `http://localhost:8787` with a local D1 database; the game's dev server calls it |
-| `npm run build` | Builds the game into `dist/apps/game`: credits list, the app, then share pages and preview images |
+| `npm run build` | Builds the game into `dist/apps/game`: credits list, the app, then the share preview images and icons |
 | `npm run typecheck` / `npm test` | Type-checks and tests every project |
 | `npm run data:candidates` | Rebuilds the candidate lists |
 | `npm run data:elevation` | Downloads elevation tiles (once) and builds the raw band polygons; run before `data:map` |
@@ -293,7 +292,7 @@ Interface notes:
 | Filter OpenStreetMap to major rivers, lakes above a size threshold, motorways and highways | `osmium` |
 | Elevation bands: nested polygons at five elevation thresholds | Node with `pngjs`, `d3-array` (blur) and `d3-contour`; no GDAL |
 | Clip all vectors to the border, simplify, write TopoJSON at two or three detail levels | `mapshaper` |
-| Compile location YAML to JSON, download and resize photos to WebP, generate share pages, collect library licences | Node scripts with `sharp` |
+| Compile location YAML to JSON, download and resize photos to WebP, generate share preview images, collect library licences | Node scripts with `sharp` |
 
 ### Source data
 
@@ -439,7 +438,7 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 - `apps/api/src/index.ts` is the whole Worker: `POST /api/scores` (answers `{ games, lower }`), `GET /api/health`, and the preview page at `/s/{region}/{count}/{score}/`; any other path gets a 404 page with a play link. Refusals are the codes `invalid`, `busy` and `not-found`. One table, `score_counts` (`apps/api/migrations/`).
 - The accepted game types are `apps/api/src/generated/game-types.json`, written by `npm run data:locations`; a test holds the list equal to what the home screen offers.
 - Tests run the bundled Worker in Miniflare with a real D1 database and the real rate-limit binding. The Workers Vitest pool is not used because it does not support Vitest 5 yet.
-- **Static share pages are switched off.** Front Door serves `/s/*` from the Worker and the `SHARE_PAGES_FROM_WORKER` repository variable is `true`: from the first release after `prod-0.2` the game build leaves the pages out and the deploy deletes the old copies. After that release the page loop in `build-share-pages.mjs` can be deleted.
+- **There are no static share pages.** Front Door serves `/s/*` from the Worker. The `prod-0.3` release deleted the old copies from storage, and the page loop and its `SHARE_PAGES` switch were then removed from the build. If the Worker is down, share links fail; the game does not.
 - Wrangler's telemetry is off (`send_metrics = false`, and `WRANGLER_SEND_METRICS` in the workflow).
 - The browser calls `https://geo-api.logfn.io/api/*` directly. Front Door forwards `/s/*` on `geo.logfn.io` to the Worker, with health probes off and caching on.
 - The Cloudflare account ID, database ID and API token are never committed. The Worker has no secrets of its own.

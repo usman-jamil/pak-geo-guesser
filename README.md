@@ -48,7 +48,7 @@ The game itself:
 
 ```bash
 npm run game     # development server at http://localhost:4201
-npm run build    # static site, share pages included, in dist/apps/game
+npm run build    # static site and share preview images, in dist/apps/game
 npm run api      # the API Worker at http://localhost:8787, with a local database
 ```
 

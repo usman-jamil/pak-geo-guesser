@@ -1,5 +1,5 @@
-// Generates the share preview images, the icons and (for now) the static share
-// pages into the built game.
+// Generates the share preview images, the icons and the share pages' font files
+// into the built game.
 //
 //   node tools/pipeline/build-share-pages.mjs      (run after the game is built)
 //
@@ -7,15 +7,10 @@
 // Output  dist/apps/game/share/{score}.png, home.png             (102 images)
 //         dist/apps/game/share/*.woff2                           (font for the pages)
 //         dist/apps/game/share/icon.svg, favicon.ico, apple-touch-icon.png
-//         dist/apps/game/s/{region}/{count}/{score}/index.html   (2,121 pages)
 //
 // Facebook and LinkedIn only accept a URL and build the post from that page's
-// preview, so every possible result needs a page. From Revision 1 the API Worker
-// writes those pages (apps/api) from the same function used here. The static
-// copies are still built until Front Door sends /s/* to the Worker; set
-// SHARE_PAGES=worker to leave them out, which the deploy does once the
-// SHARE_PAGES_FROM_WORKER repository variable is "true". After that switch this
-// script's page loop can be deleted.
+// preview. The pages themselves (/s/{region}/{count}/{score}/) are written by the
+// API Worker (apps/api); this script only makes the static files they point at.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -28,13 +23,11 @@ import wawoff2 from 'wawoff2';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'dist/apps/game');
 const FONT_DIR = join(ROOT, 'node_modules/@fontsource/noto-nastaliq-urdu/files');
-const COUNTS = [5, 10, 20];
 
 if (!existsSync(join(OUT, 'index.html'))) throw new Error('Build the game first: dist/apps/game/index.html is missing.');
 // Node runs the TypeScript file directly by stripping its types.
-const { SHARE: strings, SHARE_IMAGE, escapeHtml, sharePage } = await import('../../libs/share/src/index.ts');
+const { SHARE: strings, SHARE_IMAGE, escapeHtml } = await import('../../libs/share/src/index.ts');
 const { width: WIDTH, height: HEIGHT } = SHARE_IMAGE;
-const regions = [null, ...Object.keys(strings.regions)];
 
 // ---- Icons: fixed names that browsers and the share pages ask for ---------------
 
@@ -104,20 +97,8 @@ for (let score = 0; score <= 100; score++) {
 }
 writeFileSync(join(OUT, 'share', 'home.png'), image(text(850, 290, 96, 700, strings.name) + text(850, 430, 40, 400, strings.tagline, 0.92)));
 
-// ---- Pages ---------------------------------------------------------------------
+// ---- Font files for the share pages the Worker writes ---------------------------
 
 for (const file of ['noto-nastaliq-urdu-arabic-400-normal.woff2', 'noto-nastaliq-urdu-latin-400-normal.woff2']) copyFileSync(join(FONT_DIR, file), join(OUT, 'share', file));
 
-let pages = 0;
-for (const region of process.env.SHARE_PAGES === 'worker' ? [] : regions) {
-  for (const count of COUNTS) {
-    for (let score = 0; score <= 100; score++) {
-      const dir = join(OUT, 's', region ?? 'all', String(count), String(score));
-      mkdirSync(dir, { recursive: true });
-      // Served from the site itself, so its links are site-relative.
-      writeFileSync(join(dir, 'index.html'), sharePage({ region, count, score }, ''));
-      pages++;
-    }
-  }
-}
-console.log(`wrote ${pages} share pages and 102 preview images to ${OUT}`);
+console.log(`wrote 102 preview images to ${OUT}`);
