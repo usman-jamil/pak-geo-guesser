@@ -114,8 +114,9 @@ Do this **after** step 4 answers correctly and **before** step 6.
 # An origin group for the Worker. Health probes are switched off on purpose:
 # Front Door probes from all of its locations, which would use up the Worker's
 # daily request allowance. With a single origin a probe decides nothing anyway.
+# Leaving out every --probe-* option is what switches them off.
 az afd origin-group create --resource-group "$RG" --profile-name "$AFD_PROFILE" \
-  --origin-group-name geo-worker --enable-health-probe false \
+  --origin-group-name geo-worker \
   --sample-size 4 --successful-samples-required 3 --additional-latency-in-milliseconds 50
 
 az afd origin create --resource-group "$RG" --profile-name "$AFD_PROFILE" --origin-group-name geo-worker \
@@ -139,7 +140,7 @@ Points to check:
 - **The more specific pattern wins.** `/s/*` goes to the Worker; the existing `geo` route keeps `/*`.
 - **The origin host header must be `geo-api.logfn.io`**, or Cloudflare will not know which Worker the request is for.
 - **Caching is on.** The Worker marks a preview page as cacheable for a day, so a crawler or a visitor is usually answered by Front Door without reaching the Worker.
-- If `--enable-health-probe` is refused by your CLI version, create the group with the probe options from `deploy/azure-setup.md` and then switch the probe off in the portal (origin group → Health probes → disabled).
+- The origin group command gives no `--probe-*` option, which is how this CLI leaves health probes off (checked against Azure CLI 2.91, which has no `--enable-health-probe` option). Confirm it: `az afd origin-group show --resource-group "$RG" --profile-name "$AFD_PROFILE" --origin-group-name geo-worker --query healthProbeSettings` should print nothing. If it prints settings, switch the probe off in the portal (origin group → Health probes → disabled).
 
 A new route takes a few minutes to spread. Until then Front Door may show its "configuration not found" page for those paths.
 
