@@ -6,7 +6,7 @@ A free browser game for learning the geography of Pakistan. The game names a cit
 
 The game itself is entirely in Urdu. This README is for developers.
 
-**Status:** the Nx workspace, the data library, the map library and the map lab exist. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). The scoring library and the game do not exist yet.
+**Status:** the libraries, the map lab and the game exist, and the game is playable end to end. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). Photos and offline support are not built yet. Revision 1 (below) is planned and mostly not built.
 
 ## Getting started
 
@@ -46,7 +46,7 @@ Not in version 1: rivers, roads, provinces and districts as questions, and towns
 
 ## Principles
 
-- **Static only.** The whole game is static files. There is no backend.
+- **Static only.** The whole game is static files. There is no backend today; Revision 1 adds one small API for score percentiles and share previews, and the game must keep working without it.
 - **Urdu only.** Nothing the player sees is in English. The one exception is proper names on the credits screen (libraries, authors, licence identifiers).
 - **Self-hosted.** Map data, fonts and photos are served with the site; no third-party requests at runtime.
 - **Pure vector map.** Place photos are the only images, and they load one per question.
@@ -174,7 +174,15 @@ Check each source's current licence terms before release.
 
 ## Next: Revision 1
 
-Planned after the first player feedback and not built yet: a 25 km city radius, river and motorway names on the map, an exploration mode with text from Wikipedia, public lists, score percentiles, and a small Cloudflare Worker for lists and share previews. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
+Planned after the first player feedback:
+
+- A 25 km city radius.
+- River and motorway names on the map, in Urdu.
+- An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset. The search is built in the map lab first.
+- Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard.
+- A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are.
+
+Public lists were considered and left out of this revision. So far the English names and the Wikipedia text are collected, and the map lab has the search and a draft of the place card; the rest is not built. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
 
 ## Not decided yet
 

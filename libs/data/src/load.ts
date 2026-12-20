@@ -1,4 +1,4 @@
-import type { City, District, GameLocation, MapTopology, Mountain, MountainRange } from './types';
+import type { City, District, ExploreCard, ExploreSection, GameLocation, MapTopology, Mountain, MountainRange } from './types';
 
 /** Paths of the generated assets, relative to the site root they are served from. */
 export const ASSET_PATHS = {
@@ -8,6 +8,8 @@ export const ASSET_PATHS = {
   ranges: 'locations/ranges.json',
   districts: 'locations/districts.json',
   locations: 'locations/locations.json',
+  /** A folder: one card per location, `{id}.json`. */
+  explore: 'explore',
 } as const;
 
 export type ProgressListener = (loadedBytes: number, totalBytes: number | null) => void;
@@ -106,4 +108,46 @@ function isGameLocation(value: unknown): value is GameLocation {
 export async function loadGameLocations(baseUrl: string, onProgress?: ProgressListener): Promise<GameLocation[]> {
   const rows = await fetchJson<unknown>(joinUrl(baseUrl, ASSET_PATHS.locations), onProgress);
   return Array.isArray(rows) ? rows.filter(isGameLocation) : [];
+}
+
+/** Loads one location's exploration card. Anything malformed in it is dropped. */
+export async function loadExploreCard(baseUrl: string, id: string): Promise<ExploreCard> {
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`Bad location id: ${id}`);
+  const raw = await fetchJson<unknown>(joinUrl(baseUrl, `${ASSET_PATHS.explore}/${id}.json`));
+  const v = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+  const f = (typeof v.facts === 'object' && v.facts !== null ? v.facts : {}) as Record<string, unknown>;
+  const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+  const sections: ExploreSection[] = (Array.isArray(v.sections) ? v.sections : [])
+    .map((s: unknown) => {
+      const r = (typeof s === 'object' && s !== null ? s : {}) as Record<string, unknown>;
+      return {
+        heading: typeof r.heading === 'string' && r.heading ? r.heading : null,
+        paragraphs: (Array.isArray(r.paragraphs) ? r.paragraphs : []).filter((p): p is string => typeof p === 'string' && p !== ''),
+      };
+    })
+    .filter((s) => s.paragraphs.length > 0);
+  const card: ExploreCard = {
+    id,
+    facts: {
+      population2023: num(f.population2023),
+      areaKm2: num(f.areaKm2),
+      elevationM: num(f.elevationM),
+      lengthKm: num(f.lengthKm),
+      foundedYear: num(f.foundedYear),
+      heritage: f.heritage === true ? true : undefined,
+    },
+    sections,
+  };
+  const src = (typeof v.source === 'object' && v.source !== null ? v.source : null) as Record<string, unknown> | null;
+  // Only a Wikipedia address is accepted as the source link.
+  if (src && typeof src.url === 'string' && /^https:\/\/(ur|en)\.wikipedia\.org\/wiki\//.test(src.url) && sections.length) {
+    card.source = {
+      kind: src.kind === 'urwiki' ? 'urwiki' : 'enwiki-translated',
+      url: src.url,
+      revision: num(src.revision) ?? null,
+      licence: typeof src.licence === 'string' ? src.licence : 'CC BY-SA 4.0',
+      verified: src.verified === true,
+    };
+  }
+  return card;
 }

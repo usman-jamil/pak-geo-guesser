@@ -90,3 +90,330 @@ body {
 .lab-error {
   color: #a22;
 }
+
+/* ---- Panel additions ---- */
+
+.lab-panel {
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  z-index: 2;
+}
+
+.lab-panel h1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lab-panel .lab-panel-toggle {
+  width: auto;
+  margin: 0;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+
+.lab-panel-closed {
+  width: auto;
+}
+
+.lab-panel-closed h1 {
+  margin: 0;
+  gap: 10px;
+}
+
+.lab-panel-closed .lab-panel-body {
+  display: none;
+}
+
+.lab-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 6px;
+}
+
+.lab-matches {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.lab-panel .lab-matches button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 3px 6px;
+  border: 0;
+  border-bottom: 1px solid #e3e8ea;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lab-panel .lab-matches .lab-match-active {
+  background: #d5e9dc;
+}
+
+.lab-matches span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.lab-matches em {
+  font-style: normal;
+  font-size: 11px;
+  color: #17703f;
+  white-space: nowrap;
+}
+
+.lab-no-match {
+  margin: 6px 0 0;
+  color: #667;
+}
+
+.lab-matches span {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.lab-matches small {
+  color: #667;
+}
+
+.lab-hint {
+  margin: 8px 0 0;
+  color: #667;
+}
+
+/* ---- Place card: a preview of the game's exploration card ---- */
+
+.card-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(20, 35, 28, 0.45);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: min(42rem, 100%);
+  max-height: min(46rem, 100%);
+  overflow: hidden;
+  background: #fbf8f0;
+  color: #1f2a24;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+  font-family: 'Noto Nastaliq Urdu', serif;
+  font-size: 1rem;
+  line-height: 2.3;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.9rem 1.4rem 0.7rem;
+  background: #17703f;
+  color: #f6f1e4;
+}
+
+.card-head h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 2;
+}
+
+.card-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 2;
+  opacity: 0.95;
+}
+
+.chip {
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  background: rgba(246, 241, 228, 0.2);
+}
+
+.card-close {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(246, 241, 228, 0.18);
+  color: inherit;
+  font: 1.5rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.card-close:hover {
+  background: rgba(246, 241, 228, 0.32);
+}
+
+.card-body {
+  padding: 1rem 1.4rem 1.2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+}
+
+.card-facts > div {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #e2dccb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.card-facts dt {
+  color: #6c7468;
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+.card-facts dd {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 2;
+}
+
+.card h3 {
+  margin: 1rem 0 0;
+  color: #17703f;
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 2.2;
+}
+
+.card-body p {
+  margin: 0.3rem 0 0.7rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.card-note {
+  color: #6c7468;
+}
+
+.card-nearby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-nearby button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid #cfdccb;
+  border-radius: 999px;
+  background: #eef5ea;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 2.2;
+  cursor: pointer;
+}
+
+.card-nearby button:hover {
+  background: #dfecd8;
+}
+
+.card-nearby small {
+  color: #6c7468;
+  font-size: 0.75rem;
+}
+
+.card-source {
+  margin-top: 1.2rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e2dccb;
+  color: #6c7468;
+  font-size: 0.8rem;
+  line-height: 2;
+}
+
+.card-source p {
+  margin: 0;
+}
+
+.card-source a {
+  color: #17703f;
+}
+
+.card-unverified {
+  color: #9a5b12;
+}
+
+.card-body .card-debug {
+  margin: 0.8rem 0 0;
+  color: #99a;
+  font: 11px/1.4 ui-monospace, monospace;
+}
+
+/* Phones: the card becomes a sheet that rises from the bottom edge. */
+@media (max-width: 640px) {
+  .card-backdrop {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .card {
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 16px 16px 0 0;
+    font-size: 0.95rem;
+  }
+
+  .card-head {
+    padding: 0.6rem 1rem 0.5rem;
+  }
+
+  .card-head h2 {
+    font-size: 1.4rem;
+  }
+
+  .card-body {
+    padding: 0.8rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .card-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-panel {
+    width: 190px;
+  }
+}
+
+/* The map sets its own grab cursor on the canvas; over a clickable name the lab overrides it. */
+.lab-map-over-place canvas {
+  cursor: pointer !important;
+}

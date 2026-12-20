@@ -42,3 +42,16 @@ export const DISTRICT_TIER_MIN_ZOOM: Record<City['tier'], number> = {
 export const DISTRICT_LABEL = { color: '#7a6f5a', fontSize: 12 };
 
 export const LABEL_FONT_FAMILY = "'Noto Nastaliq Urdu', serif";
+
+/** Other places (forts, mosques, lakes, parks): the zoom at which each tier's name appears. */
+export const PLACE_TIER_MIN_ZOOM: Record<City['tier'], number> = {
+  1: 2,
+  2: 3.5,
+  3: 6,
+  4: 9,
+};
+
+export const PLACE_LABEL = { color: '#6b4a7a', fontSize: 12 };
+
+/** A click opens the nearest place within this many pixels. */
+export const TAP_TOLERANCE_PX = 34;

@@ -150,3 +150,36 @@ export const REGION_UNITS: Record<Exclude<ProvinceSlug, 'islamabad'>, readonly s
   'gilgit-baltistan': ['Gilgit Baltistan'],
   'azad-kashmir': ['Azad Kashmir'],
 };
+
+/** One block of an exploration card's description: an optional heading and its paragraphs. */
+export interface ExploreSection {
+  heading: string | null;
+  paragraphs: string[];
+}
+
+/**
+ * The exploration card of one location (`explore/{id}.json`). The text comes from
+ * Wikipedia and is untrusted: render it as plain text only.
+ */
+export interface ExploreCard {
+  id: string;
+  /** From the census and Wikidata, never from the prose. */
+  facts: {
+    population2023?: number;
+    areaKm2?: number;
+    elevationM?: number;
+    lengthKm?: number;
+    foundedYear?: number;
+    heritage?: boolean;
+  };
+  sections: ExploreSection[];
+  /** Absent when the entry has no text. */
+  source?: {
+    kind: 'urwiki' | 'enwiki-translated';
+    url: string;
+    revision: number | null;
+    licence: string;
+    /** False until a person has read the text. */
+    verified: boolean;
+  };
+}
