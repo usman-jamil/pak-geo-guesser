@@ -183,3 +183,14 @@ export interface ExploreCard {
     verified: boolean;
   };
 }
+
+/** A point where the name of a river or motorway is written. These are reference lines, never answers. */
+export interface LineName {
+  id: string;
+  kind: 'river' | 'motorway';
+  nameUr: string;
+  lon: number;
+  lat: number;
+  /** 0 for the line's main label; later points only appear when zoomed in. */
+  order: number;
+}

@@ -6,7 +6,7 @@ Guidance for Claude Code working in this repository. This file records the final
 
 ## Revision 1 (decided, mostly not built yet)
 
-Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. Until it is built, the code still behaves as the rest of this file describes. Built so far: the English names, the collected exploration text, and a draft of the exploration card in the map lab. The decisions:
+Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. Until it is built, the code still behaves as the rest of this file describes. Built so far: the 25 km city radius, river and motorway names on the game map, the English names, the collected exploration text, and the search and a draft of the exploration card in the map lab. Not built: exploration mode in the game, the API, percentiles and Worker-written share previews. The decisions:
 
 - **City radius 25 km** (was 10). Places keep 10 km; districts keep their boundary.
 - **Rivers and motorways are named on the game map**, in Urdu, on by default, with a "names" switch. Motorways read "ایم 2" (Western digits).
@@ -32,7 +32,7 @@ It is a hobby project. Keep everything simple and static.
 
 1. **The game is a static site, with one small API beside it (Revision 1).** The API is a single Cloudflare Worker with one database, used only for score percentiles and share previews. No analytics service, no sign-in, no adverts, no leaderboard of names, and nothing stored about a player. The game must play from start to finish without the API.
 2. **Urdu only in the product.** Every string the player can see is Urdu: interface, place names, neighbouring-country labels, share messages, share pages, credits. Code, comments, commit messages and these docs stay in English. **One exception:** on the credits screen, proper names that have no Urdu form (library names, author names, licence identifiers such as `CC BY-SA 4.0`) stay in Latin script. The headings and sentences around them are Urdu.
-3. **The game map shows no names of anything a question can ask about.** While guessing, the only labels are the four neighbouring countries, in Urdu (ایران، افغانستان، چین، بھارت), and from Revision 1 the names of rivers and motorways, which are reference lines and never answers. City, district, peak and range names appear only in exploration mode (Revision 1), never on the play screen. Province lines are drawn, but provinces are not labelled. **The player can switch map layers on and off** from a panel in the game: province lines, district lines, elevation, rivers, lakes and roads (`PLAYER_LAYERS` in `apps/game/src/config.ts`). District lines start switched off, because they crowd the map and make a district question easier; everything else starts on. Place names are never offered as a layer.
+3. **The game map shows no names of anything a question can ask about.** While guessing, the only labels are the four neighbouring countries, in Urdu (ایران، افغانستان، چین، بھارت), and the names of rivers and motorways, which are reference lines and never answers. City, district, peak and range names appear only in exploration mode (Revision 1), never on the play screen. Province lines are drawn, but provinces are not labelled. **The player can switch map layers on and off** from a panel in the game: province lines, district lines, elevation, rivers, lakes, roads, and the river and motorway names (`PLAYER_LAYERS` in `apps/game/src/config.ts`). District lines start switched off, because they crowd the map and make a district question easier; everything else starts on. Place names are never offered as a layer: the names switch is the map's `labels` layer, and the game only ever passes it river and motorway names.
 4. **The map is pure vector. No raster images, no satellite imagery.** It shows the national border, province lines, rivers, lakes, roads, and mountains as vector elevation bands (tinted polygons). There is no relief image.
 5. **Nothing is drawn outside Pakistan's border** except the neighbour labels. Outside the border is a flat colour. Taps outside the border are ignored.
 6. **The border follows the official Survey of Pakistan map** (the broader depiction, including all of Jammu and Kashmir, Junagadh and Sir Creek). Playable locations only exist in territory Pakistan administers.
@@ -80,9 +80,8 @@ Every location is a **circle**: a centre point and a radius. Distance is the gre
 | 10 km | Places (default) |
 | Larger radius set per entry | Large places: national parks, big lakes and reservoirs, deserts |
 
-- **Revision 1 raises every city to 25 km** (`clamp(25, 40, ...)`); the figures below describe the code until then.
-- **Minimum radius:** 10 km for every location, so a small city is never harder to hit than a monument.
-- **City radius:** `radius_km = clamp(10, 25, sqrt(population / (10000 * PI)))`, using the 2023 census population and assuming about 10,000 people per square kilometre. With 2023 figures only four cities exceed the minimum: Karachi 24.5 km, Lahore 20.3 km, Faisalabad 10.8 km, Rawalpindi 10.3 km. Lowering the assumed density widens more cities; it is one constant.
+- **Minimum radius:** 25 km for a city and 10 km for a place. Players found cities harder to hit than districts at 10 km, so Revision 1 raised them.
+- **City radius:** `radius_km = clamp(25, 40, sqrt(population / (10000 * PI)))`, using the 2023 census population and assuming about 10,000 people per square kilometre. With 2023 figures every city computes below 25 km (Karachi, the largest, 24.5), so every city is 25 km today. The constants are `CITY_MIN_RADIUS_KM`, `CITY_MAX_RADIUS_KM` and `CITY_DENSITY_PER_KM2` in `tools/pipeline/build-candidates.mjs`.
 - **Overlap is fine.** Circles of different locations may overlap; only the asked location is scored.
 - **Points per question:** 100 inside the circle, then halving every 75 km, and 0 beyond 500 km.
   `points = d === 0 ? 100 : d > 500 ? 0 : round(100 * 0.5 ** (d / 75))`
@@ -176,6 +175,7 @@ Commands:
 | `npm run data:elevation` | Downloads elevation tiles (once) and builds the raw band polygons; run before `data:map` |
 | `npm run data:map` | Rebuilds `libs/data/assets/map/pakistan.topo.json` |
 | `npm run data:cities` | Rebuilds the city, district, mountain and mountain range lists the map lab labels |
+| `npm run data:lines` | Checks the river and motorway label points against the drawn lines and writes `libs/data/assets/map/line-names.json` |
 | `npm run data:locations` | Compiles the candidate lists into `libs/data/assets/locations/locations.json`, the list the game loads |
 | `npm run data:credits` | Rebuilds the list of runtime libraries and licences for the credits screen |
 | `npm run data:explore:fetch` | Downloads each entry's Urdu and English Wikipedia article into `libs/data/raw/wikipedia/` (cached; about 20 minutes the first time) |
@@ -197,6 +197,7 @@ Workspace notes:
 - All player-visible text is in `strings.ts` and `share-strings.json`. It was written by a model and needs a native reader before release.
 - **Icon:** `apps/game/src/assets/icon.svg` (a green pin with a cream outline on a green terrain tile) is the favicon, the mark at the top of the home screen and the mark in the top-right corner of the play screen. `icon-maskable.svg` is the full-bleed version for home-screen icons. The build writes `favicon.ico`, `apple-touch-icon.png` and `share/icon.svg` from them.
 - `scorecard.ts` draws the share image on a canvas; it is the only canvas text in the product.
+- **River and motorway names.** `libs/data/sources/river-names.csv` and `motorways.csv` hold the Urdu names and hand-placed label points; `tools/pipeline/build-line-names.mjs` refuses a point more than 3 km from a drawn river of that name or a drawn major highway. `Play.tsx` passes them to the map as labels (`LINE_NAME_STYLE`, `LINE_NAME_MIN_ZOOM` in the game's config). A name is hidden when its own layer (rivers or roads) is off, and the "names" switch hides them all. The current road data draws only M-2, the Pindi Bhattian to Faisalabad part of M-4, and M-9, so only those are named; the other motorways are listed in the file as not drawn. Motorway names ("ایم 2") are model-written and unverified. If the file fails to load the game plays without names.
 - The Line of Control is drawn in the game for now; see "Open questions".
 
 ### Map lab
@@ -335,7 +336,7 @@ Inclusion rules for v1:
 - A reviewer removes an entry by adding its Wikidata ID and a reason to `libs/data/sources/dropped.csv`; the script then leaves it out of both lists. The census file itself stays faithful to its source. Dropped so far: Gujranwala Cantonment and Taxila Cantonment, whose circles overlap their parent cities. Wah Cantonment is a city in its own right and stays.
 - Wrong or missing Wikidata coordinates are corrected in `libs/data/sources/coordinate-fixes.csv` (`wikidata`, `lat`, `lon`, `reason`), which the script applies to cities and places alike. Never edit coordinates in the generated candidate files.
 - Each census row is tied to a Wikidata item by ID, which supplies the coordinates, Urdu name and photo. The census supplies the population and province.
-- The census has no city figures for Gilgit-Baltistan and only two cities for Azad Kashmir, which is why the extras file exists. Extras have no census population and get the 10 km minimum radius.
+- The census has no city figures for Gilgit-Baltistan and only two cities for Azad Kashmir, which is why the extras file exists. Extras have no census population and get the 25 km minimum city radius.
 - **Version 1 uses all four tiers** for both cities and places. Tier 4 cities are the 95 census towns of 50,000 to 100,000 that are not otherwise well known. Hand-picked extras are never lower than tier 3. The `release` column in `cities.csv` exists so tiers can be held back later (`V1_MAX_CITY_TIER` in the script).
 - **Clusters are kept, not merged.** A place within 10 km of a better-known place is flagged in the `near_better_known` column (87 rows: the Lahore monuments, the Gasherbrum peaks, the Taxila sites). All of them are questions in v1; their circles overlap, which is fine because only the asked location is scored. A reviewer may still drop a row that is not worth asking (a wetland-register entry, a museum inside a famous site).
 - Places that fall inside a city's circle are flagged with `inside_city` so a reviewer can decide whether they add anything.
@@ -355,7 +356,7 @@ Schema for one entry:
   province: punjab
   lat: 30.1978
   lon: 71.4711
-  radius_km: 10                # derived from population_2023 for cities; 10 by default for places
+  radius_km: 25                # cities: derived from population_2023, at least 25; places: 10 by default
   population_2023: 2215381     # cities only
   tier: 1                      # 1 (easy) to 4 (expert); derived, can be overridden
   wikidata: Q185453
@@ -436,7 +437,7 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 
 - Do not add a dependency that makes a network request at runtime.
 - Do not introduce English strings into the UI, including placeholders, alt text, error messages and page titles (credits exception aside).
-- Do not add labels to the play screen's map beyond the four neighbours and, from Revision 1, river and motorway names.
+- Do not add labels to the play screen's map beyond the four neighbours and the river and motorway names.
 - Do not add a raster layer to the map.
 - Keep scoring constants, selection quotas, zoom limits and question counts in config, not scattered through components.
 - Respect the project dependency table; map code never imports game code.

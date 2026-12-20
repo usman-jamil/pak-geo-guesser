@@ -1,0 +1,11 @@
+code,name_ur,name_ur_source,from,to,points,note
+M-1,ایم 1,ai,Peshawar,Islamabad,,not drawn in the current road data
+M-2,ایم 2,ai,Islamabad,Lahore,72.614 32.773; 73.650 31.810,label points near Kallar Kahar; between Pindi Bhattian and Sheikhupura
+M-3,ایم 3,ai,Lahore,Abdul Hakeem,,not drawn in the current road data
+M-4,ایم 4,ai,Pindi Bhattian,Multan,73.200 31.650,only the Pindi Bhattian to Faisalabad part is drawn
+M-5,ایم 5,ai,Multan,Sukkur,,not drawn in the current road data
+M-8,ایم 8,ai,Ratodero,Gwadar,,not drawn in the current road data
+M-9,ایم 9,ai,Karachi,Hyderabad,67.738 25.172,label point near Nooriabad
+M-11,ایم 11,ai,Lahore,Sialkot,,not drawn in the current road data
+M-14,ایم 14,ai,Islamabad,Dera Ismail Khan,,not drawn in the current road data
+M-15,ایم 15,ai,Hasan Abdal,Thakot,,not drawn in the current road data

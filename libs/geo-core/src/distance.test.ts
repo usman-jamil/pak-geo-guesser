@@ -16,6 +16,12 @@ describe('distanceToCircleKm', () => {
   it('is 0 anywhere inside the circle', () => {
     expect(distanceToCircleKm({ lon: 74.4, lat: 31.6 }, lahore, 20.3)).toBe(0);
   });
+  it('counts a tap 20 km from the centre of a 25 km city as inside', () => {
+    // 0.18 degrees of latitude is about 20 km.
+    const tap = { lon: lahore.lon, lat: lahore.lat + 0.18 };
+    expect(haversineKm(tap, lahore)).toBeGreaterThan(19);
+    expect(distanceToCircleKm(tap, lahore, 25)).toBe(0);
+  });
   it('measures to the edge outside it', () => {
     const d = distanceToCircleKm(karachi, lahore, 20);
     expect(d).toBeCloseTo(haversineKm(karachi, lahore) - 20, 6);

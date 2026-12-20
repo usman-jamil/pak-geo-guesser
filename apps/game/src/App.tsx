@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadGameLocations, loadMapTopology, type GameLocation, type MapTopology } from '@pkgeo/data';
+import { loadGameLocations, loadLineNames, loadMapTopology, type GameLocation, type LineName, type MapTopology } from '@pkgeo/data';
 import { DEFAULT_QUESTION_COUNT, selectQuestions } from '@pkgeo/geo-core';
 import { Credits } from './Credits';
 import { DEFAULT_LAYERS } from './config';
@@ -11,7 +11,7 @@ import { Results } from './Results';
 import { S } from './strings';
 
 type Screen = { name: 'home' } | { name: 'credits' } | { name: 'play'; questions: GameLocation[]; game: number } | { name: 'results'; answers: Answer[] };
-type Data = { topology: MapTopology; locations: GameLocation[] };
+type Data = { topology: MapTopology; locations: GameLocation[]; lineNames: LineName[] };
 
 export function App() {
   const [data, setData] = useState<Data | null>(null);
@@ -30,8 +30,10 @@ export function App() {
     Promise.all([
       loadMapTopology(base, (loaded, total) => !cancelled && setProgress(total ? loaded / total : null)),
       loadGameLocations(base),
+      // The names are an extra: the game plays without them.
+      loadLineNames(base).catch((): LineName[] => []),
     ])
-      .then(([topology, locations]) => !cancelled && setData({ topology, locations }))
+      .then(([topology, locations, lineNames]) => !cancelled && setData({ topology, locations, lineNames }))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
@@ -71,6 +73,7 @@ export function App() {
         <Play
           key={screen.game}
           topology={data.topology}
+          lineNames={data.lineNames}
           districts={districts}
           questions={screen.questions}
           settings={settings}

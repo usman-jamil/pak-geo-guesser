@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { REGION_UNITS, type GameLocation, type MapTopology } from '@pkgeo/data';
+import { REGION_UNITS, type GameLocation, type LineName, type MapTopology } from '@pkgeo/data';
 import type { MultiPolygon } from '@pkgeo/geo-core';
-import { createPakistanMap, type MapLayer, type PakistanMap } from '@pkgeo/map';
-import { ALWAYS_HIDDEN, FONT_FAMILY, MAP_PADDING, PLAYER_LAYERS, type PlayerLayer } from './config';
+import { createPakistanMap, type MapLabel, type MapLayer, type PakistanMap } from '@pkgeo/map';
+import { FONT_FAMILY, LINE_NAME_MIN_ZOOM, LINE_NAME_STYLE, MAP_PADDING, PLAYER_LAYERS, type PlayerLayer } from './config';
 import { scoreAnswer, type Answer } from './game';
 import type { Settings } from './Home';
 import { KIND_NAMES, LAYER_NAMES, PROVINCE_NAMES, S } from './strings';
@@ -10,6 +10,8 @@ import iconUrl from './assets/icon.svg';
 
 interface Props {
   topology: MapTopology;
+  /** River and motorway names: the only names the play screen may show. */
+  lineNames: LineName[];
   districts: Map<string, MultiPolygon>;
   questions: GameLocation[];
   settings: Settings;
@@ -21,7 +23,7 @@ interface Props {
 
 type Guess = { lon: number; lat: number };
 
-export function Play({ topology, districts, questions, settings, layers, onLayersChange, onFinish, onQuit }: Props) {
+export function Play({ topology, lineNames, districts, questions, settings, layers, onLayersChange, onFinish, onQuit }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<PakistanMap | null>(null);
   const [index, setIndex] = useState(0);
@@ -47,7 +49,7 @@ export function Play({ topology, districts, questions, settings, layers, onLayer
   // The map is created once per game. React only owns the interface around it.
   useEffect(() => {
     if (!host.current) return;
-    const hiddenLayers: MapLayer[] = [...ALWAYS_HIDDEN, ...PLAYER_LAYERS.filter((layer) => !layers[layer])];
+    const hiddenLayers: MapLayer[] = PLAYER_LAYERS.filter((layer) => !layers[layer]);
     const instance = createPakistanMap(host.current, topology, { fontFamily: FONT_FAMILY, hiddenLayers });
     map.current = instance;
     const stop = instance.onTap((point) => {
@@ -70,6 +72,26 @@ export function Play({ topology, districts, questions, settings, layers, onLayer
   useEffect(() => {
     for (const layer of PLAYER_LAYERS) map.current?.setLayerVisible(layer, layers[layer]);
   }, [layers]);
+
+  // A name is shown only while its own line is: river names go with the rivers, motorway names with the roads.
+  const showRivers = layers.rivers;
+  const showRoads = layers.roads;
+  useEffect(() => {
+    const labels: MapLabel[] = lineNames
+      .filter((name) => (name.kind === 'river' ? showRivers : showRoads))
+      .map((name) => ({
+        id: name.id,
+        lon: name.lon,
+        lat: name.lat,
+        text: name.nameUr,
+        // Rivers before motorways, and a line's main label before its others.
+        priority: (name.kind === 'river' ? 0 : 100) + name.order,
+        minZoom: name.order === 0 ? LINE_NAME_MIN_ZOOM[name.kind].main : LINE_NAME_MIN_ZOOM[name.kind].more,
+        marker: 'none',
+        ...LINE_NAME_STYLE[name.kind],
+      }));
+    map.current?.setLabels(labels);
+  }, [lineNames, showRivers, showRoads, topology]);
 
   const confirm = () => {
     if (!guess || revealed) return;

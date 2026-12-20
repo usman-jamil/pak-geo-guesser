@@ -35,8 +35,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // ---- Tunable constants -------------------------------------------------------
 
-const MIN_RADIUS_KM = 10;
-const MAX_RADIUS_KM = 25;
+const MIN_RADIUS_KM = 10; // places
+// Revision 1: a city is at least 25 km, so it is no harder to hit than a district.
+const CITY_MIN_RADIUS_KM = 25;
+const CITY_MAX_RADIUS_KM = 40;
 const CITY_DENSITY_PER_KM2 = 10000; // assumed urban density used to size city circles
 const PLACE_MIN_SITELINKS = 10;
 const V1_MAX_CITY_TIER = 4; // version 1 uses every tier; lower this to hold tiers back
@@ -222,7 +224,7 @@ const slugify = (s) =>
 const sitelinks = (r) => (/^\d+$/.test(r.sl ?? '') ? Number(r.sl) : 0);
 
 const cityRadiusKm = (population) =>
-  Math.round(Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, Math.sqrt(population / (CITY_DENSITY_PER_KM2 * Math.PI)))) * 10) / 10;
+  Math.round(Math.min(CITY_MAX_RADIUS_KM, Math.max(CITY_MIN_RADIUS_KM, Math.sqrt(population / (CITY_DENSITY_PER_KM2 * Math.PI)))) * 10) / 10;
 
 // ---- Load --------------------------------------------------------------------
 
@@ -333,7 +335,7 @@ function addCity(q, name, province, population, sourceNote, origin) {
     lat: point?.lat ?? '',
     lon: point?.lon ?? '',
     population_2023: population ?? '',
-    radius_km: population ? cityRadiusKm(population) : MIN_RADIUS_KM,
+    radius_km: population ? cityRadiusKm(population) : CITY_MIN_RADIUS_KM,
     tier,
     release: tier <= V1_MAX_CITY_TIER ? 'v1' : 'v2',
     sitelinks: sl,
@@ -555,7 +557,7 @@ const v1Cities = cities.filter((c) => c.release === 'v1');
 console.log('  v1 by province', tally(v1Cities, 'province'));
 console.log('  v1 issues', issueTally(v1Cities));
 console.log('  by origin', tally(cities, 'origin'));
-console.log('  radius above minimum', cities.filter((c) => c.radius_km > MIN_RADIUS_KM).map((c) => `${c.name_en} ${c.radius_km}`).join(', '));
+console.log('  radius above minimum', cities.filter((c) => c.radius_km > CITY_MIN_RADIUS_KM).map((c) => `${c.name_en} ${c.radius_km}`).join(', '));
 console.log('  issues', issueTally(cities));
 console.log(`urdu names to do: ${todo.length}`, tally(todo, (e) => `${e.release} ${e.task}`));
 console.log(`places: ${places.length} (not near a better-known place: ${places.filter((p) => !p.near_better_known).length})`);

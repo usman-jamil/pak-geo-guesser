@@ -2,7 +2,7 @@
 
 This is the brief for the first revision after player feedback. It is written as a prompt: hand it to Claude Code in this repository and work through it phase by phase. Read `CLAUDE.md` first; it already records these decisions and its rules apply to everything here.
 
-**Built so far:** the English names (A2), the collected exploration text (B4), the search module and its map lab search box (B1), and a working draft of the exploration card in the map lab. Everything else is still to build.
+**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), and a working draft of the exploration card in the map lab. Everything else is still to build.
 
 **Changed since the first plan:** public lists are left out of this revision. With them go the create-list form, Turnstile, the `lists` table and the `/l/*` share links. Search moves to exploration mode and is built in the map lab first.
 
@@ -40,7 +40,7 @@ Decisions on details:
 
 ## Phase A: static changes to the game
 
-### A1. City radius
+### A1. City radius (done)
 
 - Every city's radius becomes at least 25 km: `radius_km = clamp(25, 40, sqrt(population / (10000 * PI)))`. With 2023 figures every city computes below 25, so every city is 25 km today.
 - Places keep 10 km (or their per-entry radius). Districts keep their boundary.
@@ -51,7 +51,9 @@ Decisions on details:
 - `nameEn` is on every entry of `libs/data/assets/locations/locations.json` and on the `GameLocation` type.
 - It exists for search only. No component of the game may render it.
 
-### A3. River and motorway names on the game map
+### A3. River and motorway names on the game map (done for the lines that are drawn)
+
+Built as described below, with one limit: the road data draws only M-2, part of M-4 and M-9, so only those three are named. The other motorways are listed in `motorways.csv` as not drawn and get a name once the roads come from OpenStreetMap. The river descriptions for exploration mode (B3) are not collected yet.
 
 What the map file has today (checked): 7 river lines carrying the names Indus, Jhelum, Chenab, Ravi and Sutlej, and 335 road lines with a `kind` (`Major Highway`, `Road`, `Unknown`) but **no names**. So:
 

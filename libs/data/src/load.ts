@@ -1,8 +1,9 @@
-import type { City, District, ExploreCard, ExploreSection, GameLocation, MapTopology, Mountain, MountainRange } from './types';
+import type { City, District, ExploreCard, ExploreSection, LineName, GameLocation, MapTopology, Mountain, MountainRange } from './types';
 
 /** Paths of the generated assets, relative to the site root they are served from. */
 export const ASSET_PATHS = {
   map: 'map/pakistan.topo.json',
+  lineNames: 'map/line-names.json',
   cities: 'locations/cities.json',
   mountains: 'locations/mountains.json',
   ranges: 'locations/ranges.json',
@@ -150,4 +151,25 @@ export async function loadExploreCard(baseUrl: string, id: string): Promise<Expl
     };
   }
   return card;
+}
+
+/** The river and motorway names. A row that is not a well-formed label point is dropped. */
+export async function loadLineNames(baseUrl: string): Promise<LineName[]> {
+  const rows = await fetchJson<unknown>(joinUrl(baseUrl, ASSET_PATHS.lineNames));
+  if (!Array.isArray(rows)) return [];
+  return rows.filter((row): row is LineName => {
+    const v = (typeof row === 'object' && row !== null ? row : {}) as Record<string, unknown>;
+    return (
+      typeof v.id === 'string' &&
+      (v.kind === 'river' || v.kind === 'motorway') &&
+      typeof v.nameUr === 'string' &&
+      v.nameUr.length > 0 &&
+      v.nameUr.length < 40 &&
+      typeof v.lon === 'number' &&
+      typeof v.lat === 'number' &&
+      Number.isFinite(v.lon) &&
+      Number.isFinite(v.lat) &&
+      typeof v.order === 'number'
+    );
+  });
 }

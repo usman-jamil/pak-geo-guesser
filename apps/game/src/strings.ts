@@ -32,6 +32,7 @@ export const LAYER_NAMES: Record<PlayerLayer, string> = {
   rivers: 'دریا',
   lakes: 'جھیلیں',
   roads: 'سڑکیں',
+  labels: 'دریاؤں اور موٹروے کے نام',
 };
 
 export const S = {

@@ -12,6 +12,7 @@
     "data:map": "node tools/pipeline/build-map-data.mjs",
     "data:cities": "node tools/pipeline/build-city-labels.mjs",
     "game": "nx dev game",
+    "data:lines": "node tools/pipeline/build-line-names.mjs",
     "data:locations": "node tools/pipeline/build-locations.mjs",
     "data:credits": "node tools/pipeline/build-credits.mjs",
     "data:explore:fetch": "node tools/pipeline/build-explore.mjs fetch",

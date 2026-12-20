@@ -55,7 +55,7 @@ function add(row, category, extra) {
 
 for (const r of read('cities.csv')) {
   if (r.release && r.release !== 'v1') continue;
-  add(r, 'city', { lat: r.lat, lon: r.lon, kind: 'city', fields: { radiusKm: Number(r.radius_km) || 10, pairKey: r.name_ur } });
+  add(r, 'city', { lat: r.lat, lon: r.lon, kind: 'city', fields: { radiusKm: Number(r.radius_km) || 25, pairKey: r.name_ur } });
 }
 for (const r of read('places.csv')) {
   add(r, 'place', { lat: r.lat, lon: r.lon, kind: KINDS.has(r.kind) ? r.kind : 'heritage', fields: { radiusKm: Number(r.radius_km) || 10 } });

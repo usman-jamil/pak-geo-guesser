@@ -27,7 +27,7 @@ npm run game     # development server at http://localhost:4201
 npm run build    # static site, share pages included, in dist/apps/game
 ```
 
-The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map` and `data:cities` to rebuild the generated data.
+The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map`, `data:cities`, `data:lines` and `data:locations` to rebuild the generated data.
 
 ## Features
 
@@ -59,7 +59,7 @@ Every location is a circle. The distance is 0 km if you tap inside it; otherwise
 
 | Location | Circle |
 |---|---|
-| Cities | Sized from 2023 census population, 10 to 25 km |
+| Cities | Sized from 2023 census population, 25 to 40 km (every city is 25 km with today's figures) |
 | Places | 10 km; larger for national parks, big lakes and deserts |
 
 - Each question is worth up to 100 points: full marks inside the circle, halving every 75 km, and nothing beyond 500 km.
@@ -176,13 +176,13 @@ Check each source's current licence terms before release.
 
 Planned after the first player feedback:
 
-- A 25 km city radius.
-- River and motorway names on the map, in Urdu.
+- A 25 km city radius (built).
+- River and motorway names on the map, in Urdu, with a switch (built; only the motorways the current road data draws are named).
 - An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset. The search is built in the map lab first.
 - Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard.
 - A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are.
 
-Public lists were considered and left out of this revision. So far the English names and the Wikipedia text are collected, and the map lab has the search and a draft of the place card; the rest is not built. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
+Public lists were considered and left out of this revision. Besides the two items marked built, the English names and the Wikipedia text are collected, and the map lab has the search and a draft of the place card; the rest is not built. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
 
 ## Not decided yet
 
