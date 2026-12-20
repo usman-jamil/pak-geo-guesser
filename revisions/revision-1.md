@@ -2,7 +2,7 @@
 
 This is the brief for the first revision after player feedback. It is written as a prompt: hand it to Claude Code in this repository and work through it phase by phase. Read `CLAUDE.md` first; it already records these decisions and its rules apply to everything here.
 
-**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), exploration mode in the game (B2, B3, B5), and the API with percentiles and share previews (Phase C). **Not done:** the Worker has never been deployed, so nothing in Phase C is verified against Cloudflare or Front Door, and A4 waits behind a switch (below).
+**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), exploration mode in the game (B2, B3, B5), and the API with percentiles and share previews (Phase C). **Status: complete.** Everything was deployed with release `prod-0.2` on 2026-12-20: the Worker answers at `geo-api.logfn.io`, Front Door sends `/s/*` to it, and the Facebook and LinkedIn previews were checked. For A4 the switch is set, so the release after `prod-0.2` stops shipping the static share pages.
 
 **Changed since the first plan:** public lists are left out of this revision. With them go the create-list form, Turnstile, the `lists` table and the `/l/*` share links. Search moves to exploration mode and is built in the map lab first.
 
@@ -172,7 +172,7 @@ The Worker answers `{ games, lower }`; the game computes the percent and applies
 - When the API fails or is slow, the percentile is simply left out.
 - Scores are not verified and can be faked; a percentile tolerates that. Do not present it as a ranking or a record.
 
-### C5. Share previews from the Worker (built, not deployed)
+### C5. Share previews from the Worker (built and live)
 
 - `GET /s/{region}/{count}/{score}/` returns a small Urdu HTML page with the same preview tags the static pages have today (title, description, absolute image URL, canonical URL), the message text, and a play link to `/`.
 - Images stay static: `https://geo.logfn.io/share/{score}.png`.

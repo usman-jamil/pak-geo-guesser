@@ -2,11 +2,11 @@
 
 Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
 
-**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share pages. `apps/api` is built and tested locally but has never been deployed. Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the first API deploy and its Front Door route (`deploy/cloudflare-setup.md`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
+**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share pages. `apps/api` is deployed at `geo-api.logfn.io` (first release `prod-0.2`, 2026-12-20). Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
 
-## Revision 1 (built; the API is not deployed yet)
+## Revision 1 (complete and live since `prod-0.2`)
 
-Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. All three phases are built. What is left is operational: the Worker has not been deployed, so in production the percentile never appears yet and the share pages are still the static ones. The static pages are removed by a switch once Front Door sends `/s/*` to the Worker (see "The API" under Hosting). The decisions:
+Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. All three phases are built and deployed: the Worker answers at `geo-api.logfn.io`, Front Door sends `/s/*` on `geo.logfn.io` to it, and the Facebook and LinkedIn previews were checked by the owner on 2026-12-20. The `SHARE_PAGES_FROM_WORKER` variable is `true`, so the next release stops shipping the static share pages (see "The API" under Hosting). The decisions:
 
 - **City radius 25 km** (was 10). Places keep 10 km; districts keep their boundary.
 - **Rivers and motorways are named on the game map**, in Urdu, on by default, with a "names" switch. Motorways read "ایم 2" (Western digits).
@@ -435,11 +435,11 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 
 ### The API (Revision 1)
 
-- One Cloudflare Worker with a D1 database, at `geo-api.logfn.io`, deployed by its own GitHub workflow on a `prod-*` tag (`.github/workflows/deploy-api.yml`, switched on by the `DEPLOY_API_ENABLED` variable). Setup: `deploy/cloudflare-setup.md`. **It has not been deployed yet.**
+- One Cloudflare Worker with a D1 database, at `geo-api.logfn.io`, deployed by its own GitHub workflow on a `prod-*` tag (`.github/workflows/deploy-api.yml`, switched on by the `DEPLOY_API_ENABLED` variable). Setup: `deploy/cloudflare-setup.md`. First deployed with `prod-0.2` on 2026-12-20.
 - `apps/api/src/index.ts` is the whole Worker: `POST /api/scores` (answers `{ games, lower }`), `GET /api/health`, and the preview page at `/s/{region}/{count}/{score}/`; any other path gets a 404 page with a play link. Refusals are the codes `invalid`, `busy` and `not-found`. One table, `score_counts` (`apps/api/migrations/`).
 - The accepted game types are `apps/api/src/generated/game-types.json`, written by `npm run data:locations`; a test holds the list equal to what the home screen offers.
 - Tests run the bundled Worker in Miniflare with a real D1 database and the real rate-limit binding. The Workers Vitest pool is not used because it does not support Vitest 5 yet.
-- **Static share pages are still built and deployed.** When Front Door serves `/s/*` from the Worker, set the `SHARE_PAGES_FROM_WORKER` repository variable to `true`: the game build then leaves the pages out and the deploy deletes the old copies. After that the page loop in `build-share-pages.mjs` can be deleted.
+- **Static share pages are switched off.** Front Door serves `/s/*` from the Worker and the `SHARE_PAGES_FROM_WORKER` repository variable is `true`: from the first release after `prod-0.2` the game build leaves the pages out and the deploy deletes the old copies. After that release the page loop in `build-share-pages.mjs` can be deleted.
 - Wrangler's telemetry is off (`send_metrics = false`, and `WRANGLER_SEND_METRICS` in the workflow).
 - The browser calls `https://geo-api.logfn.io/api/*` directly. Front Door forwards `/s/*` on `geo.logfn.io` to the Worker, with health probes off and caching on.
 - The Cloudflare account ID, database ID and API token are never committed. The Worker has no secrets of its own.

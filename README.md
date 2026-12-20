@@ -1,12 +1,36 @@
-# سفرِ پاکستان (Pakistan Geography Game)
+<p align="center">
+  <img src="apps/game/src/assets/icon.svg" width="112" height="112" alt="سفرِ پاکستان">
+</p>
 
-Live at `https://geo.logfn.io` once released.
+<h1 align="center">سفرِ پاکستان (Pakistan Geography Game)</h1>
+
+<p align="center">
+  <a href="https://github.com/usman-jamil/pak-geo-guesser/tags"><img alt="Release" src="https://img.shields.io/github/v/tag/usman-jamil/pak-geo-guesser?filter=prod-*&label=release&color=2e7d32"></a>
+  <a href="revisions/revision-1.md"><img alt="Revision 1: complete" src="https://img.shields.io/badge/revision_1-complete-2e7d32"></a>
+  <a href="https://geo.logfn.io"><img alt="Website" src="https://img.shields.io/website?url=https%3A%2F%2Fgeo.logfn.io&label=geo.logfn.io"></a>
+  <a href="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-game.yml"><img alt="Game checks" src="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-game.yml/badge.svg"></a>
+  <a href="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-api.yml"><img alt="API checks" src="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-api.yml/badge.svg"></a>
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/usman-jamil/pak-geo-guesser">
+</p>
+
+<p align="center">
+  <img alt="Interface: Urdu" src="https://img.shields.io/badge/interface-Urdu-2e7d32">
+  <img alt="659 locations" src="https://img.shields.io/badge/locations-659-2e7d32">
+  <img alt="Node 24" src="https://img.shields.io/badge/node-24-5fa04e?logo=nodedotjs&logoColor=white">
+  <img alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
+  <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white">
+  <img alt="Nx 24" src="https://img.shields.io/badge/Nx-24-143055?logo=nx&logoColor=white">
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/API-Cloudflare_Workers-f38020?logo=cloudflare&logoColor=white">
+</p>
+
+Play it at **[geo.logfn.io](https://geo.logfn.io)**.
 
 A free browser game for learning the geography of Pakistan. The game names a city or a well-known place, sometimes with a photo, and you tap where you think it is on a blank map. The closer you are, the higher your score.
 
 The game itself is entirely in Urdu. This README is for developers.
 
-**Status:** the libraries, the map lab and the game exist, and the game is playable end to end. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). Photos and offline support are not built yet. Revision 1 (below) is planned and mostly not built.
+**Status:** the libraries, the map lab and the game exist, and the game is playable end to end. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). Photos and offline support are not built yet. **Revision 1 is complete and live** as of release `prod-0.2` (20 December 2026); see "Revision 1" below.
 
 ## Getting started
 
@@ -40,6 +64,8 @@ The map lab opens at `http://localhost:4200`. It shows the map with elevation ba
 - An optional hint reveals the province, at a cost (not offered in single-region games).
 - Numbers are shown in Western digits.
 - Share your score to WhatsApp, Facebook or LinkedIn.
+- Exploration mode: the map with names, a card for each place, and a search in English or Urdu.
+- After a game, the share of recorded games you scored better than.
 - No sign-in, no adverts, no tracking, no leaderboard.
 - Installable and playable offline once loaded.
 
@@ -47,7 +73,7 @@ Not in version 1: rivers, roads, provinces and districts as questions, and towns
 
 ## Principles
 
-- **Static only.** The whole game is static files. There is no backend today; Revision 1 adds one small API for score percentiles and share previews, and the game must keep working without it.
+- **Static only.** The whole game is static files. Beside them runs one small API for score percentiles and share previews (Revision 1), and the game keeps working without it.
 - **Urdu only.** Nothing the player sees is in English. The one exception is proper names on the credits screen (libraries, authors, licence identifiers).
 - **Self-hosted.** Map data, fonts and photos are served with the site; no third-party requests at runtime.
 - **Pure vector map.** Place photos are the only images, and they load one per question.
@@ -159,7 +185,7 @@ Deploys run from GitHub Actions when a tag named `prod-*` is pushed, for example
 ## Sharing
 
 - WhatsApp receives pre-filled Urdu text.
-- Facebook and LinkedIn only accept a link, so each possible score has its own static page with an Urdu preview title and image, for each question count and region (`/s/{region}/{count}/{score}/`, 2,121 pages).
+- Facebook and LinkedIn only accept a link, so each possible score has its own page with an Urdu preview title and image, for each question count and region (`/s/{region}/{count}/{score}/`). The API Worker writes these pages; the preview images are static files.
 - The message states the score, the number of questions, and the region if the game was restricted to one.
 - On phones, the native share sheet sends the text and a score-card image.
 
@@ -175,17 +201,19 @@ The game includes a credits screen, in Urdu, with three sections:
 
 Check each source's current licence terms before release.
 
-## Next: Revision 1
+## Revision 1 (complete)
 
-Planned after the first player feedback:
+The first revision after player feedback. All of it is built, deployed and live since release `prod-0.2` (20 December 2026):
 
-- A 25 km city radius (built).
-- River and motorway names on the map, in Urdu, with a switch (built; only the motorways the current road data draws are named).
-- An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset (built; no person has read the texts yet).
-- Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard. (Built; it appears in production once the Worker is deployed.)
-- A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are. (Built and tested locally; not deployed yet. Setup: `deploy/cloudflare-setup.md`.)
+- A 25 km city radius.
+- River and motorway names on the map, in Urdu, with a switch (only the motorways the current road data draws are named).
+- An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset.
+- Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard.
+- A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are.
 
-Public lists were considered and left out of this revision. Besides the two items marked built, the English names and the Wikipedia text are collected, and the map lab has the search and a draft of the place card; the rest is not built. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
+Public lists were considered and left out of this revision.
+
+Still open after the revision: no person has read the Urdu text yet (the interface, the share messages and the exploration cards, which are marked unverified in the game), and the percentile only appears once 5 games of a type are recorded. The brief is [revisions/revision-1.md](revisions/revision-1.md); the Cloudflare setup is [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md).
 
 ## Not decided yet
 

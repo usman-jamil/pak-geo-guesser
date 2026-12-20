@@ -10,7 +10,7 @@ Browser ──https://geo.logfn.io──▶ Azure Front Door
 Browser ──https://geo-api.logfn.io/api/*──▶ Worker ──▶ D1 database
 ```
 
-**Status:** the Worker (`apps/api`) and its deploy workflow exist and pass their tests locally. **None of the commands here has been run for this project**, and the Worker has never been deployed. Correct this file as you go.
+**Status:** done on 2026-12-20. The Worker was first deployed by the `prod-0.2` tag, the Front Door route is live and `SHARE_PAGES_FROM_WORKER` is `true`. The Front Door commands in step 5 were run with Azure CLI 2.91.
 
 **This repository is public.** The account ID, the database ID and the API token must never be committed. They live in GitHub environment secrets. The Worker has no secrets of its own, and there is no Turnstile: the revision has no form to protect.
 
