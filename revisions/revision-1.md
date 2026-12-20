@@ -2,7 +2,7 @@
 
 This is the brief for the first revision after player feedback. It is written as a prompt: hand it to Claude Code in this repository and work through it phase by phase. Read `CLAUDE.md` first; it already records these decisions and its rules apply to everything here.
 
-**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), and a working draft of the exploration card in the map lab. Everything else is still to build.
+**Built so far:** the 25 km city radius (A1), the English names (A2), river and motorway names on the game map (A3), the collected exploration text (B4), the search module and its map lab search box (B1), and exploration mode in the game (B2, B3, B5). Phase C and A4 are still to build.
 
 **Changed since the first plan:** public lists are left out of this revision. With them go the create-list form, Turnstile, the `lists` table and the `/l/*` share links. Search moves to exploration mode and is built in the map lab first.
 
@@ -53,7 +53,7 @@ Decisions on details:
 
 ### A3. River and motorway names on the game map (done for the lines that are drawn)
 
-Built as described below, with one limit: the road data draws only M-2, part of M-4 and M-9, so only those three are named. The other motorways are listed in `motorways.csv` as not drawn and get a name once the roads come from OpenStreetMap. The river descriptions for exploration mode (B3) are not collected yet.
+Built as described below, with one limit: the road data draws only M-2, part of M-4 and M-9, so only those three are named. The other motorways are listed in `motorways.csv` as not drawn and get a name once the roads come from OpenStreetMap.
 
 What the map file has today (checked): 7 river lines carrying the names Indus, Jhelum, Chenab, Ravi and Sutlej, and 335 road lines with a `kind` (`Major Highway`, `Road`, `Unknown`) but **no names**. So:
 
@@ -85,14 +85,16 @@ Search covers the whole dataset: all 659 cities, places and districts. The playe
 - **Tests** (Vitest) for each rule above, with real names from the dataset, and one that every entry is found by its own English name and by its own Urdu name.
 - **Map lab first.** Replace the lab's current substring search box with this module so it can be tried against the real data: a drop-down under the box, arrow keys and Enter to choose, Escape to close. Choosing a result centres the map on the place and opens its card. The lab shows the English name beside the Urdu one because it is a development tool; the game never does.
 
-### B2. The screen
+### B2. The screen (built)
 
 - The map, with names: cities by tier as the player zooms (reuse the map lab's tier and collision logic; move what is shared into `libs/map` or a small shared module rather than importing from `apps/map-lab`), peaks, mountain ranges, other places, rivers and motorways. District names and lines are a switch.
 - The search box from B1, taking English or Urdu and showing **Urdu results only**.
 - Tapping a name, or picking a search result, opens a card and centres the map on the place.
 - Names appear only on this screen. The play screen is unchanged apart from A3.
 
-### B3. The card
+### B3. The card (built, with gaps)
+
+Not built: a peak's height and range in the facts table (the cards carry elevation only), and the rivers a river joins. River lengths come from Wikidata except the Chenab's, which is left blank because Wikidata's figure conflicts with the usual one; where a river rises and ends, and the motorway ends and lengths, were entered by hand and are not checked. Mountain ranges are named on the map but have no card.
 
 The map lab's `PlaceCard.tsx` is the working draft: a dialog on a wide screen, a bottom sheet under 640 px. Move it into the game and remove the lab-only debug line.
 
@@ -106,16 +108,16 @@ For a city, place or district:
 
 For a river: name, length, where it rises and where it ends, and the rivers it joins, from Wikidata by the ID in `river-names.csv`, plus a description collected the same way. For a motorway: name, the two ends and the length from `motorways.csv`; no prose is required.
 
-### B4. Collecting the text (done for cities, places and districts)
+### B4. Collecting the text (done)
 
 `tools/pipeline/build-explore.mjs` and the `data:explore:fetch`, `data:explore:plan` and `data:explore` scripts exist. `CLAUDE.md`, "Exploration text", describes how they work.
 
 - Result: 313 entries use their Urdu Wikipedia article, 331 a model translation of the English article, and 15 have no text. Cards are in `libs/data/assets/explore/{id}.json`; the report is `libs/data/candidates/explore-report.csv`.
 - **Every text is unverified.** A person has to read them before release; the report lists the 155 entries with a flag.
-- Still to collect: the river descriptions, once `river-names.csv` exists (A3).
+- The five rivers use their Urdu Wikipedia articles.
 - Facts come from Wikidata and our own files, never from the prose, so a translation error cannot corrupt a number in the facts table.
 
-### B5. Credits
+### B5. Credits (built)
 
 Add Wikipedia text (CC BY-SA 4.0) to the data section of the credits screen.
 

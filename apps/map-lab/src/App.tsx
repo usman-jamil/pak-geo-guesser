@@ -16,7 +16,7 @@ import {
   type Mountain,
   type MountainRange,
 } from '@pkgeo/data';
-import { createPakistanMap, type MapLabel, type MapLayer, type MapPoint, type MapView, type PakistanMap } from '@pkgeo/map';
+import { createPakistanMap, tapTargetAt, type MapLabel, type MapLayer, type MapPoint, type MapView, type PakistanMap } from '@pkgeo/map';
 import {
   DISTRICT_LABEL,
   DISTRICT_TIER_MIN_ZOOM,
@@ -27,7 +27,6 @@ import {
   TIER_MIN_ZOOM,
   PLACE_LABEL,
   PLACE_TIER_MIN_ZOOM,
-  TAP_TOLERANCE_PX,
 } from './lab-config';
 import { KIND_UR, PlaceCard, PROVINCE_UR } from './PlaceCard';
 
@@ -104,7 +103,10 @@ function Lab({ topology, cities, districts, mountains, ranges, locations }: Load
     return locations
       .filter((l) => (l.category === 'city' ? showCities : l.category === 'district' ? showDistricts : peaks.has(l.id) ? showMountains : showPlaces))
       .map((l) => ({
-        location: l,
+        item: l,
+        lon: l.lon,
+        lat: l.lat,
+        rank: l.tier,
         // The zoom at which this entry's name can first appear; a name not yet on the map cannot be clicked.
         minZoom: (l.category === 'city' ? TIER_MIN_ZOOM : l.category === 'district' ? DISTRICT_TIER_MIN_ZOOM : peaks.has(l.id) ? MOUNTAIN_TIER_MIN_ZOOM : PLACE_TIER_MIN_ZOOM)[l.tier],
       }));
@@ -144,26 +146,8 @@ function Lab({ topology, cities, districts, mountains, ranges, locations }: Load
   /** The named place within a few pixels of a point on the map, or null. */
   const placeAt = (point: MapPoint): GameLocation | null => {
     const size = host.current ? Math.min(host.current.clientWidth, host.current.clientHeight) : 0;
-    if (!size || !view) return null;
-    const rad = Math.PI / 180;
-    // The name is drawn beside its point, so the tolerance is generous; where
-    // several places are in reach, the better-known one (lower tier) wins.
-    const reachKm = (TAP_TOLERANCE_PX * view.visibleSpanKm) / size;
-    let best: GameLocation | null = null;
-    let bestScore = Infinity;
-    for (const { location: l, minZoom } of clickable) {
-      if (minZoom > view.zoom) continue;
-      const dy = (l.lat - point.lat) * 111.2;
-      const dx = (l.lon - point.lon) * 111.2 * Math.cos(point.lat * rad);
-      const km = Math.hypot(dx, dy);
-      if (km > reachKm) continue;
-      const score = l.tier + km / reachKm;
-      if (score < bestScore) {
-        best = l;
-        bestScore = score;
-      }
-    }
-    return best;
+    if (!view) return null;
+    return tapTargetAt(point, clickable, view, size);
   };
   const placeAtRef = useRef(placeAt);
   placeAtRef.current = placeAt;

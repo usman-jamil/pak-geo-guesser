@@ -32,5 +32,16 @@ export const LINE_NAME_MIN_ZOOM = {
   motorway: { main: 1.6, more: 3 },
 } as const;
 
+/** Exploration mode: name colours, and the space its search bar takes at the top of the map. */
+export const EXPLORE_LINE_PRIORITY = { river: 1.9e9, motorway: 2.95e9 } as const;
+export const EXPLORE_PADDING = { top: 96 };
+/** A tap this close to the centre of a river or motorway name opens the line, whatever else is near. */
+export const LINE_TAP_TOLERANCE_PX = 18;
+/** A card lists places within this distance as "nearby". */
+export const NEARBY_KM = 40;
+export const NEARBY_MAX = 8;
+/** A district's card lists at most this many of the places inside it. */
+export const DISTRICT_PLACES_MAX = 12;
+
 /** Screen space taken by the question card and the action bar, so the map can avoid it. */
 export const MAP_PADDING = { top: 150, bottom: 96 };

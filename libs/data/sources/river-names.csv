@@ -1,6 +1,6 @@
-id,name_en,name_ur,name_ur_source,wikidata,points,note
-river-indus,Indus,دریائے سندھ,wikidata,Q7348,70.955 31.798; 74.113 35.431; 67.887 26.398,label points near Dera Ismail Khan; Chilas; Sehwan
-river-jhelum,Jhelum,دریائے جہلم,wikidata,Q214874,72.391 32.307; 73.522 34.315,near Khushab; Muzaffarabad
-river-chenab,Chenab,دریائے چناب,wikidata,Q216875,72.951 31.750; 71.246 30.006,near Chiniot; Muzaffargarh (below the Jhelum and Ravi confluences)
-river-ravi,Ravi,دریائے راوی,wikidata,Q317899,73.040 30.827,near Sahiwal
-river-sutlej,Sutlej,دریائے ستلج,wikidata,Q171675,73.192 30.112; 71.900 29.462,near Bahawalnagar; Bahawalpur
+id,name_en,name_ur,name_ur_source,wikidata,points,length_km,rises_ur,ends_ur,facts_source,note
+river-indus,Indus,دریائے سندھ,wikidata,Q7348,70.788 31.380; 73.263 35.404; 68.113 27.094,3180,تبت میں جھیل مانسرور کے قریب,بحیرہ عرب,ai,label points south of Dera Ismail Khan; in Kohistan; above Mohenjo-daro. Length from Wikidata
+river-jhelum,Jhelum,دریائے جہلم,wikidata,Q214874,72.604 32.434,774,وادی کشمیر میں ویری ناگ,تریموں کے مقام پر دریائے چناب,ai,above Khushab. Length from Wikidata
+river-chenab,Chenab,دریائے چناب,wikidata,Q216875,73.385 32.190; 71.490 30.448,,ہماچل پردیش میں ہمالیہ,پنجند کے مقام پر دریائے ستلج سے مل کر دریائے سندھ,ai,between Wazirabad and Chiniot; above Multan. Length left out: Wikidata says 1974 km which conflicts with the commonly cited 974 km
+river-ravi,Ravi,دریائے راوی,wikidata,Q317899,73.617 31.153,720,ہماچل پردیش میں ہمالیہ,احمد پور سیال کے قریب دریائے چناب,ai,between Lahore and Sahiwal. Length from Wikidata
+river-sutlej,Sutlej,دریائے ستلج,wikidata,Q171675,73.964 30.457; 72.166 29.580,1450,تبت میں جھیل راکشس تال,پنجند کے مقام پر دریائے چناب,ai,near Dipalpur; near Mailsi. Length from Wikidata

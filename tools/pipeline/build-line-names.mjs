@@ -4,6 +4,7 @@
 //
 // Input   libs/data/sources/river-names.csv, motorways.csv
 //         libs/data/assets/map/pakistan.topo.json (to check the points)
+//         libs/data/assets/locations/locations.json (rivers keep clear of named places)
 // Output  libs/data/assets/map/line-names.json
 //
 // The label points are placed by hand. The road data has no names, so this
@@ -23,6 +24,8 @@ const OUT_FILE = join(ROOT, 'libs/data/assets/map/line-names.json');
 
 /** A label point may be this far from its line; the lines are simplified. */
 const MAX_OFF_LINE_KM = 3;
+/** A river's label must be this far from any city or place, or the two names collide and a tap means the place. */
+const RIVER_CLEAR_OF_PLACES_KM = 15;
 const MOTORWAY_ROAD_KIND = 'Major Highway';
 
 function parseCsv(text) {
@@ -81,6 +84,16 @@ function parsePoints(text, label) {
 }
 
 const isUrdu = (text) => /^[\u0600-\u06ff0-9 ]+$/.test(text) && /[\u0600-\u06ff]/.test(text);
+const places = JSON.parse(readFileSync(join(ROOT, 'libs/data/assets/locations/locations.json'), 'utf8')).filter((l) => l.category !== 'district');
+const nearestPlace = ([lon, lat]) => {
+  const cos = Math.cos((lat * Math.PI) / 180);
+  let best = { km: Infinity, name: '' };
+  for (const p of places) {
+    const km = Math.hypot((p.lon - lon) * 111.2 * cos, (p.lat - lat) * 111.2);
+    if (km < best.km) best = { km, name: p.nameEn };
+  }
+  return best;
+};
 const out = [];
 const problems = [];
 const notDrawn = [];
@@ -92,6 +105,10 @@ function addLine(kind, id, nameUr, points, lines, what) {
     const { km, at } = nearest([lon, lat], lines);
     if (km > MAX_OFF_LINE_KM) {
       problems.push(`${id}: point ${lon} ${lat} is ${km.toFixed(1)} km from the nearest ${what}${at ? ` (nearest point on it: ${at[0].toFixed(3)} ${at[1].toFixed(3)})` : ''}`);
+    }
+    if (kind === 'river') {
+      const place = nearestPlace([lon, lat]);
+      if (place.km < RIVER_CLEAR_OF_PLACES_KM) problems.push(`${id}: point ${lon} ${lat} is only ${place.km.toFixed(0)} km from ${place.name}; move it along the river`);
     }
     // `order` 0 is the line's main label; later points appear only when zoomed in.
     out.push({ id: `${id}-${i + 1}`, kind, nameUr, lon, lat, order: i });

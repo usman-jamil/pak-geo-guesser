@@ -15,10 +15,11 @@ interface Props {
   settings: Settings;
   onChange(settings: Settings): void;
   onStart(): void;
+  onExplore(): void;
   onCredits(): void;
 }
 
-export function Home({ locations, settings, onChange, onStart, onCredits }: Props) {
+export function Home({ locations, settings, onChange, onStart, onExplore, onCredits }: Props) {
   const counts = availableCounts(locations, settings.region);
 
   const chooseRegion = (region: Region | null) => {
@@ -62,6 +63,12 @@ export function Home({ locations, settings, onChange, onStart, onCredits }: Prop
         <button type="button" className="primary big" onClick={onStart} disabled={!counts.includes(settings.count)}>
           {S.start}
         </button>
+      </section>
+
+      <section className="card">
+        <h2>{S.exploreHeading}</h2>
+        <p className="card-text">{S.exploreIntro}</p>
+        <button type="button" className="secondary" onClick={onExplore}>{S.exploreOpen}</button>
       </section>
 
       <section className="card">

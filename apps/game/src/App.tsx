@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadGameLocations, loadLineNames, loadMapTopology, type GameLocation, type LineName, type MapTopology } from '@pkgeo/data';
+import { loadGameLocations, loadLineNames, loadMapTopology, loadMountainRanges, type GameLocation, type LineName, type MapTopology, type MountainRange } from '@pkgeo/data';
 import { DEFAULT_QUESTION_COUNT, selectQuestions } from '@pkgeo/geo-core';
 import { Credits } from './Credits';
 import { DEFAULT_LAYERS } from './config';
 import type { Answer } from './game';
+import { Explore } from './Explore';
 import { districtPolygons } from './geometry';
 import { Home, type Settings } from './Home';
 import { Play } from './Play';
 import { Results } from './Results';
 import { S } from './strings';
 
-type Screen = { name: 'home' } | { name: 'credits' } | { name: 'play'; questions: GameLocation[]; game: number } | { name: 'results'; answers: Answer[] };
-type Data = { topology: MapTopology; locations: GameLocation[]; lineNames: LineName[] };
+type Screen = { name: 'home' } | { name: 'credits' } | { name: 'explore' } | { name: 'play'; questions: GameLocation[]; game: number } | { name: 'results'; answers: Answer[] };
+type Data = { topology: MapTopology; locations: GameLocation[]; lineNames: LineName[]; ranges: MountainRange[] };
 
 export function App() {
   const [data, setData] = useState<Data | null>(null);
@@ -32,8 +33,10 @@ export function App() {
       loadGameLocations(base),
       // The names are an extra: the game plays without them.
       loadLineNames(base).catch((): LineName[] => []),
+      // Range names are only shown in exploration mode.
+      loadMountainRanges(base).catch((): MountainRange[] => []),
     ])
-      .then(([topology, locations, lineNames]) => !cancelled && setData({ topology, locations, lineNames }))
+      .then(([topology, locations, lineNames, ranges]) => !cancelled && setData({ topology, locations, lineNames, ranges }))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
@@ -68,6 +71,8 @@ export function App() {
   switch (screen.name) {
     case 'credits':
       return <Credits onBack={() => setScreen({ name: 'home' })} />;
+    case 'explore':
+      return <Explore topology={data.topology} locations={data.locations} lineNames={data.lineNames} ranges={data.ranges} districts={districts} onBack={() => setScreen({ name: 'home' })} />;
     case 'play':
       return (
         <Play
@@ -86,6 +91,6 @@ export function App() {
     case 'results':
       return <Results topology={data.topology} answers={screen.answers} settings={settings} onPlayAgain={start} onHome={() => setScreen({ name: 'home' })} />;
     default:
-      return <Home locations={data.locations} settings={settings} onChange={setSettings} onStart={start} onCredits={() => setScreen({ name: 'credits' })} />;
+      return <Home locations={data.locations} settings={settings} onChange={setSettings} onStart={start} onExplore={() => setScreen({ name: 'explore' })} onCredits={() => setScreen({ name: 'credits' })} />;
   }
 }

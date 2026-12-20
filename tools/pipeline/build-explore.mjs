@@ -83,6 +83,11 @@ function loadEntries() {
       entries.push({ id: r.id, category, wikidata: r.wikidata, nameEn: r.name_en, nameUr: r.name_ur, row: r });
     }
   }
+  // Rivers are not questions, but exploration mode has a card for each named river.
+  for (const r of parseCsv(readFileSync(join(ROOT, 'libs/data/sources/river-names.csv'), 'utf8'))) {
+    if (!/^river-[a-z0-9-]+$/.test(r.id) || !/^Q\d+$/.test(r.wikidata) || !r.points) continue;
+    entries.push({ id: r.id, category: 'river', wikidata: r.wikidata, nameEn: r.name_en, nameUr: r.name_ur, row: r });
+  }
   return entries;
 }
 
@@ -251,6 +256,13 @@ const textOf = (secs) => secs.flatMap((s) => [s.heading ?? '', ...s.paragraphs])
 function facts(entry, detail) {
   const r = entry.row, out = {};
   const num = (v) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
+  if (entry.category === 'river') {
+    // A river's facts are the hand-checked columns of river-names.csv, not the raw pull.
+    if (num(r.length_km)) out.lengthKm = Math.round(num(r.length_km));
+    if (r.rises_ur) out.rises = r.rises_ur;
+    if (r.ends_ur) out.ends = r.ends_ur;
+    return out;
+  }
   if (entry.category === 'city' && num(r.population_2023)) out.population2023 = num(r.population_2023);
   if (entry.category === 'district' && num(r.area_km2)) out.areaKm2 = Math.round(num(r.area_km2));
   if (num(detail?.elev) !== undefined) out.elevationM = Math.round(num(detail.elev));
@@ -304,6 +316,19 @@ function compile() {
     const key = !secs.length ? (source === 'none' ? 'no text' : 'awaiting translation') : source;
     tally[key] = (tally[key] ?? 0) + 1;
   }
+  // Motorways have a card of facts and no prose. Only the ones that are drawn get one.
+  let motorways = 0;
+  for (const r of parseCsv(readFileSync(join(ROOT, 'libs/data/sources/motorways.csv'), 'utf8'))) {
+    if (!r.points || !/^M-\d+$/.test(r.code)) continue;
+    const id = `motorway-${r.code.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+    const f = {};
+    if (Number(r.length_km) > 0) f.lengthKm = Math.round(Number(r.length_km));
+    if (r.from_ur) f.from = r.from_ur;
+    if (r.to_ur) f.to = r.to_ur;
+    writeFileSync(join(OUT_DIR, `${id}.json`), JSON.stringify({ id, facts: f, sections: [] }));
+    motorways++;
+  }
+  console.log(`wrote ${motorways} motorway cards`);
   writeFileSync(REPORT, report.map((r) => r.map(csvCell).join(',')).join('\n') + '\n');
   console.log(`wrote ${chosen.length} cards to ${OUT_DIR}`);
   console.log(Object.entries(tally).map(([k, v]) => `${k}: ${v}`).join(', '));

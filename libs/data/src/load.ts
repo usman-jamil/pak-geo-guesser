@@ -118,6 +118,7 @@ export async function loadExploreCard(baseUrl: string, id: string): Promise<Expl
   const v = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   const f = (typeof v.facts === 'object' && v.facts !== null ? v.facts : {}) as Record<string, unknown>;
   const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+  const text = (x: unknown) => (typeof x === 'string' && x.length > 0 && x.length <= 80 ? x : undefined);
   const sections: ExploreSection[] = (Array.isArray(v.sections) ? v.sections : [])
     .map((s: unknown) => {
       const r = (typeof s === 'object' && s !== null ? s : {}) as Record<string, unknown>;
@@ -136,6 +137,10 @@ export async function loadExploreCard(baseUrl: string, id: string): Promise<Expl
       lengthKm: num(f.lengthKm),
       foundedYear: num(f.foundedYear),
       heritage: f.heritage === true ? true : undefined,
+      rises: text(f.rises),
+      ends: text(f.ends),
+      from: text(f.from),
+      to: text(f.to),
     },
     sections,
   };

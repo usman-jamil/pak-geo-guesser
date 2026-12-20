@@ -171,6 +171,12 @@ export interface ExploreCard {
     lengthKm?: number;
     foundedYear?: number;
     heritage?: boolean;
+    /** Rivers: where the river rises and where it ends, in Urdu. */
+    rises?: string;
+    ends?: string;
+    /** Motorways: the two ends, in Urdu. */
+    from?: string;
+    to?: string;
   };
   sections: ExploreSection[];
   /** Absent when the entry has no text. */

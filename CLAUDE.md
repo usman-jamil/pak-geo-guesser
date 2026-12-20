@@ -6,7 +6,7 @@ Guidance for Claude Code working in this repository. This file records the final
 
 ## Revision 1 (decided, mostly not built yet)
 
-Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. Until it is built, the code still behaves as the rest of this file describes. Built so far: the 25 km city radius, river and motorway names on the game map, the English names, the collected exploration text, and the search and a draft of the exploration card in the map lab. Not built: exploration mode in the game, the API, percentiles and Worker-written share previews. The decisions:
+Player feedback led to a first revision. The full brief is `revisions/revision-1.md`; the one-time Cloudflare setup is `deploy/cloudflare-setup.md`. Until it is built, the code still behaves as the rest of this file describes. Built so far: the 25 km city radius, river and motorway names on the game map, the English names, the collected exploration text, the search, and exploration mode in the game (Phase B). Not built: the API, percentiles and Worker-written share previews (Phase C). The decisions:
 
 - **City radius 25 km** (was 10). Places keep 10 km; districts keep their boundary.
 - **Rivers and motorways are named on the game map**, in Urdu, on by default, with a "names" switch. Motorways read "ایم 2" (Western digits).
@@ -189,7 +189,7 @@ Workspace notes:
 
 ### Game app
 
-`apps/game` is a small React app with four screens: home (region, question count, start, invite), play, results and credits. There is no router; every game URL is the site root.
+`apps/game` is a small React app with five screens: home (region, question count, start, explore, invite), play, results, exploration and credits. There is no router; every game URL is the site root.
 
 - `App.tsx` loads the map file and the location list once, behind a progress bar, and owns the screen state.
 - `Play.tsx` mounts the map from `libs/map` and never draws on it. It uses three things the map library offers for the game: `onTap` (a tap that was not a pan or pinch), `setMarks` (the pin, and after an answer the real circle or district outline with a line between them) and `focus` (fit a region, or the pin and the answer).
@@ -197,7 +197,8 @@ Workspace notes:
 - All player-visible text is in `strings.ts` and `share-strings.json`. It was written by a model and needs a native reader before release.
 - **Icon:** `apps/game/src/assets/icon.svg` (a green pin with a cream outline on a green terrain tile) is the favicon, the mark at the top of the home screen and the mark in the top-right corner of the play screen. `icon-maskable.svg` is the full-bleed version for home-screen icons. The build writes `favicon.ico`, `apple-touch-icon.png` and `share/icon.svg` from them.
 - `scorecard.ts` draws the share image on a canvas; it is the only canvas text in the product.
-- **River and motorway names.** `libs/data/sources/river-names.csv` and `motorways.csv` hold the Urdu names and hand-placed label points; `tools/pipeline/build-line-names.mjs` refuses a point more than 3 km from a drawn river of that name or a drawn major highway. `Play.tsx` passes them to the map as labels (`LINE_NAME_STYLE`, `LINE_NAME_MIN_ZOOM` in the game's config). A name is hidden when its own layer (rivers or roads) is off, and the "names" switch hides them all. The current road data draws only M-2, the Pindi Bhattian to Faisalabad part of M-4, and M-9, so only those are named; the other motorways are listed in the file as not drawn. Motorway names ("ایم 2") are model-written and unverified. If the file fails to load the game plays without names.
+- **River and motorway names.** `libs/data/sources/river-names.csv` and `motorways.csv` hold the Urdu names and hand-placed label points; `tools/pipeline/build-line-names.mjs` refuses a point more than 3 km from a drawn river of that name or a drawn major highway, and a river point less than 15 km from a city or place (the two names would collide). `Play.tsx` passes them to the map as labels (`LINE_NAME_STYLE`, `LINE_NAME_MIN_ZOOM` in the game's config). A name is hidden when its own layer (rivers or roads) is off, and the "names" switch hides them all. The current road data draws only M-2, the Pindi Bhattian to Faisalabad part of M-4, and M-9, so only those are named; the other motorways are listed in the file as not drawn. Motorway names ("ایم 2") are model-written and unverified. If the file fails to load the game plays without names.
+- **Exploration mode** (`Explore.tsx`, `explore-labels.ts`, `PlaceCard.tsx`) is the only screen that shows place names. It labels cities, peaks, other places, mountain ranges, rivers and motorways by tier as the player zooms, using the tier tables and `tapTargetAt` that `libs/map/src/place-labels.ts` shares with the map lab; "اضلاع" switches district lines and names on. The search box uses the shared search module and shows Urdu results only. Tapping a name or choosing a result pins the place and opens its card: a dialog on a wide screen, a bottom sheet under 640 px, with the facts, the district the place lies in, the description, nearby places within `NEARBY_KM` (for a district, the cities and places inside its boundary) and the source line with the unverified note. A tap within `LINE_TAP_TOLERANCE_PX` of a river or motorway name opens the line's card; otherwise the best-known place in reach wins. River cards (`explore/river-*.json`) carry length, source and mouth from `river-names.csv` and the Urdu Wikipedia text; motorway cards (`explore/motorway-*.json`) carry the two ends and the length from `motorways.csv` and no prose. Those river and motorway facts were entered by hand or by a model and are not checked. Mountain ranges are named but have no card.
 - The Line of Control is drawn in the game for now; see "Open questions".
 
 ### Map lab
@@ -367,7 +368,7 @@ Schema for one entry:
     source: "https://commons.wikimedia.org/wiki/File:..."
 ```
 
-### Exploration text (Revision 1, collected; the screen is not built)
+### Exploration text (Revision 1)
 
 `tools/pipeline/build-explore.mjs` collects the description each place shows in exploration mode.
 
@@ -380,7 +381,7 @@ Schema for one entry:
 - Wikipedia throttles clients that do not identify themselves, so the script's User-Agent names this public repository.
 - `nameEn` in `locations.json` exists for search only and is never rendered.
 
-### Search (Revision 1; in the map lab, not yet in the game)
+### Search (Revision 1; in the map lab and the game's exploration mode)
 
 `libs/data/src/search.ts` is the one search over the location list, for the map lab now and the game's exploration mode later. It is pure TypeScript with no DOM.
 

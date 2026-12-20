@@ -178,7 +178,7 @@ Planned after the first player feedback:
 
 - A 25 km city radius (built).
 - River and motorway names on the map, in Urdu, with a switch (built; only the motorways the current road data draws are named).
-- An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset. The search is built in the map lab first.
+- An exploration mode: the map with names, a card for each place with facts and text from Wikipedia, and a search that takes English or Urdu and covers the whole dataset (built; no person has read the texts yet).
 - Score percentiles: the score shows as it does now, and once 5 games of a type (`all-10`, `punjab-5` and so on) are recorded, the results screen also says what share of them scored lower. No names and no leaderboard.
 - A small Cloudflare Worker with one database, for the score counts and for the share preview pages (`/s/*`). The preview images and every other static asset stay as they are.
 
