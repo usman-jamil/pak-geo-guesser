@@ -178,6 +178,9 @@ Commands:
 | `npm run data:cities` | Rebuilds the city, district, mountain and mountain range lists the map lab labels |
 | `npm run data:locations` | Compiles the candidate lists into `libs/data/assets/locations/locations.json`, the list the game loads |
 | `npm run data:credits` | Rebuilds the list of runtime libraries and licences for the credits screen |
+| `npm run data:explore:fetch` | Downloads each entry's Urdu and English Wikipedia article into `libs/data/raw/wikipedia/` (cached; about 20 minutes the first time) |
+| `npm run data:explore:plan` | Chooses the article each entry uses and writes the English texts still waiting for translation to `libs/data/candidates/explore-translate-todo/` |
+| `npm run data:explore` | Checks the translations and writes one card per entry to `libs/data/assets/explore/`, plus `libs/data/candidates/explore-report.csv` |
 
 Workspace notes:
 
@@ -361,6 +364,19 @@ Schema for one entry:
     author: "..."
     source: "https://commons.wikimedia.org/wiki/File:..."
 ```
+
+### Exploration text (Revision 1, collected; the screen is not built)
+
+`tools/pipeline/build-explore.mjs` collects the description each place shows in exploration mode.
+
+- An entry uses its Urdu Wikipedia article when the usable text (the lead plus sections such as history, geography and economy) is at least 600 characters. Otherwise its English article is translated by a model. Current split: 313 Urdu, 331 translated, 15 with no text.
+- Translations live in `libs/data/sources/explore-translations/`, one file per batch, keyed by entry and article revision, so a changed English article is queued again. The prompt is `libs/data/candidates/explore-translate-prompt.md`; `node tools/pipeline/build-explore.mjs verify batch-NNN` checks a batch's shape, script and digits.
+- **Every card is unverified** (`source.verified: false`), the Urdu Wikipedia ones included. No person has read them. Never set the flag on a model's behalf.
+- `libs/data/sources/explore-rejected.csv` lists entries whose linked article is about something else; they get no text.
+- The report flags `thin` (under 600 characters), `numbers-not-in-source`, `name-not-mentioned`, `first-sentence-names-something-else`, `no-text` and `wrong-article`.
+- Facts on a card (population, area, elevation, founding year) come from the census and Wikidata, never from the prose.
+- Wikipedia throttles clients that do not identify themselves, so the script's User-Agent names this public repository.
+- `nameEn` in `locations.json` exists for search only and is never rendered.
 
 ### Urdu names
 

@@ -6,7 +6,7 @@
 // Output  libs/data/assets/locations/locations.json
 //
 // Until the curated YAML exists, the candidates are the source. English names are
-// left out: the game shows Urdu only.
+// included as `nameEn` so a player can search in English; the game never shows them.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -50,7 +50,7 @@ function add(row, category, extra) {
     extra.lat !== '' && Number.isFinite(lat) && Number.isFinite(lon) && lat > 20 && lat < 40 && lon > 58 && lon < 82 &&
     !/province-mismatch|outside-administered/.test(row.issues ?? '');
   if (!ok) { skipped.push(row.id); return; }
-  locations.push({ id: row.id, category, kind: extra.kind, nameUr: row.name_ur, province: row.province, lat: round(lat, 4), lon: round(lon, 4), tier, ...extra.fields });
+  locations.push({ id: row.id, category, kind: extra.kind, nameUr: row.name_ur, nameEn: (row.name_en ?? '').trim(), province: row.province, lat: round(lat, 4), lon: round(lon, 4), tier, ...extra.fields });
 }
 
 for (const r of read('cities.csv')) {
@@ -75,4 +75,6 @@ writeFileSync(join(ROOT, 'libs/data/assets/locations/locations.json'), JSON.stri
 const count = (c) => locations.filter((l) => l.category === c).length;
 console.log(`wrote ${locations.length} locations: ${count('city')} cities, ${count('place')} places, ${count('district')} districts`);
 console.log(`same-name entries shown with their province: ${locations.filter((l) => l.showProvince).map((l) => l.nameUr).join('، ') || 'none'}`);
+const noEnglish = locations.filter((l) => !l.nameEn).map((l) => l.id);
+console.log(`entries without an English name: ${noEnglish.length ? noEnglish.join(', ') : 'none'}`);
 if (skipped.length) console.log(`skipped ${skipped.length}: ${skipped.join(', ')}`);

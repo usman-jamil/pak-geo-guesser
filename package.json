@@ -14,6 +14,9 @@
     "game": "nx dev game",
     "data:locations": "node tools/pipeline/build-locations.mjs",
     "data:credits": "node tools/pipeline/build-credits.mjs",
+    "data:explore:fetch": "node tools/pipeline/build-explore.mjs fetch",
+    "data:explore:plan": "node tools/pipeline/build-explore.mjs plan",
+    "data:explore": "node tools/pipeline/build-explore.mjs compile",
     "build": "node tools/pipeline/build-credits.mjs && nx build game && node tools/pipeline/build-share-pages.mjs"
   },
   "devDependencies": {

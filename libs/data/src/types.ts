@@ -122,6 +122,8 @@ export interface GameLocation {
   /** What the thing is: city, district, mountain, lake, fort and so on. */
   kind: string;
   nameUr: string;
+  /** For search only: a player may type the name in English. Never render this. */
+  nameEn?: string;
   province: ProvinceSlug;
   /** Centre of the target. For a district this is only its middle; scoring uses the polygon. */
   lat: number;

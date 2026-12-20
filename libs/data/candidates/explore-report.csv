@@ -1,0 +1,660 @@
+id,name_en,source,chars,flags,url
+city-karachi,Karachi,urwiki,2295,,https://ur.wikipedia.org/wiki/%DA%A9%D8%B1%D8%A7%DA%86%DB%8C
+city-lahore,Lahore,urwiki,2497,,https://ur.wikipedia.org/wiki/%D9%84%D8%A7%DB%81%D9%88%D8%B1
+city-faisalabad,Faisalabad,urwiki,2352,,https://ur.wikipedia.org/wiki/%D9%81%DB%8C%D8%B5%D9%84_%D8%A2%D8%A8%D8%A7%D8%AF
+city-rawalpindi,Rawalpindi,urwiki,2217,,https://ur.wikipedia.org/wiki/%D8%B1%D8%A7%D9%88%D9%84%D9%BE%D9%86%DA%88%DB%8C
+city-gujranwala,Gujranwala,urwiki,2257,,https://ur.wikipedia.org/wiki/%DA%AF%D9%88%D8%AC%D8%B1%D8%A7%D9%86%D9%88%D8%A7%D9%84%DB%81
+city-multan,Multan,urwiki,2267,,https://ur.wikipedia.org/wiki/%D9%85%D9%84%D8%AA%D8%A7%D9%86
+city-hyderabad,Hyderabad,urwiki,2477,,https://ur.wikipedia.org/wiki/%D8%AD%DB%8C%D8%AF%D8%B1%D8%A2%D8%A8%D8%A7%D8%AF%D8%8C_%D8%B3%D9%86%D8%AF%DA%BE
+city-peshawar,Peshawar,urwiki,2440,,https://ur.wikipedia.org/wiki/%D9%BE%D8%B4%D8%A7%D9%88%D8%B1
+city-quetta,Quetta,urwiki,1740,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%D8%A6%D9%B9%DB%81
+city-islamabad,Islamabad,urwiki,2393,,https://ur.wikipedia.org/wiki/%D8%A7%D8%B3%D9%84%D8%A7%D9%85_%D8%A2%D8%A8%D8%A7%D8%AF
+city-sargodha,Sargodha,urwiki,1606,,https://ur.wikipedia.org/wiki/%D8%B3%D8%B1%DA%AF%D9%88%D8%AF%DA%BE%D8%A7
+city-sialkot,Sialkot,urwiki,2157,,https://ur.wikipedia.org/wiki/%D8%B3%DB%8C%D8%A7%D9%84%DA%A9%D9%88%D9%B9
+city-bahawalpur,Bahawalpur,urwiki,863,,https://ur.wikipedia.org/wiki/%D8%A8%DB%81%D8%A7%D9%88%D9%84%D9%BE%D9%88%D8%B1
+city-jhang,Jhang,urwiki,2366,,https://ur.wikipedia.org/wiki/%D8%AC%DA%BE%D9%86%DA%AF
+city-sheikhupura,Sheikhupura,urwiki,2034,,https://ur.wikipedia.org/wiki/%D8%B4%DB%8C%D8%AE%D9%88%D9%BE%D9%88%D8%B1%DB%81
+city-gujrat,Gujrat,urwiki,2270,,https://ur.wikipedia.org/wiki/%DA%AF%D8%AC%D8%B1%D8%A7%D8%AA_(%D9%BE%D8%A7%DA%A9%D8%B3%D8%AA%D8%A7%D9%86)
+city-sukkur,Sukkur,urwiki,1322,,https://ur.wikipedia.org/wiki/%D8%B3%DA%A9%DA%BE%D8%B1
+city-larkana,Larkana,enwiki-translated,2371,,https://en.wikipedia.org/wiki/Larkana
+city-sahiwal,Sahiwal,urwiki,2212,,https://ur.wikipedia.org/wiki/%D8%B3%D8%A7%DB%81%DB%8C%D9%88%D8%A7%D9%84
+city-okara,Okara,urwiki,2477,,https://ur.wikipedia.org/wiki/%D8%A7%D9%88%DA%A9%D8%A7%DA%91%DB%81
+city-rahim-yar-khan,Rahim Yar Khan,enwiki-translated,1978,,https://en.wikipedia.org/wiki/Rahim_Yar_Khan
+city-kasur,Kasur,urwiki,2048,,https://ur.wikipedia.org/wiki/%D9%82%D8%B5%D9%88%D8%B1
+city-dera-ghazi-khan,Dera Ghazi Khan,urwiki,2480,,https://ur.wikipedia.org/wiki/%DA%88%DB%8C%D8%B1%DB%81_%D8%BA%D8%A7%D8%B2%DB%8C_%D8%AE%D8%A7%D9%86
+city-wah-cantonment,Wah Cantonment,urwiki,2376,,https://ur.wikipedia.org/wiki/%D9%88%D8%A7%DB%81_%DA%A9%DB%8C%D9%86%D9%B9
+city-mardan,Mardan,urwiki,766,,https://ur.wikipedia.org/wiki/%D9%85%D8%B1%D8%AF%D8%A7%D9%86
+city-nawabshah,Nawabshah,urwiki,763,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%86%D9%88%D8%A7%D8%A8%D8%B4%D8%A7%DB%81
+city-burewala,Burewala,urwiki,2459,,https://ur.wikipedia.org/wiki/%D8%A8%D9%88%D8%B1%DB%92_%D9%88%D8%A7%D9%84%D8%A7
+city-mingora,Mingora,enwiki-translated,2162,,https://en.wikipedia.org/wiki/Mingora
+city-hafizabad,Hafizabad,enwiki-translated,1359,,https://en.wikipedia.org/wiki/Hafizabad
+city-chiniot,Chiniot,urwiki,2308,,https://ur.wikipedia.org/wiki/%DA%86%D9%86%DB%8C%D9%88%D9%B9
+city-jhelum,Jhelum,urwiki,1020,,https://ur.wikipedia.org/wiki/%D8%AC%DB%81%D9%84%D9%85
+city-kamoke,Kāmoke,enwiki-translated,284,thin,https://en.wikipedia.org/wiki/Kamoke
+city-khanewal,Khanewal,urwiki,1336,,https://ur.wikipedia.org/wiki/%D8%AE%D8%A7%D9%86%DB%8C%D9%88%D8%A7%D9%84
+city-sadiqabad,Sadiqabad,urwiki,1061,,https://ur.wikipedia.org/wiki/%D8%B5%D8%A7%D8%AF%D9%82_%D8%A2%D8%A8%D8%A7%D8%AF%D8%8C_%D8%B1%D8%AD%DB%8C%D9%85_%DB%8C%D8%A7%D8%B1_%D8%AE%D8%A7%D9%86
+city-turbat,Turbat,urwiki,1608,,https://ur.wikipedia.org/wiki/%D8%AA%D8%B1%D8%A8%D8%AA
+city-mirpur-khas,Mirpur Khas,urwiki,904,,https://ur.wikipedia.org/wiki/%D9%85%DB%8C%D8%B1%D9%BE%D9%88%D8%B1_%D8%AE%D8%A7%D8%B5
+city-muridke,Muridke,urwiki,602,,https://ur.wikipedia.org/wiki/%D9%85%D8%B1%DB%8C%D8%AF%DA%A9%DB%92
+city-khanpur,Khanpur,urwiki,3945,,https://ur.wikipedia.org/wiki/%D8%AE%D8%A7%D9%86_%D9%BE%D9%88%D8%B1
+city-bahawalnagar,Bahawalnagar,urwiki,713,,https://ur.wikipedia.org/wiki/%D8%A8%DB%81%D8%A7%D9%88%D9%84%D9%86%DA%AF%D8%B1
+city-kohat,Kohat,urwiki,704,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%DB%81%D8%A7%D9%B9
+city-muzaffargarh,Muzaffargarh,urwiki,2489,,https://ur.wikipedia.org/wiki/%D9%85%D8%B8%D9%81%D8%B1_%DA%AF%DA%91%DA%BE
+city-abbottabad,Abbottabad,urwiki,1770,,https://ur.wikipedia.org/wiki/%D8%A7%DB%8C%D8%A8%D9%B9_%D8%A2%D8%A8%D8%A7%D8%AF
+city-mandi-bahauddin,Mandi Bahauddin,urwiki,2437,,https://ur.wikipedia.org/wiki/%D9%85%D9%86%DA%88%DB%8C_%D8%A8%DB%81%D8%A7%D8%A4%D8%A7%D9%84%D8%AF%DB%8C%D9%86
+city-daska,Daska,urwiki,765,,https://ur.wikipedia.org/wiki/%DA%88%D8%B3%DA%A9%DB%81
+city-pakpattan,Pakpattan,urwiki,2249,,https://ur.wikipedia.org/wiki/%D9%BE%D8%A7%DA%A9%D9%BE%D8%AA%D9%86
+city-dera-ismail-khan,Dera Ismail Khan,urwiki,947,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%DA%88%DB%8C%D8%B1%DB%81_%D8%A7%D8%B3%D9%85%D8%A7%D8%B9%DB%8C%D9%84_%D8%AE%D8%A7%D9%86
+city-jacobabad,Jacobabad,enwiki-translated,1808,,https://en.wikipedia.org/wiki/Jacobabad
+city-chakwal,Chakwal,urwiki,1804,,https://ur.wikipedia.org/wiki/%DA%86%DA%A9%D9%88%D8%A7%D9%84
+city-khuzdar,Khuzdar,enwiki-translated,1856,,https://en.wikipedia.org/wiki/Khuzdar
+city-gojra,Gojra,urwiki,875,,https://ur.wikipedia.org/wiki/%DA%AF%D9%88%D8%AC%D8%B1%DB%81
+city-vehari,Vehari,urwiki,2414,,https://ur.wikipedia.org/wiki/%D9%88%DB%81%D8%A7%DA%91%DB%8C
+city-shikarpur,Shikarpur,enwiki-translated,1996,,https://en.wikipedia.org/wiki/Shikarpur%2C_Sindh
+city-ahmedpur-east,Ahmedpur East,urwiki,982,,https://ur.wikipedia.org/wiki/%D8%A7%D8%AD%D9%85%D8%AF_%D9%BE%D9%88%D8%B1_%D8%B4%D8%B1%D9%82%DB%8C%DB%81
+city-hub,Hub,enwiki-translated,1762,,https://en.wikipedia.org/wiki/Hub%2C_Pakistan
+city-chishtian,Chishtian,urwiki,681,,https://ur.wikipedia.org/wiki/%DA%86%D8%B4%D8%AA%DB%8C%D8%A7%DA%BA
+city-khairpur,Khairpur,enwiki-translated,2320,numbers-not-in-source:1847 1852,https://en.wikipedia.org/wiki/Khairpur
+city-dadu,Dadu,urwiki,1452,,https://ur.wikipedia.org/wiki/%D8%AF%D8%A7%D8%AF%D9%88
+city-samundri,Samundri,enwiki-translated,2363,,https://en.wikipedia.org/wiki/Samundri
+city-ferozwala,Ferozwala,enwiki-translated,244,thin,https://en.wikipedia.org/wiki/Ferozewala
+city-attock,Attock,urwiki,905,,https://ur.wikipedia.org/wiki/%D8%A7%D9%B9%DA%A9
+city-tando-adam,Tando Adam,urwiki,1555,,https://ur.wikipedia.org/wiki/%D9%B9%D9%86%DA%88%D9%88_%D8%A2%D8%AF%D9%85
+city-tando-allahyar,Tando Allahyar,enwiki-translated,2219,,https://en.wikipedia.org/wiki/Tando_Allahyar
+city-jaranwala,Jaranwala,enwiki-translated,1135,,https://en.wikipedia.org/wiki/Jaranwala
+city-bholari,Bholari,enwiki-translated,307,thin,https://en.wikipedia.org/wiki/Bholari
+city-muzaffarabad,Muzaffarabad,urwiki,1425,,https://ur.wikipedia.org/wiki/%D9%85%D8%B8%D9%81%D8%B1_%D8%A2%D8%A8%D8%A7%D8%AF
+city-hasilpur,Hasilpur,enwiki-translated,179,thin,https://en.wikipedia.org/wiki/Hasilpur
+city-kamalia,Kamalia,urwiki,1420,,https://ur.wikipedia.org/wiki/%DA%A9%D9%85%D8%A7%D9%84%DB%8C%DB%81
+city-kot-abdul-malik,Kot Abdul Malik,enwiki-translated,197,thin,https://en.wikipedia.org/wiki/Kot_Abdul_Malik
+city-panjgur,Panjgur,urwiki,780,,https://ur.wikipedia.org/wiki/%D9%BE%D9%86%D8%AC%DA%AF%D9%88%D8%B1
+city-arif-wala,Arif Wala,enwiki-translated,183,thin,https://en.wikipedia.org/wiki/Arif_Wala
+city-swabi,Swabi,urwiki,2116,,https://ur.wikipedia.org/wiki/%D8%B5%D9%88%D8%A7%D8%A8%DB%8C
+city-jampur,Jampur,enwiki-translated,505,thin,https://en.wikipedia.org/wiki/Jampur
+city-jatoi,Jatoi,urwiki,634,,https://ur.wikipedia.org/wiki/%D8%AC%D8%AA%D9%88%D8%A6%DB%8C%D8%8C%D9%85%D8%B8%D9%81%D8%B1_%DA%AF%DA%91%DA%BE
+city-wazirabad,Wazirabad,urwiki,1703,,https://ur.wikipedia.org/wiki/%D9%88%D8%B2%DB%8C%D8%B1_%D8%A2%D8%A8%D8%A7%D8%AF
+city-layyah,Layyah,enwiki-translated,1986,,https://en.wikipedia.org/wiki/Layyah
+city-shujabad,Shujabad,urwiki,2252,,https://ur.wikipedia.org/wiki/%D8%B4%D8%AC%D8%A7%D8%B9_%D8%A2%D8%A8%D8%A7%D8%AF
+city-haroonabad,Haroonabad,enwiki-translated,389,thin,https://en.wikipedia.org/wiki/Haroonabad%2C_Punjab
+city-jalalpur-jattan,Jalalpur Jattan,urwiki,1990,,https://ur.wikipedia.org/wiki/%D8%AC%D9%84%D8%A7%D9%84%D9%BE%D9%88%D8%B1_%D8%AC%D9%B9%D8%A7%DA%BA
+city-umerkot,Umerkot,urwiki,1850,,https://ur.wikipedia.org/wiki/%D8%B9%D9%85%D8%B1%DA%A9%D9%88%D9%B9
+city-lodhran,Lodhran,urwiki,1586,,https://ur.wikipedia.org/wiki/%D9%84%D9%88%D8%AF%D9%87%D8%B1%D8%A7%DA%BA
+city-moro,Moro,enwiki-translated,413,thin,https://en.wikipedia.org/wiki/Moro%2C_Pakistan
+city-kot-addu,Kot Addu,enwiki-translated,970,,https://en.wikipedia.org/wiki/Kot_Addu
+city-mian-channu,Mian Channu,urwiki,1513,,https://ur.wikipedia.org/wiki/%D9%85%D9%8A%D8%A7%DA%BA_%DA%86%D9%86%D9%88%DA%BA
+city-khushab,Khushab,urwiki,1063,,https://ur.wikipedia.org/wiki/%D8%AE%D9%88%D8%B4%D8%A7%D8%A8
+city-rajanpur,Rajanpur,urwiki,991,,https://ur.wikipedia.org/wiki/%D8%B1%D8%A7%D8%AC%D9%86_%D9%BE%D9%88%D8%B1
+city-mansehra,Mansehra,urwiki,2482,,https://ur.wikipedia.org/wiki/%D9%85%D8%A7%D9%86%D8%B3%DB%81%D8%B1%DB%81
+city-taxila,Taxila,urwiki,2242,,https://ur.wikipedia.org/wiki/%D9%B9%DB%8C%DA%A9%D8%B3%D9%84%D8%A7
+city-mirpur,Mirpur,enwiki-translated,2150,,https://en.wikipedia.org/wiki/Mirpur%2C_Azad_Kashmir
+city-kabal,Kabal,enwiki-translated,150,thin,https://en.wikipedia.org/wiki/Kabal%2C_Pakistan
+city-bhakkar,Bhakkar,urwiki,1713,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%DA%A9%D8%B1
+city-narowal,Narowal,urwiki,1493,,https://ur.wikipedia.org/wiki/%D9%86%D8%A7%D8%B1%D9%88%D9%88%D8%A7%D9%84
+city-chaman,Chaman,urwiki,2404,,https://ur.wikipedia.org/wiki/%DA%86%D9%85%D9%86
+city-mianwali,Mianwali,urwiki,650,,https://ur.wikipedia.org/wiki/%D9%85%DB%8C%D8%A7%D9%86%D9%88%D8%A7%D9%84%DB%8C
+city-shakargarh,Shakargarh,enwiki-translated,452,thin,https://en.wikipedia.org/wiki/Shakargarh
+city-mailsi,Mailsi,urwiki,1007,,https://ur.wikipedia.org/wiki/%D9%85%DB%8C%D9%84%D8%B3%DB%8C
+city-nowshera,Nowshera,enwiki-translated,2054,,https://en.wikipedia.org/wiki/Nowshera%2C_Pakistan
+city-dipalpur,Dipalpur,enwiki-translated,2253,,https://en.wikipedia.org/wiki/Dipalpur
+city-haveli-lakha,Haveli Lakha,urwiki,985,,https://ur.wikipedia.org/wiki/%D8%AD%D9%88%DB%8C%D9%84%DB%8C_%D9%84%DA%A9%DA%BE%D8%A7
+city-lala-musa,Lala Musa,enwiki-translated,838,,https://en.wikipedia.org/wiki/Lalamusa
+city-shahdadkot,Shahdadkot,enwiki-translated,605,,https://en.wikipedia.org/wiki/Shahdadkot
+city-charsadda,Charsadda,enwiki-translated,1939,,https://en.wikipedia.org/wiki/Charsadda
+city-ghotki,Ghotki,enwiki-translated,319,thin,https://en.wikipedia.org/wiki/Ghotki
+city-sambrial,Sambrial,enwiki-translated,1217,,https://en.wikipedia.org/wiki/Sambrial
+city-bhalwal,Bhalwal,urwiki,2060,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%D9%84%D9%88%D8%A7%D9%84
+city-badin,Badin,enwiki-translated,2089,,https://en.wikipedia.org/wiki/Badin
+city-taunsa,Taunsa,urwiki,1472,,https://ur.wikipedia.org/wiki/%D8%AA%D9%88%D9%86%D8%B3%DB%81
+city-barikot,Barikot,enwiki-translated,574,thin,https://en.wikipedia.org/wiki/Barikot
+city-phool-nagar,Phool Nagar,enwiki-translated,260,thin,https://en.wikipedia.org/wiki/Phool_Nagar
+city-tando-muhammad-khan,Tando Muhammad Khan,enwiki-translated,1456,,https://en.wikipedia.org/wiki/Tando_Muhammad_Khan
+city-pattoki,Pattoki,enwiki-translated,449,thin,https://en.wikipedia.org/wiki/Pattoki
+city-shahdadpur,Shahdadpur,enwiki-translated,75,thin,https://en.wikipedia.org/wiki/Shahdadpur
+city-jauharabad,Jauharabad,urwiki,1772,,https://ur.wikipedia.org/wiki/%D8%AC%D9%88%DB%81%D8%B1%D8%A2%D8%A8%D8%A7%D8%AF
+city-kamber-ali-khan,Kamber Ali Khan,urwiki,869,,https://ur.wikipedia.org/wiki/%D9%82%D9%85%D8%A8%D8%B1
+city-chichawatni,Chichawatni,urwiki,1322,,https://ur.wikipedia.org/wiki/%DA%86%DB%8C%DA%86%DB%81_%D9%88%D8%B7%D9%86%DB%8C
+city-farooqabad,Farooqabad,enwiki-translated,1478,,https://en.wikipedia.org/wiki/Farooqabad
+city-pishin,Pishin,enwiki-translated,933,,https://en.wikipedia.org/wiki/Pishin%2C_Pakistan
+city-dera-murad-jamali,Dera Murad Jamali,urwiki,731,,https://ur.wikipedia.org/wiki/%DA%88%DB%8C%D8%B1%DB%81_%D9%85%D8%B1%D8%A7%D8%AF_%D8%AC%D9%85%D8%A7%D9%84%DB%8C
+city-kotri,Kotri,enwiki-translated,266,thin,https://en.wikipedia.org/wiki/Kotri
+city-sangla-hill,Sangla Hill,enwiki-translated,205,thin,https://en.wikipedia.org/wiki/Sangla_Hill
+city-gujar-khan,Gujar Khan,urwiki,2376,,https://ur.wikipedia.org/wiki/%DA%AF%D9%88%D8%AC%D8%B1%D8%AE%D8%A7%D9%86
+city-kharian,Kharian,urwiki,1754,,https://ur.wikipedia.org/wiki/%DA%A9%DA%BE%D8%A7%D8%B1%DB%8C%D8%A7%DA%BA
+city-pasrur,Pasrur,urwiki,2124,,https://ur.wikipedia.org/wiki/%D9%BE%D8%B3%D8%B1%D9%88%D8%B1
+city-shabqadar,Shabqadar,enwiki-translated,636,,https://en.wikipedia.org/wiki/Shabqadar
+city-kot-radha-kishan,Kot Radha Kishan,enwiki-translated,862,,https://en.wikipedia.org/wiki/Kot_Radha_Kishan
+city-ludhewala-waraich,Ludhewala Waraich,enwiki-translated,194,thin; name-not-mentioned,https://en.wikipedia.org/wiki/Ladhe_Wala_Waraich
+city-renala-khurd,Renala Khurd,urwiki,2469,,https://ur.wikipedia.org/wiki/%D8%B1%DB%8C%D9%86%D8%A7%D9%84%DB%81_%D8%AE%D9%88%D8%B1%D8%AF
+city-kandhkot,Kandhkot,urwiki,882,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%83%D9%86%D8%AF%DA%BE_%D9%83%D9%88%D9%B9
+city-uch-sharif,Uch Sharif,urwiki,1618,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%A7%DA%86
+city-dera-allah-yar,Dera Allah Yar,urwiki,650,,https://ur.wikipedia.org/wiki/%DA%88%DB%8C%D8%B1%DB%81_%D8%A7%D9%84%D9%84%DB%81_%DB%8C%D8%A7%D8%B1
+city-fazilpur,Fazilpur,enwiki-translated,380,thin,https://en.wikipedia.org/wiki/Fazilpur%2C_Pakistan
+city-kahror-pacca,Kahror Pacca,enwiki-translated,157,thin,https://en.wikipedia.org/wiki/Kahror_Pacca%2C_Pakistan
+city-dijkot,Dijkot,enwiki-translated,1052,numbers-not-in-source:0.35,https://en.wikipedia.org/wiki/Dijkot
+city-khurrianwala,Khurrianwala,enwiki-translated,500,thin,https://en.wikipedia.org/wiki/Khurrianwala
+city-hujra-shah-muqeem,Hujra Shah Muqeem,urwiki,1178,,https://ur.wikipedia.org/wiki/%D8%AD%D8%AC%D8%B1%DB%81_%D8%B4%D8%A7%DB%81_%D9%85%D9%82%DB%8C%D9%85
+city-nankana-sahib,Nankana Sahib,enwiki-translated,2238,,https://en.wikipedia.org/wiki/Nankana_Sahib
+city-dinga,Dinga,urwiki,612,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%DA%88%D9%86%DA%AF%DB%81
+city-rohri,Rohri,urwiki,2215,,https://ur.wikipedia.org/wiki/%D8%B1%D9%88%DB%81%DA%91%DB%8C
+city-kabirwala,Kabirwala,urwiki,2012,,https://ur.wikipedia.org/wiki/%DA%A9%D8%A8%DB%8C%D8%B1_%D9%88%D8%A7%D9%84%D8%A7
+city-haripur,Haripur,urwiki,2153,,https://ur.wikipedia.org/wiki/%DB%81%D8%B1%DB%8C_%D9%BE%D9%88%D8%B1_(%D8%AE%DB%8C%D8%A8%D8%B1_%D9%BE%D8%AE%D8%AA%D9%88%D9%86%D8%AE%D9%88%D8%A7)
+city-kunjah,Kunjah,urwiki,2174,,https://ur.wikipedia.org/wiki/%DA%A9%D9%86%D8%AC%D8%A7%DB%81
+city-daharki,Daharki,urwiki,622,,https://ur.wikipedia.org/wiki/%DA%88%DA%BE%D8%B1%DA%A9%DB%8C
+city-jalalpur-pirwala,Jalalpur Pirwala,enwiki-translated,841,,https://en.wikipedia.org/wiki/Jalalpur_Pirwala
+city-shahkot,Shahkot,enwiki-translated,316,thin; name-not-mentioned,https://en.wikipedia.org/wiki/Shahkot%2C_Pakistan
+city-thul,Thul,enwiki-translated,1397,,https://en.wikipedia.org/wiki/Thul
+city-jamshoro,Jamshoro,enwiki-translated,1185,,https://en.wikipedia.org/wiki/Jamshoro
+city-chunian,Chunian,urwiki,1736,,https://ur.wikipedia.org/wiki/%DA%86%D9%88%D9%86%DB%8C%D8%A7%DA%BA
+city-naushahro-feroze,Naushahro Feroze,enwiki-translated,964,,https://en.wikipedia.org/wiki/Naushahro_Feroze
+city-chowk-azam,Chowk Azam,urwiki,689,,https://ur.wikipedia.org/wiki/%DA%86%D9%88%DA%A9_%D8%A7%D8%B9%D8%B8%D9%85
+city-takht-i-bahi,Takht-i-Bahi,urwiki,1664,,https://ur.wikipedia.org/wiki/%D8%AA%D8%AE%D8%AA_%D8%A8%D8%A7%D8%A6%DB%8C
+city-dina,Dina,enwiki-translated,2223,,https://en.wikipedia.org/wiki/Dina%2C_Pakistan
+city-fort-abbas,Fort Abbas,enwiki-translated,2110,,https://en.wikipedia.org/wiki/Fort_Abbas
+city-ratodero,Ratodero,enwiki-translated,668,,https://en.wikipedia.org/wiki/Ratodero
+city-chenab-nagar,Chenab Nagar,urwiki,2420,,https://ur.wikipedia.org/wiki/%DA%86%D9%86%D8%A7%D8%A8_%D9%86%DA%AF%D8%B1
+city-mustafabad,Mustafabad,enwiki-translated,116,thin,https://en.wikipedia.org/wiki/Mustafaabad%2C_Kasur
+city-fateh-jang,Fateh Jang,urwiki,1253,,https://ur.wikipedia.org/wiki/%D9%81%D8%AA%D8%AD_%D8%AC%D9%86%DA%AF
+city-kharan,Kharan,enwiki-translated,567,thin,https://en.wikipedia.org/wiki/Kharan%2C_Pakistan
+city-ghakhar,Ghakhar,urwiki,2407,,https://ur.wikipedia.org/wiki/%DA%AF%DA%A9%DA%BE%DA%91_%D9%85%D9%86%DA%88%DB%8C
+city-alahabad,Alahabad,enwiki-translated,73,thin,https://en.wikipedia.org/wiki/Alahabad%2C_Pakistan
+city-sui,Sui,enwiki-translated,727,,https://en.wikipedia.org/wiki/Sui%2C_Balochistan
+city-talagang,Talagang,urwiki,2491,,https://ur.wikipedia.org/wiki/%D8%AA%D9%84%DB%81_%DA%AF%D9%86%DA%AF
+city-zahirpir,Zahirpir,enwiki-translated,345,thin,https://en.wikipedia.org/wiki/Zahir_Peer
+city-ali-pur-chatta,Ali Pur Chatta,enwiki-translated,1108,,https://en.wikipedia.org/wiki/Alipur_Chattha
+city-pano-akil,Pano Akil,enwiki-translated,782,,https://en.wikipedia.org/wiki/Pano_Akil
+city-bahrain,Bahrain,enwiki-translated,1277,,https://en.wikipedia.org/wiki/Bahrain%2C_Pakistan
+city-paharpur,Paharpur,enwiki-translated,250,thin,https://en.wikipedia.org/wiki/Paharpur%2C_Khyber_Pakhtunkhwa
+city-kahuta,Kahuta,urwiki,879,,https://ur.wikipedia.org/wiki/%DA%A9%DB%81%D9%88%D9%B9%DB%81
+city-sehwan-sharif,Sehwan Sharif,urwiki,2086,,https://ur.wikipedia.org/wiki/%D8%B3%DB%8C%DB%81%D9%88%D9%86
+city-topi,Topi,enwiki-translated,2002,,https://en.wikipedia.org/wiki/Topi%2C_Khyber_Pakhtunkhwa
+city-mirpur-mathelo,Mirpur Mathelo,enwiki-translated,1209,name-not-mentioned,https://en.wikipedia.org/wiki/Mirpur_Mathelo
+city-qila-didar-singh,Qila Didar Singh,enwiki-translated,1418,,https://en.wikipedia.org/wiki/Qila_Didar_Singh
+city-kot-mithan,Kot Mithan,urwiki,2033,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%D9%B9_%D9%85%D9%B9%DA%BE%D9%86
+city-matli,Matli,enwiki-translated,973,,https://en.wikipedia.org/wiki/Matli
+city-tando-jam,Tando Jam,enwiki-translated,597,thin,https://en.wikipedia.org/wiki/Tando_Jam
+city-sanghar,Sanghar,enwiki-translated,1148,,https://en.wikipedia.org/wiki/Sanghar
+city-alipur,Alipur,enwiki-translated,95,thin,https://en.wikipedia.org/wiki/Alipur%2C_Punjab%2C_Pakistan
+city-sarai-alamgir,Sarai Alamgir,urwiki,1430,,https://ur.wikipedia.org/wiki/%D8%B3%D8%B1%D8%A7%D8%A6%DB%92_%D8%B9%D8%A7%D9%84%D9%85%DA%AF%DB%8C%D8%B1
+city-batkhela,Batkhela,enwiki-translated,2027,,https://en.wikipedia.org/wiki/Batkhela
+city-sakrand,Sakrand,enwiki-translated,1040,,https://en.wikipedia.org/wiki/Sakrand%2C_Pakistan
+city-hala,Hala,urwiki,2075,,https://ur.wikipedia.org/wiki/%DB%81%D8%A7%D9%84%D8%A7
+city-bhera,Bhera,urwiki,1923,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%DB%8C%D8%B1%DB%81
+city-zehri,Zehri,enwiki-translated,433,thin,https://en.wikipedia.org/wiki/Zehri%2C_Balochistan
+city-gwadar,Gwadar,urwiki,2858,,https://ur.wikipedia.org/wiki/%DA%AF%D9%88%D8%A7%D8%AF%D8%B1
+city-lakki-marwat,Lakki Marwat,urwiki,1710,,https://ur.wikipedia.org/wiki/%D9%84%DA%A9%DB%8C_%D9%85%D8%B1%D9%88%D8%AA
+city-hasan-abdal,Hasan Abdal,urwiki,2283,,https://ur.wikipedia.org/wiki/%D8%AD%D8%B3%D9%86_%D8%A7%D8%A8%D8%AF%D8%A7%D9%84
+city-sibi,Sibi,enwiki-translated,1430,,https://en.wikipedia.org/wiki/Sibi
+city-buleda,Buleda,urwiki,870,,https://ur.wikipedia.org/wiki/%D8%A8%D9%84%DB%8C%D8%AF%DB%81_(%D8%A8%D9%84%D9%88%DA%86%D8%B3%D8%AA%D8%A7%D9%86)
+city-darya-khan,Darya Khan,urwiki,798,,https://ur.wikipedia.org/wiki/%D8%AF%D8%B1%DB%8C%D8%A7_%D8%AE%D8%A7%D9%86
+city-minchinabad,Minchinabad,urwiki,1260,,https://ur.wikipedia.org/wiki/%D9%85%D9%86%DA%86%D9%86_%D8%A2%D8%A8%D8%A7%D8%AF
+city-narang-mandi,Narang Mandi,enwiki-translated,226,thin,https://en.wikipedia.org/wiki/Narang%2C_Pakistan
+city-mehar,Mehar,none,0,no-text,
+city-liaqatpur,Liaqatpur,enwiki-translated,623,,https://en.wikipedia.org/wiki/Liaquatpur
+city-pindi-bhattian,Pindi Bhattian,urwiki,610,,https://ur.wikipedia.org/wiki/%D9%BE%D9%86%DA%88%DB%8C_%D8%A8%DA%BE%D9%B9%DB%8C%D8%A7%DA%BA
+city-raja-jang,Raja Jang,enwiki-translated,478,thin,https://en.wikipedia.org/wiki/Raja_Jang
+city-tasp,Tasp,enwiki-translated,81,thin,https://en.wikipedia.org/wiki/Tasp%2C_Pakistan
+city-usta-muhammad,Usta Muhammad,enwiki-translated,2086,,https://en.wikipedia.org/wiki/Usta_Muhammad
+city-pindi-gheb,Pindi Gheb,enwiki-translated,1620,,https://en.wikipedia.org/wiki/Pindi_Gheb
+city-chowk-sarwar-shaheed,Chowk Sarwar Shaheed,enwiki-translated,1790,,https://en.wikipedia.org/wiki/Chowk_Sarwar_Shaheed
+city-kot-momin,Kot Momin,urwiki,866,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%D9%B9_%D9%85%D9%88%D9%85%D9%86
+city-phalia,Phalia,urwiki,2461,,https://ur.wikipedia.org/wiki/%D9%BE%DA%BE%D8%A7%D9%84%DB%8C%DB%81
+city-shehr-sultan,Shehr Sultan,enwiki-translated,46,thin,https://en.wikipedia.org/wiki/Shehr_Sultan
+city-kallar-syedan,Kallar Syedan,enwiki-translated,1515,,https://en.wikipedia.org/wiki/Kallar_Syedan
+city-yazman,Yazman,enwiki-translated,142,thin,https://en.wikipedia.org/wiki/Yazman
+city-chak-jhumra,Chak Jhumra,urwiki,1947,,https://ur.wikipedia.org/wiki/%DA%86%DA%A9_%D8%AC%DA%BE%D9%85%D8%B1%DB%81_%D9%B9%D8%A7%D8%A4%D9%86%D8%8C_%D9%81%DB%8C%D8%B5%D9%84_%D8%A2%D8%A8%D8%A7%D8%AF
+city-kot-chutta,Kot Chutta,enwiki-translated,729,,https://en.wikipedia.org/wiki/Kot_Chutta
+city-gambat,Gambat,enwiki-translated,773,,https://en.wikipedia.org/wiki/Gambat
+city-nowshera-virkan,Nowshera Virkan,enwiki-translated,1626,,https://en.wikipedia.org/wiki/Nowshera_Virkan_Tehsil
+city-khipro,Khipro,enwiki-translated,715,,https://en.wikipedia.org/wiki/Khipro_Tehsil
+city-karak,Karak,urwiki,1228,,https://ur.wikipedia.org/wiki/%DA%A9%D8%B1%DA%A9_%D8%8C_%D9%BE%D8%A7%DA%A9%D8%B3%D8%AA%D8%A7%D9%86
+city-mehrabpur,Mehrabpur,urwiki,2122,,https://ur.wikipedia.org/wiki/%D9%85%D8%AD%D8%B1%D8%A7%D8%A8_%D9%BE%D9%88%D8%B1
+city-sahiwal-sargodha,Sahiwal (Sargodha),urwiki,1502,,https://ur.wikipedia.org/wiki/%D8%B3%D8%A7%DB%81%DB%8C%D9%88%D8%A7%D9%84%D8%8C_%D8%B3%D8%B1%DA%AF%D9%88%D8%AF%DA%BE%D8%A7
+city-chitral,Chitral,urwiki,1162,,https://ur.wikipedia.org/wiki/%DA%86%D8%AA%D8%B1%D8%A7%D9%84
+city-khwazakhela,Khwazakhela,enwiki-translated,1783,,https://en.wikipedia.org/wiki/Khwazakhela
+city-jehangira,Jehangira,enwiki-translated,299,thin,https://en.wikipedia.org/wiki/Jehangira
+city-chaubara,Chaubara,urwiki,789,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%AA%D8%AD%D8%B5%DB%8C%D9%84_%DA%86%D9%88%D8%A8%D8%A7%D8%B1%DB%81
+city-jand,Jand,enwiki-translated,510,thin,https://en.wikipedia.org/wiki/Jand%2C_Attock
+city-jamrud,Jamrud,urwiki,2177,,https://ur.wikipedia.org/wiki/%D8%AC%D9%85%D8%B1%D9%88%D8%AF
+city-khalabat,Khalabat,enwiki-translated,610,,https://en.wikipedia.org/wiki/Khalabat_Township
+city-pir-jo-goth,Pir Jo Goth,enwiki-translated,1408,,https://en.wikipedia.org/wiki/Pir_Jo_Goth
+city-safdarabad,Safdarabad,enwiki-translated,1114,,https://en.wikipedia.org/wiki/Safdarabad
+city-makli,Makli,urwiki,2217,,https://ur.wikipedia.org/wiki/%D9%85%DA%A9%D9%84%DB%8C_%D9%82%D8%A8%D8%B1%D8%B3%D8%AA%D8%A7%D9%86
+city-naudero,Naudero,enwiki-translated,524,thin,https://en.wikipedia.org/wiki/Naudero
+city-zafarwal,Zafarwal,enwiki-translated,357,thin,https://en.wikipedia.org/wiki/Zafarwal
+city-lalian,Lalian,enwiki-translated,1051,,https://en.wikipedia.org/wiki/Lalian
+city-fateh-pur,Fateh Pur,enwiki-translated,625,,https://en.wikipedia.org/wiki/Fateh_Pur
+city-dunyapur,Dunyapur,enwiki-translated,479,thin,https://en.wikipedia.org/wiki/Dunyapur
+city-mananwala,Mananwala,enwiki-translated,1835,,https://en.wikipedia.org/wiki/Mananwala
+city-thatta,Thatta,urwiki,2209,,https://ur.wikipedia.org/wiki/%D9%B9%DA%BE%D9%B9%DB%81
+city-matta,Matta,enwiki-translated,80,thin,https://en.wikipedia.org/wiki/Matta%2C_Swat
+city-malakwal,Malakwal,enwiki-translated,757,,https://en.wikipedia.org/wiki/Malakwal
+city-ubauro,Ubauro,enwiki-translated,715,,https://en.wikipedia.org/wiki/Ubauro
+city-sukheke,Sukheke,urwiki,1289,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B3%DA%A9%DA%BE%DA%A9%DB%92%DA%A9%DB%8C_%D9%85%D9%86%DA%88%DB%8C
+city-jahanian,Jahanian,enwiki-translated,905,,https://en.wikipedia.org/wiki/Jehanian
+city-khairpur-nathan-shah,Khairpur Nathan Shah,enwiki-translated,1749,,https://en.wikipedia.org/wiki/Khairpur_Nathan_Shah
+city-bagh,Bagh,urwiki,2271,,https://ur.wikipedia.org/wiki/%D8%A8%D8%A7%D8%BA%D8%8C_%D8%A2%D8%B2%D8%A7%D8%AF_%DA%A9%D8%B4%D9%85%DB%8C%D8%B1
+city-bannu,Bannu,urwiki,2412,,https://ur.wikipedia.org/wiki/%D8%A8%D9%86%D9%88%DA%BA
+city-bhimber,Bhimber,urwiki,1641,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%D9%85%D8%A8%D8%B1
+city-chilas,Chilas,enwiki-translated,2153,,https://en.wikipedia.org/wiki/Chilas
+city-dalbandin,Dalbandin,enwiki-translated,1354,,https://en.wikipedia.org/wiki/Dalbandin
+city-gilgit,Gilgit,urwiki,1013,,https://ur.wikipedia.org/wiki/%DA%AF%D9%84%DA%AF%D8%AA
+city-kalat,Kalat,enwiki-translated,2128,,https://en.wikipedia.org/wiki/Kalat%2C_Balochistan
+city-karimabad,Karimabad,enwiki-translated,1978,,https://en.wikipedia.org/wiki/Karimabad%2C_Gilgit-Baltistan
+city-khaplu,Khaplu,urwiki,2320,,https://ur.wikipedia.org/wiki/%D8%AE%D9%BE%D9%84%D9%88
+city-kotli,Kotli,urwiki,772,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%D9%B9%D9%84%DB%8C
+city-landi-kotal,Landi Kotal,urwiki,1655,,https://ur.wikipedia.org/wiki/%D9%84%D9%86%DA%88%DB%8C_%DA%A9%D9%88%D8%AA%D9%84
+city-miranshah,Miranshah,enwiki-translated,2093,,https://en.wikipedia.org/wiki/Miranshah
+city-mithi,Mithi,enwiki-translated,1558,,https://en.wikipedia.org/wiki/Mithi
+city-murree,Murree,urwiki,824,,https://ur.wikipedia.org/wiki/%D9%85%D8%B1%DB%8C
+city-ormara,Ormara,enwiki-translated,1818,,https://en.wikipedia.org/wiki/Ormara
+city-parachinar,Parachinar,urwiki,2405,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%BE%D8%A7%DA%91%DB%81_%DA%86%D9%86%D8%A7%D8%B1
+city-pasni,Pasni,enwiki-translated,2401,,https://en.wikipedia.org/wiki/Pasni_(city)
+city-rawalakot,Rawalakot,urwiki,2003,,https://ur.wikipedia.org/wiki/%D8%B1%D8%A7%D9%88%D9%84%D8%A7_%DA%A9%D9%88%D9%B9
+city-saidu-sharif,Saidu Sharif,urwiki,2094,,https://ur.wikipedia.org/wiki/%D8%B3%DB%8C%D8%AF%D9%88_%D8%B4%D8%B1%DB%8C%D9%81
+city-skardu,Skardu,urwiki,2103,,https://ur.wikipedia.org/wiki/%D8%B3%DA%A9%D8%B1%D8%AF%D9%88
+city-sust,Sust,enwiki-translated,2061,,https://en.wikipedia.org/wiki/Sust
+city-wana,Wana,enwiki-translated,1515,,https://en.wikipedia.org/wiki/Wana%2C_Pakistan
+city-zhob,Zhob,urwiki,615,,https://ur.wikipedia.org/wiki/%DA%98%D9%88%D8%A8
+city-ziarat,Ziarat,urwiki,720,,https://ur.wikipedia.org/wiki/%D8%B2%DB%8C%D8%A7%D8%B1%D8%AA%D8%8C_%D8%A8%D9%84%D9%88%DA%86%D8%B3%D8%AA%D8%A7%D9%86
+city-awaran,Awaran,enwiki-translated,492,thin,https://en.wikipedia.org/wiki/Awaran
+city-barkhan,Barkhan,enwiki-translated,438,thin,https://en.wikipedia.org/wiki/Barkhan
+city-dera-bugti,Dera Bugti,urwiki,1039,,https://ur.wikipedia.org/wiki/%DA%88%DB%8C%D8%B1%DB%81_%D8%A8%DA%AF%D9%B9%DB%8C
+city-harnai,Harnai,urwiki,1751,,https://ur.wikipedia.org/wiki/%DB%81%D8%B1%D9%86%D8%A7%D8%A6%DB%8C
+city-jhal-magsi,Jhal Magsi,urwiki,1254,,https://ur.wikipedia.org/wiki/%D8%AC%DA%BE%D9%84_%D9%85%DA%AF%D8%B3%DB%8C
+city-dhadar,Dhadar,enwiki-translated,259,thin,https://en.wikipedia.org/wiki/Dhadar
+city-killa-saifullah,Killa Saifullah,enwiki-translated,685,,https://en.wikipedia.org/wiki/Killa_Saifullah
+city-uthal,Uthal,enwiki-translated,376,thin,https://en.wikipedia.org/wiki/Uthal
+city-loralai,Loralai,enwiki-translated,232,thin,https://en.wikipedia.org/wiki/Loralai
+city-mastung,Mastung,urwiki,834,,https://ur.wikipedia.org/wiki/%D9%85%D8%B3%D8%AA%D9%88%D9%86%DA%AF
+city-musakhel-bazar,Musakhel Bazar,urwiki,2459,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%85%D9%88%D8%B3%DB%8C%D9%B0_%D8%AE%DB%8C%D9%84
+city-nushki,Nushki,enwiki-translated,1232,,https://en.wikipedia.org/wiki/Nushki
+city-sohbatpur,Sohbatpur,urwiki,666,,https://ur.wikipedia.org/wiki/%D8%B5%D8%AD%D8%A8%D8%AA_%D9%BE%D9%88%D8%B1
+city-surab,Surab,enwiki-translated,482,thin,https://en.wikipedia.org/wiki/Surab%2C_Pakistan
+city-washuk,Washuk,enwiki-translated,252,thin,https://en.wikipedia.org/wiki/Washuk
+city-bela,Bela,urwiki,673,,https://ur.wikipedia.org/wiki/%D8%A8%DB%8C%D9%84%DB%81
+city-gadani,Gadani,urwiki,2352,,https://ur.wikipedia.org/wiki/%DA%AF%DA%88%D8%A7%D9%86%DB%8C
+city-mach,Mach,urwiki,920,,https://ur.wikipedia.org/wiki/%D9%85%DA%86%DA%BE
+city-nok-kundi,Nok Kundi,enwiki-translated,846,,https://en.wikipedia.org/wiki/Nok_Kundi_Tehsil
+place-k2,K2,urwiki,1444,,https://ur.wikipedia.org/wiki/%DA%A9%DB%92_%D9%B9%D9%88
+place-mohenjo-daro,Mohenjo-daro,urwiki,1968,,https://ur.wikipedia.org/wiki/%D9%85%D9%88%DB%81%D9%86_%D8%AC%D9%88_%D8%AF%DA%91%D9%88
+place-nanga-parbat,Nanga Parbat,urwiki,1937,,https://ur.wikipedia.org/wiki/%D9%86%D8%A7%D9%86%DA%AF%D8%A7_%D9%BE%D8%B1%D8%A8%D8%AA
+place-broad-peak,Broad Peak,urwiki,1842,,https://ur.wikipedia.org/wiki/%D8%A8%D8%B1%D9%88%DA%88_%D9%BE%DB%8C%DA%A9
+place-harappa,Harappa,urwiki,867,,https://ur.wikipedia.org/wiki/%DB%81%DA%91%D9%BE%DB%81
+place-khyber-pass,Khyber Pass,urwiki,2119,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%AF%D8%B1%DB%82_%D8%AE%DB%8C%D8%A8%D8%B1
+place-gasherbrum,Gasherbrum,enwiki-translated,1241,,https://en.wikipedia.org/wiki/Gasherbrum_I
+place-gasherbrum-ii,Gasherbrum II,enwiki-translated,828,,https://en.wikipedia.org/wiki/Gasherbrum_II
+place-badshahi-mosque,Badshahi Mosque,urwiki,2215,,https://ur.wikipedia.org/wiki/%D8%A8%D8%A7%D8%AF%D8%B4%D8%A7%DB%81%DB%8C_%D9%85%D8%B3%D8%AC%D8%AF
+place-terich-mir,Terich Mir,urwiki,920,,https://ur.wikipedia.org/wiki/%D8%AA%D8%B1%DA%86_%D9%85%DB%8C%D8%B1
+place-noshaq,Noshaq,enwiki-translated,586,thin,https://en.wikipedia.org/wiki/Noshaq
+place-faisal-mosque,Faisal Mosque,urwiki,2364,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%81%DB%8C%D8%B5%D9%84_%D9%85%D8%B3%D8%AC%D8%AF
+place-mehrgarh,Mehrgarh,enwiki-translated,2011,,https://en.wikipedia.org/wiki/Mehrgarh
+place-shalamar-gardens,Shalamar Gardens,urwiki,2148,,https://ur.wikipedia.org/wiki/%D8%B4%D8%A7%D9%84%D8%A7%D9%85%D8%A7%D8%B1_%D8%A8%D8%A7%D8%BA
+place-lahore-fort,Lahore Fort,urwiki,1125,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D9%84%D8%A7%DB%81%D9%88%D8%B1
+place-rohtas-fort,Rohtas Fort,enwiki-translated,2066,,https://en.wikipedia.org/wiki/Rohtas_Fort
+place-masherbrum,Masherbrum,enwiki-translated,1674,,https://en.wikipedia.org/wiki/Masherbrum
+place-rakaposhi,Rakaposhi,enwiki-translated,867,,https://en.wikipedia.org/wiki/Rakaposhi
+place-gasherbrum-iv,Gasherbrum IV,enwiki-translated,691,,https://en.wikipedia.org/wiki/Gasherbrum_IV
+place-wazir-khan-mosque,Wazir Khan Mosque,urwiki,828,,https://ur.wikipedia.org/wiki/%D9%85%D8%B3%D8%AC%D8%AF_%D9%88%D8%B2%DB%8C%D8%B1_%D8%AE%D8%A7%D9%86
+place-bolan-pass,Bolan Pass,enwiki-translated,2227,,https://en.wikipedia.org/wiki/Bolan_Pass
+place-gasherbrum-iii,Gasherbrum III,enwiki-translated,606,,https://en.wikipedia.org/wiki/Gasherbrum_III
+place-hunza-valley,Hunza Valley,urwiki,2219,,https://ur.wikipedia.org/wiki/%DB%81%D9%86%D8%B2%DB%81
+place-khunjerab-pass,Khunjerab Pass,enwiki-translated,1320,,https://en.wikipedia.org/wiki/Khunjerab_Pass
+place-baltoro-glacier,Baltoro Glacier,enwiki-translated,1697,,https://en.wikipedia.org/wiki/Baltoro_Glacier
+place-distaghil-sar,Distaghil Sar,enwiki-translated,566,thin,https://en.wikipedia.org/wiki/Distaghil_Sar
+place-seri-bahlol,Seri Bahlol,urwiki,872,,https://ur.wikipedia.org/wiki/%D8%B3%DB%8C%D8%B1%DB%8C_%D8%A8%DB%81%D9%84%D9%88%D9%84
+place-chogolisa,Chogolisa,enwiki-translated,506,thin,https://en.wikipedia.org/wiki/Chogolisa
+place-deosai-national-park,Deosai National Park,urwiki,1378,,https://ur.wikipedia.org/wiki/%D8%AF%DB%8C%D9%88%D8%B3%D8%A7%D8%A6%DB%8C_%D9%86%DB%8C%D8%B4%D9%86%D9%84_%D9%BE%D8%A7%D8%B1%DA%A9
+place-lal-masjid,Lal Masjid,urwiki,617,,https://ur.wikipedia.org/wiki/%D9%84%D8%A7%D9%84_%D9%85%D8%B3%D8%AC%D8%AF
+place-muztagh-tower,Muztagh Tower,enwiki-translated,297,thin,https://en.wikipedia.org/wiki/Muztagh_Tower
+place-batura-sar,Batura Sar,enwiki-translated,2255,,https://en.wikipedia.org/wiki/Batura_Sar
+place-khunyang-chhish,Khunyang Chhish,enwiki-translated,648,,https://en.wikipedia.org/wiki/Kunyang_Chhish
+place-mazar-e-quaid,Mazar-e-Quaid,urwiki,1073,,https://ur.wikipedia.org/wiki/%D9%85%D8%B2%D8%A7%D8%B1_%D9%82%D8%A7%D8%A6%D8%AF
+place-thal,Thal,urwiki,1091,,https://ur.wikipedia.org/wiki/%D8%B5%D8%AD%D8%B1%D8%A7%D8%A6%DB%92_%D8%AA%DA%BE%D9%84
+place-tomb-of-jahangir,Tomb of Jahangir,urwiki,1172,,https://ur.wikipedia.org/wiki/%D9%85%D9%82%D8%A8%D8%B1%DB%81_%D8%AC%DB%81%D8%A7%D9%86%DA%AF%DB%8C%D8%B1
+place-astola-island,Astola Island,urwiki,629,,https://ur.wikipedia.org/wiki/%D8%AC%D8%B2%DB%8C%D8%B1%DB%81_%DB%81%D9%81%D8%AA_%D8%AA%D9%84%D8%A7%D8%B1
+place-kanjut-sar,Kanjut Sar,enwiki-translated,867,,https://en.wikipedia.org/wiki/Kanjut_Sar
+place-pakistan-monument,Pakistan Monument,urwiki,614,,https://ur.wikipedia.org/wiki/%D9%BE%D8%A7%DA%A9%D8%B3%D8%AA%D8%A7%D9%86_%DB%8C%D8%A7%D8%AF%DA%AF%D8%A7%D8%B1
+place-ranikot-fort,Ranikot Fort,urwiki,868,,https://ur.wikipedia.org/wiki/%D8%B1%D8%A7%D9%86%DB%8C_%DA%A9%D9%88%D9%B9
+place-saltoro-kangri,Saltoro Kangri,enwiki-translated,1195,,https://en.wikipedia.org/wiki/Saltoro_Kangri
+place-shah-jahan-mosque,Shah Jahan Mosque,enwiki-translated,2073,,https://en.wikipedia.org/wiki/Shah_Jahan_Mosque%2C_Thatta
+place-baintha-brakk,Baintha Brakk,enwiki-translated,562,thin,https://en.wikipedia.org/wiki/Baintha_Brakk
+place-derawar-fort,Derawar Fort,urwiki,2397,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D8%AF%D8%B1%D8%A7%D9%88%DA%91
+place-lahore-museum,Lahore Museum,urwiki,2397,,https://ur.wikipedia.org/wiki/%D8%B9%D8%AC%D8%A7%D8%A6%D8%A8_%DA%AF%DA%BE%D8%B1%D8%8C_%D9%84%D8%A7%DB%81%D9%88%D8%B1
+place-istor-o-nal,Istor-o-Nal,enwiki-translated,537,thin,https://en.wikipedia.org/wiki/Istor-o-Nal
+place-national-museum-of-pakistan,National Museum of Pakistan,enwiki-translated,808,,https://en.wikipedia.org/wiki/National_Museum_of_Pakistan
+place-saraghrar,Saraghrar,enwiki-translated,630,,https://en.wikipedia.org/wiki/Saraghrar
+place-zalzala-koh,Zalzala Koh,enwiki-translated,799,,https://en.wikipedia.org/wiki/Zalzala_Koh
+place-hinglaj-mata,Hinglaj Mata,urwiki,986,,https://ur.wikipedia.org/wiki/%DB%81%D9%86%DA%AF%D9%84%D8%A7%D8%AC_%D9%85%D8%A7%D8%AA%D8%A7
+place-tomb-of-bibi-jawindi,tomb of Bibi Jawindi,enwiki-translated,1486,,https://en.wikipedia.org/wiki/Tomb_of_Bibi_Jawindi
+place-attabad-lake,Attabad Lake,urwiki,1113,,https://ur.wikipedia.org/wiki/%D8%B9%D8%B7%D8%A7_%D8%A2%D8%A8%D8%A7%D8%AF_%D8%AC%DA%BE%DB%8C%D9%84
+place-baltoro-kangri,Baltoro Kangri,enwiki-translated,597,thin,https://en.wikipedia.org/wiki/Baltoro_Kangri
+place-biafo-glacier,Biafo Glacier,enwiki-translated,2233,,https://en.wikipedia.org/wiki/Biafo_Glacier
+place-diran,Diran,enwiki-translated,448,thin,https://en.wikipedia.org/wiki/Diran
+place-great-bath-mohenjo-daro,"Great Bath, Mohenjo-daro",enwiki-translated,300,thin,https://en.wikipedia.org/wiki/Great_Bath
+place-indus-river-delta,Indus River Delta,enwiki-translated,2017,numbers-not-in-source:2.5,https://en.wikipedia.org/wiki/Indus_River_Delta
+place-sia-kangri,Sia Kangri,enwiki-translated,1641,,https://en.wikipedia.org/wiki/Sia_Kangri
+place-skil-brum,Skil Brum,enwiki-translated,659,,https://en.wikipedia.org/wiki/Skil_Brum
+place-trivor,Trivor,enwiki-translated,1324,,https://en.wikipedia.org/wiki/Trivor
+place-grand-jamia-mosque-lahore,"Grand Jamia Mosque, Lahore",urwiki,745,,https://ur.wikipedia.org/wiki/%DA%AF%D8%B1%DB%8C%D9%86%DA%88_%D8%AC%D8%A7%D9%85%D8%B9_%D9%85%D8%B3%D8%AC%D8%AF
+place-haramosh-peak,Haramosh Peak,enwiki-translated,609,,https://en.wikipedia.org/wiki/Haramosh_Peak
+place-passu-sar,Passu Sar,enwiki-translated,693,,https://en.wikipedia.org/wiki/Passu_Sar
+place-skyang-kangri,Skyang Kangri,enwiki-translated,1986,,https://en.wikipedia.org/wiki/Skyang_Kangri
+place-gasherbrum-v,Gasherbrum V,enwiki-translated,98,thin,https://en.wikipedia.org/wiki/Gasherbrum_V
+place-kirthar-national-park,Kirthar National Park,urwiki,2157,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%DA%A9%DA%BE%DB%8C%D8%B1%D8%AA%DA%BE%D8%B1_%D9%86%DB%8C%D8%B4%D9%86%D9%84_%D9%BE%D8%A7%D8%B1%DA%A9
+place-malubiting,Malubiting,enwiki-translated,538,thin,https://en.wikipedia.org/wiki/Malubiting
+place-momhil-sar,Momhil Sar,enwiki-translated,631,,https://en.wikipedia.org/wiki/Momhil_Sar
+place-ultar,Ultar,enwiki-translated,716,,https://en.wikipedia.org/wiki/Ultar
+place-amri,Amri,urwiki,3205,,https://ur.wikipedia.org/wiki/%D8%A2%D9%85%D8%B1%DB%8C
+place-ayubia-national-park,Ayubia National Park,urwiki,867,,https://ur.wikipedia.org/wiki/%D8%A7%DB%8C%D9%88%D8%A8%DB%8C%DB%81_%D9%86%DB%8C%D8%B4%D9%86%D9%84_%D9%BE%D8%A7%D8%B1%DA%A9
+place-banbhore,Banbhore,urwiki,724,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%D9%86%D8%A8%DA%BE%D9%88%D8%B1
+place-indus-valley-desert,Indus Valley desert,enwiki-translated,80,thin,https://en.wikipedia.org/wiki/Indus_Valley_Desert
+place-kaghan-valley,Kaghan Valley,urwiki,1552,,https://ur.wikipedia.org/wiki/%D9%88%D8%A7%D8%AF%DB%8C_%DA%A9%D8%A7%D8%BA%D8%A7%D9%86
+place-laila-peak,Laila Peak,enwiki-translated,1280,,https://en.wikipedia.org/wiki/Laila_Peak_(Hushe_Valley)
+place-lake-saiful-muluk,Lake Saiful Muluk,urwiki,682,,https://ur.wikipedia.org/wiki/%D8%AC%DA%BE%DB%8C%D9%84_%D8%B3%DB%8C%D9%81_%D8%A7%D9%84%D9%85%D9%84%D9%88%DA%A9
+place-lal-suhanra-national-park,Lal Suhanra National Park,enwiki-translated,1621,,https://en.wikipedia.org/wiki/Lal_Suhanra_National_Park
+place-mohabbat-khan-mosque,Mohabbat Khan Mosque,enwiki-translated,1572,,https://en.wikipedia.org/wiki/Mahabat_Khan_Mosque
+place-spantik,Spantik,enwiki-translated,711,,https://en.wikipedia.org/wiki/Spantik
+place-chitral-gol-national-park,Chitral Gol National Park,enwiki-translated,433,thin,https://en.wikipedia.org/wiki/Chitral_Gol_National_Park
+place-k6,K6,enwiki-translated,1248,,https://en.wikipedia.org/wiki/K6_(mountain)
+place-khunjerab-national-park,Khunjerab National Park,urwiki,1392,,https://ur.wikipedia.org/wiki/%D8%AE%D9%86%D8%AC%D8%B1%D8%A7%D8%A8_%D9%86%DB%8C%D8%B4%D9%86%D9%84_%D9%BE%D8%A7%D8%B1%DA%A9
+place-manchar-lake,Manchar Lake,urwiki,1921,,https://ur.wikipedia.org/wiki/%D9%85%D9%86%DA%86%DA%BE%D8%B1_%D8%AC%DA%BE%DB%8C%D9%84
+place-moti-masjid,Moti Masjid,enwiki-translated,995,,https://en.wikipedia.org/wiki/Moti_Masjid_(Lahore_Fort)
+place-tomb-of-nur-jahan,Tomb of Nur Jahan,enwiki-translated,1650,,https://en.wikipedia.org/wiki/Tomb_of_Nur_Jahan
+place-ansoo-lake,Ansoo Lake,urwiki,707,,https://ur.wikipedia.org/wiki/%D8%A2%D9%86%D8%B3%D9%88_%D8%AC%DA%BE%DB%8C%D9%84
+place-ghent-kangri,Ghent Kangri,enwiki-translated,439,thin,https://en.wikipedia.org/wiki/Ghent_Kangri
+place-hingol-national-park,Hingol National Park,urwiki,1504,,https://ur.wikipedia.org/wiki/%DB%81%D9%86%DA%AF%D9%88%D9%84_%D9%86%DB%8C%D8%B4%D9%86%D9%84_%D9%BE%D8%A7%D8%B1%DA%A9
+place-hispar-glacier,Hispar Glacier,enwiki-translated,269,thin,https://en.wikipedia.org/wiki/Hispar_Glacier
+place-kilik-pass,Kilik Pass,enwiki-translated,2260,,https://en.wikipedia.org/wiki/Kilik_Pass
+place-lupghar-sar,Lupghar Sar,enwiki-translated,207,thin,https://en.wikipedia.org/wiki/Lupghar_Sar
+place-masjid-e-tooba,Masjid e Tooba,enwiki-translated,203,thin,https://en.wikipedia.org/wiki/Masjid-e-Tooba
+place-noor-mahal,Noor Mahal,urwiki,1080,,https://ur.wikipedia.org/wiki/%D9%86%D9%88%D8%B1_%D9%85%D8%AD%D9%84
+place-sirkap,Sirkap,urwiki,1055,,https://ur.wikipedia.org/wiki/%D8%B3%D8%B1%DA%A9%D9%BE
+place-tilla-jogian,Tilla Jogian,urwiki,2093,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%B9%D9%84%DB%81_%D8%AC%D9%88%DA%AF%DB%8C%D8%A7%DA%BA
+place-tomb-of-asif-khan,Tomb of Asif Khan,urwiki,1995,,https://ur.wikipedia.org/wiki/%D9%85%D9%82%D8%A8%D8%B1%DB%81_%D8%A2%D8%B5%D9%81_%D8%AE%D8%A7%D9%86
+place-tomb-of-shah-rukn-e-alam,Tomb of Shah Rukn-e-Alam,urwiki,2387,,https://ur.wikipedia.org/wiki/%D9%85%D9%82%D8%A8%D8%B1%DB%81_%D8%B4%D8%A7%DB%81_%D8%B1%DA%A9%D9%86_%D8%B9%D8%A7%D9%84%D9%85
+place-central-karakoram-national-park,Central Karakoram National Park,enwiki-translated,2091,,https://en.wikipedia.org/wiki/Central_Karakoram_National_Park
+place-kharan-desert,Kharan Desert,enwiki-translated,630,,https://en.wikipedia.org/wiki/Kharan_Desert
+place-mosque-of-mariyam-zamani-begum,Mosque of Mariyam Zamani Begum,urwiki,1183,,https://ur.wikipedia.org/wiki/%D9%85%D8%B1%DB%8C%D9%85_%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%86%DB%8C_%D8%A8%DB%8C%DA%AF%D9%85_%D8%B4%D8%A7%DB%81%DB%8C_%D9%85%D8%B3%D8%AC%D8%AF
+place-pumari-chhish,Pumari Chhish,enwiki-translated,512,thin,https://en.wikipedia.org/wiki/Pumari_Chhish
+place-pushkalavati,Pushkalavati,enwiki-translated,1121,,https://en.wikipedia.org/wiki/Pushkalavati
+place-sharada-peeth,Sharada Peeth,enwiki-translated,1492,,https://en.wikipedia.org/wiki/Sharada_Peeth
+place-bala-hisar-fort,Bala Hisar Fort,urwiki,2496,,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D8%A8%D8%A7%D9%84%D8%A7_%D8%AD%D8%B5%D8%A7%D8%B1
+place-chaukhandi-tombs,Chaukhandi tombs,urwiki,2243,,https://ur.wikipedia.org/wiki/%DA%86%D9%88%DA%A9%D9%86%DA%88%DB%8C_%D9%82%D8%A8%D8%B1%D8%B3%D8%AA%D8%A7%D9%86
+place-mankiala-stupa,Mankiala Stupa,urwiki,1367,,https://ur.wikipedia.org/wiki/%D9%85%D8%A7%D9%86%DA%A9%DB%8C%D8%A7%D9%84%DB%81_%D8%A7%D8%B3%D9%B9%D9%88%D9%BE%D8%A7
+place-margala-hills-national-park,Margala Hills National Park,enwiki-translated,2190,,https://en.wikipedia.org/wiki/Margalla_Hills_National_Park
+place-mintaka-pass,Mintaka Pass,enwiki-translated,2126,,https://en.wikipedia.org/wiki/Mintaka_Pass
+place-peshawar-museum,Peshawar Museum,enwiki-translated,151,thin,https://en.wikipedia.org/wiki/Peshawar_Museum
+place-rawal-lake,Rawal Lake,urwiki,1478,,https://ur.wikipedia.org/wiki/%D8%B1%D8%A7%D9%88%D9%84_%D8%AC%DA%BE%DB%8C%D9%84
+place-sheesh-mahal,Sheesh Mahal,urwiki,1859,,https://ur.wikipedia.org/wiki/%D8%B4%DB%8C%D8%B4_%D9%85%D8%AD%D9%84
+place-suneri-mosque,Suneri Mosque,enwiki-translated,1657,,https://en.wikipedia.org/wiki/Sunehri_Mosque%2C_Lahore
+place-yukshin-gardan-sar,Yukshin Gardan Sar,enwiki-translated,1069,,https://en.wikipedia.org/wiki/Yukshin_Gardan_Sar
+place-ayub-national-park,Ayub National Park,urwiki,1316,,https://ur.wikipedia.org/wiki/%D8%A7%DB%8C%D9%88%D8%A8_%D9%86%DB%8C%D8%B4%D9%86%D9%84_%D9%BE%D8%A7%D8%B1%DA%A9%D8%8C_%D8%B1%D8%A7%D9%88%D9%84%D9%BE%D9%86%DA%88%DB%8C
+place-butkara-stupa,Butkara Stupa,enwiki-translated,315,thin,https://en.wikipedia.org/wiki/Butkara_Stupa
+place-concordia,Concordia,enwiki-translated,673,,https://en.wikipedia.org/wiki/Concordia_(Karakoram)
+place-dai-anga-mosque,Dai Anga Mosque,enwiki-translated,1411,,https://en.wikipedia.org/wiki/Dai_Anga_Mosque
+place-dharmarajika-stupa,Dharmarajika Stupa,urwiki,654,,https://ur.wikipedia.org/wiki/%D8%AF%DA%BE%D8%B1%D9%85%D8%A7_%D8%B1%D8%A7%D8%AC%DB%8C%DA%A9%D8%A7_%D8%A7%D8%B3%D9%B9%D9%88%D9%BE%D8%A7
+place-koyo-zom,Koyo Zom,enwiki-translated,321,thin,https://en.wikipedia.org/wiki/Koyo_Zom
+place-lower-kachura-lake,Lower Kachura Lake,urwiki,2146,,https://ur.wikipedia.org/wiki/%D8%B4%D9%86%DA%AF%D8%B1%DB%8C%D9%84%D8%A7_%D8%AC%DA%BE%DB%8C%D9%84
+place-rehman-dheri,Rehman Dheri,enwiki-translated,1008,,https://en.wikipedia.org/wiki/Rehman_Dheri
+place-tomb-of-allama-iqbal,Tomb of Allama Iqbal,enwiki-translated,1575,,https://en.wikipedia.org/wiki/Tomb_of_Allama_Iqbal
+place-archaeological-museum-harappa,"Archaeological Museum, Harappa",enwiki-translated,2102,name-not-mentioned,https://en.wikipedia.org/wiki/Harappa_Museum
+place-babusar-pass,Babusar Pass,enwiki-translated,2116,,https://en.wikipedia.org/wiki/Babusar_Pass
+place-baltit-fort,Baltit Fort,urwiki,635,,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D8%A8%D9%84%D8%AA%D8%AA_%DB%81%D9%86%D8%B2%DB%81
+place-data-durbar-complex,Data Durbar Complex,urwiki,1320,,https://ur.wikipedia.org/wiki/%D8%AF%D8%A7%D8%AA%D8%A7_%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1
+place-ganeriwala,Ganeriwala,enwiki-translated,1370,name-not-mentioned,https://en.wikipedia.org/wiki/Ganweriwal
+place-gasherbrum-vi,Gasherbrum VI,enwiki-translated,330,thin; name-not-mentioned,https://en.wikipedia.org/wiki/Gasherbrum_VI
+place-keenjhar-lake,Keenjhar Lake,urwiki,2210,,https://ur.wikipedia.org/wiki/%DA%A9%DB%8C%D9%86%D8%AC%DA%BE%D8%B1_%D8%AC%DA%BE%DB%8C%D9%84
+place-ladyfinger-peak,Ladyfinger Peak,enwiki-translated,1460,,https://en.wikipedia.org/wiki/Ladyfinger_Peak
+place-lok-virsa-museum,Lok Virsa Museum,urwiki,2305,,https://ur.wikipedia.org/wiki/%D9%84%D9%88%DA%A9_%D9%88%D8%B1%D8%AB%DB%81_%D8%B9%D8%AC%D8%A7%D8%A6%D8%A8_%DA%AF%DA%BE%D8%B1
+place-mitre-peak,Mitre Peak,enwiki-translated,387,thin,https://en.wikipedia.org/wiki/Mitre_Peak%2C_Pakistan
+place-mount-sikaram,Mount Sikaram,enwiki-translated,1068,,https://en.wikipedia.org/wiki/Mount_Sikaram
+place-muchu-chhish,Muchu Chhish,enwiki-translated,1323,,https://en.wikipedia.org/wiki/Muchu_Chhish
+place-multan-sun-temple,Multan Sun Temple,enwiki-translated,2063,name-not-mentioned,https://en.wikipedia.org/wiki/Multan_Sun_Temple
+place-nagar-valley,Nagar Valley,none,0,wrong-article,
+place-sangemarmar-sar,Sangemarmar Sar,enwiki-translated,1723,,https://en.wikipedia.org/wiki/Sangemarmar_Sar
+place-satpara-lake,Satpara Lake,enwiki-translated,758,,https://en.wikipedia.org/wiki/Satpara_Lake
+place-shandur-pass,Shandur Pass,urwiki,895,,https://ur.wikipedia.org/wiki/%D8%B4%D9%86%D8%AF%D9%88%D8%B1
+place-sukkur-barrage,Sukkur Barrage,enwiki-translated,2155,,https://en.wikipedia.org/wiki/Sukkur_Barrage
+place-taxila-museum,Taxila Museum,urwiki,858,,https://ur.wikipedia.org/wiki/%D9%B9%DB%8C%DA%A9%D8%B3%D9%84%D8%A7_%D9%85%DB%8C%D9%88%D8%B2%DB%8C%D9%85
+place-tomb-of-anarkali,Tomb of Anarkali,urwiki,2248,,https://ur.wikipedia.org/wiki/%D9%85%D9%82%D8%A8%D8%B1%DB%81_%D8%A7%D9%86%D8%A7%D8%B1%DA%A9%D9%84%DB%8C
+place-upper-kachura-lake,Upper Kachura Lake,urwiki,2281,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%DA%A9%DA%86%D9%88%D8%B1%DB%81_%D8%AC%DA%BE%DB%8C%D9%84
+place-amb-temples,Amb Temples,enwiki-translated,1512,,https://en.wikipedia.org/wiki/Amb_Temples
+place-buni-zom,Buni Zom,enwiki-translated,813,,https://en.wikipedia.org/wiki/Buni_Zom
+place-chauburji,Chauburji,urwiki,2113,,https://ur.wikipedia.org/wiki/%DA%86%D9%88_%D8%A8%D8%B1%D8%AC%DB%8C
+place-dudipatsar,Dudipatsar,urwiki,1049,,https://ur.wikipedia.org/wiki/%D8%AF%D9%88%D8%AF%DB%8C_%D9%BE%D8%AA_%D8%B3%D8%B1_%D8%AC%DA%BE%DB%8C%D9%84
+place-fairy-meadows,Fairy Meadows,enwiki-translated,2053,,https://en.wikipedia.org/wiki/Fairy_Meadows
+place-grand-jamia-mosque-karachi,"Grand Jamia Mosque, Karachi",urwiki,638,,https://ur.wikipedia.org/wiki/%DA%AF%D8%B1%DB%8C%D9%86%DA%88_%D8%AC%D8%A7%D9%85%D8%B9_%D9%85%D8%B3%D8%AC%D8%AF%D8%8C_%DA%A9%D8%B1%D8%A7%DA%86%DB%8C
+place-gurdwara-darbar-sahib-kartarpur,Gurdwara Darbar Sahib Kartarpur,urwiki,1465,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%DA%AF%D8%B1%D8%AF%D9%88%D8%A7%D8%B1%DB%81_%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1_%D8%B5%D8%A7%D8%AD%D8%A8_%DA%A9%D8%B1%D8%AA%D8%A7%D8%B1%D9%BE%D9%88%D8%B1
+place-hanna-lake,Hanna Lake,urwiki,2128,,https://ur.wikipedia.org/wiki/%DB%81%D9%86%DB%81_%D8%AC%DA%BE%DB%8C%D9%84
+place-hiran-minar,Hiran Minar,urwiki,2634,,https://ur.wikipedia.org/wiki/%DB%81%D8%B1%D9%86_%D9%85%DB%8C%D9%86%D8%A7%D8%B1
+place-hunza-peak,Hunza Peak,enwiki-translated,675,,https://en.wikipedia.org/wiki/Hunza_Peak
+place-khaplu-palace,Khaplu Palace,urwiki,2292,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%AE%D9%BE%D9%84%D9%88_%D9%85%D8%AD%D9%84
+place-latok,Latok,enwiki-translated,607,,https://en.wikipedia.org/wiki/Latok_group
+place-lulusar-dudipatsar-national-park,Lulusar-Dudipatsar National Park,enwiki-translated,629,name-not-mentioned,https://en.wikipedia.org/wiki/Lulusar-Dudipatsar_National_Park
+place-national-art-gallery-pakistan,"National Art Gallery, Pakistan",enwiki-translated,368,thin,https://en.wikipedia.org/wiki/National_Art_Gallery%2C_Pakistan
+place-pakistan-maritime-museum,Pakistan Maritime Museum,enwiki-translated,527,thin,https://en.wikipedia.org/wiki/Pakistan_Maritime_Museum
+place-rakhiot-peak,Rakhiot Peak,enwiki-translated,233,thin,https://en.wikipedia.org/wiki/Rakhiot_Peak
+place-shri-swaminarayan-mandir,Shri Swaminarayan Mandir,enwiki-translated,1247,,https://en.wikipedia.org/wiki/Shri_Swaminarayan_Mandir%2C_Karachi
+place-yutmaru-sar,Yutmaru Sar,enwiki-translated,299,thin,https://en.wikipedia.org/wiki/Yutmaru_Sar
+place-attock-fort,Attock Fort,enwiki-translated,1788,,https://en.wikipedia.org/wiki/Attock_Fort
+place-bab-e-khyber,Bab-e-Khyber,urwiki,1410,,https://ur.wikipedia.org/wiki/%D8%A8%D8%A7%D8%A8_%D8%AE%DB%8C%D8%A8%D8%B1
+place-bagh-e-jinnah,Bagh-e-Jinnah,urwiki,2143,,https://ur.wikipedia.org/wiki/%D8%A8%D8%A7%D8%BA_%D8%AC%D9%86%D8%A7%D8%AD
+place-bhong-mosque,Bhong Mosque,urwiki,1992,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%D9%88%D9%86%DA%AF_%D9%85%D8%B3%D8%AC%D8%AF
+place-borith-lake,Borith Lake,enwiki-translated,1576,,https://en.wikipedia.org/wiki/Borith_Lake
+place-chaqchan-mosque,Chaqchan Mosque,enwiki-translated,1261,,https://en.wikipedia.org/wiki/Chaqchan_Mosque
+place-chitral-museum,Chitral Museum,enwiki-translated,188,thin,https://en.wikipedia.org/wiki/Chitral_Museum
+place-dorah-pass,Dorah Pass,enwiki-translated,1000,,https://en.wikipedia.org/wiki/Dorah_Pass
+place-godwin-austen-glacier,Godwin-Austen Glacier,enwiki-translated,678,,https://en.wikipedia.org/wiki/Godwin-Austen_Glacier
+place-kalam-valley,Kalam Valley,enwiki-translated,1256,,https://en.wikipedia.org/wiki/Kalam_Valley
+place-kirana-hills,Kirana Hills,enwiki-translated,2251,,https://en.wikipedia.org/wiki/Kirana_Hills_Site
+place-malangutti-sar,Malangutti Sar,enwiki-translated,419,thin,https://en.wikipedia.org/wiki/Malangutti_Sar
+place-malika-parbat,Malika Parbat,enwiki-translated,707,,https://en.wikipedia.org/wiki/Malika_Parbat
+place-pakistan-museum-of-natural-history,Pakistan Museum of Natural History,enwiki-translated,652,,https://en.wikipedia.org/wiki/Pakistan_Museum_of_Natural_History
+place-ranigat,Ranigat,urwiki,2354,,https://ur.wikipedia.org/wiki/%D8%B1%D8%A7%D9%86%DB%8C_%DA%AF%D9%B9
+place-saiful-muluk-national-park,Saiful Muluk National Park,enwiki-translated,651,,https://en.wikipedia.org/wiki/Saiful_Muluk_National_Park
+place-uli-biaho,Uli Biaho,enwiki-translated,645,,https://en.wikipedia.org/wiki/Uli_Biaho
+place-umarkot-fort,Umarkot Fort,urwiki,948,,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D8%B9%D9%85%D8%B1_%DA%A9%D9%88%D9%B9
+place-abbasi-mosque,Abbasi Mosque,urwiki,1125,,https://ur.wikipedia.org/wiki/%D8%B9%D8%A8%D8%A7%D8%B3%DB%8C_%D9%85%D8%B3%D8%AC%D8%AF%D8%8C_%D8%A8%DB%81%D8%A7%D9%88%D9%84%D9%BE%D9%88%D8%B1
+place-amburiq-mosque,Amburiq Mosque,enwiki-translated,338,thin,https://en.wikipedia.org/wiki/Amburiq_Mosque
+place-aqsa-mosque,Aqsa Mosque,urwiki,936,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%82%D8%B5%DB%8C%D8%8C_%D8%B1%D8%A8%D9%88%DB%81
+place-archaeological-museum-banbhore,Archaeological Museum Banbhore,urwiki,956,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%D9%86%D8%A8%DA%BE%D9%88%D8%B1_%D9%85%DB%8C%D9%88%D8%B2%DB%8C%D9%85
+place-batura-ii,Batura II,enwiki-translated,614,,https://en.wikipedia.org/wiki/Batura_II
+place-broghil-valley-national-park,Broghil Valley National Park,urwiki,2464,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%A8%D8%B1%D9%88%D8%BA%D9%88%D9%84
+place-broghol,Broghol,enwiki-translated,928,,https://en.wikipedia.org/wiki/Broghil_Pass
+place-faisalabad-clock-tower,Faisalabad Clock Tower,urwiki,2332,,https://ur.wikipedia.org/wiki/%DA%AF%DA%BE%D9%86%D9%B9%DB%81_%DA%AF%DA%BE%D8%B1%D8%8C_%D9%81%DB%8C%D8%B5%D9%84_%D8%A2%D8%A8%D8%A7%D8%AF
+place-ganalo-peak,Ganalo Peak,enwiki-translated,403,thin,https://en.wikipedia.org/wiki/Ganalo_Peak
+place-gojal,Gojal,urwiki,2443,,https://ur.wikipedia.org/wiki/%D9%88%D8%A7%D8%AF%DB%8C_%DA%AF%D9%88%D8%AC%D8%A7%D9%84
+place-gorkhatri,Gorkhatri,enwiki-translated,1347,,https://en.wikipedia.org/wiki/Gor_Khatri
+place-gumal-pass,Gumal Pass,enwiki-translated,505,thin,https://en.wikipedia.org/wiki/Gomal_Pass
+place-gurdwara-janam-asthan,Gurdwara Janam Asthan,enwiki-translated,1271,,https://en.wikipedia.org/wiki/Gurdwara_Janam_Asthan
+place-hazarganji-chiltan-national-park,Hazarganji-Chiltan National Park,urwiki,1480,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%DB%81_%DA%86%D9%84%D8%AA%D9%86
+place-jamrud-fort,Jamrud Fort,urwiki,1450,,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D8%AC%D9%85%D8%B1%D9%88%D8%AF
+place-jaulian,Jaulian,enwiki-translated,1007,,https://en.wikipedia.org/wiki/Jaulian
+place-kafir-kot,Kafir Kot,urwiki,2336,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%DA%A9%D8%A7%D9%81%D8%B1%DA%A9%D9%88%D9%B9
+place-kotri-barrage,Kotri Barrage,urwiki,2342,,https://ur.wikipedia.org/wiki/%DA%A9%D9%88%D9%B9%D8%B1%DB%8C_%D8%A8%DB%8C%D8%B1%D8%A7%D8%AC
+place-mahodand-lake,Mahodand Lake,none,0,wrong-article,
+place-makra-peak,Makra Peak,enwiki-translated,878,,https://en.wikipedia.org/wiki/Makra_Peak
+place-malakand-pass,Malakand Pass,enwiki-translated,1336,name-not-mentioned,https://en.wikipedia.org/wiki/Malakand_Pass
+place-pirak,Pirak,enwiki-translated,522,thin,https://en.wikipedia.org/wiki/Pirak
+place-shaheed-ganj-mosque,Shaheed Ganj Mosque,enwiki-translated,2108,,https://en.wikipedia.org/wiki/Shaheed_Ganj_Mosque
+place-sheosar-lake,Sheosar Lake,enwiki-translated,413,thin,https://en.wikipedia.org/wiki/Sheosar_Lake
+place-skardu-fort,Skardu Fort,urwiki,2245,,https://ur.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%DB%81_%D8%B3%DA%A9%D8%B1%D8%AF%D9%88
+place-udren-zom,Udren Zom,enwiki-translated,429,thin,https://en.wikipedia.org/wiki/Udren_Zom
+place-haleji-lake,Haleji Lake,urwiki,1342,,https://ur.wikipedia.org/wiki/%DB%81%D8%A7%D9%84%DB%8C%D8%AC%DB%8C_%D8%AC%DA%BE%DB%8C%D9%84
+place-jandial,Jandial,enwiki-translated,338,thin,https://en.wikipedia.org/wiki/Jandial
+place-mansehra-rock-edicts,Mansehra Rock Edicts,urwiki,1720,,https://ur.wikipedia.org/wiki/%D9%85%D8%A7%D9%86%D8%B3%DB%81%D8%B1%DB%81_%D8%B3%D9%86%DA%AF%DB%8C_%D9%81%D8%B1%D9%85%D8%A7%D9%86
+place-bhir-mound,Bhir Mound,urwiki,948,,https://ur.wikipedia.org/wiki/%D8%A8%DA%BE%DA%91_%D9%85%D8%A7%D9%88%D9%86%DA%88
+place-mohra-muradu,Mohra Muradu,enwiki-translated,624,,https://en.wikipedia.org/wiki/Mohra_Muradu
+place-taunsa-barrage,Taunsa Barrage,urwiki,696,,https://ur.wikipedia.org/wiki/%D8%AA%D9%88%D9%86%D8%B3%DB%81_%D8%A8%DB%8C%D8%B1%D8%A7%D8%AC
+place-shahbaz-garhi,Shahbaz Garhi,enwiki-translated,542,thin,https://en.wikipedia.org/wiki/Shahbaz_Garhi
+place-tanda-dam,Tanda Dam,enwiki-translated,785,,https://en.wikipedia.org/wiki/Tanda_Dam
+place-ziarat-juniper-forest,Ziarat Juniper Forest,urwiki,692,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B2%DB%8C%D8%A7%D8%B1%D8%AA_%D8%AC%D9%88%D9%86%DB%8C%D9%BE%D8%B1_%D8%AC%D9%86%DA%AF%D9%84
+place-drigh-lake,Drigh Lake,enwiki-translated,407,thin,https://en.wikipedia.org/wiki/Drigh_Lake
+place-ormara-turtle-beaches,Ormara Turtle Beaches,enwiki-translated,276,thin,https://en.wikipedia.org/wiki/Ormara_Turtle_Beaches
+place-sirsukh,Sirsukh,enwiki-translated,1008,,https://en.wikipedia.org/wiki/Sirsukh
+place-jiwani-coastal-wetland,Jiwani Coastal Wetland,enwiki-translated,952,,https://en.wikipedia.org/wiki/Jiwani_Coastal_Wetland
+place-kunala-stupa,Kunala Stupa,enwiki-translated,901,,https://en.wikipedia.org/wiki/Kunala_Stupa
+place-jubho-lagoon,Jubho Lagoon,enwiki-translated,856,,https://en.wikipedia.org/wiki/Jubho_Lagoon
+place-khudu-khel-tehsil,Khudu Khel Tehsil,urwiki,1038,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%AE%D8%AF%D9%88_%D8%AE%DB%8C%D9%84
+place-sindh-assembly-building,Sindh Assembly building,urwiki,1630,,https://ur.wikipedia.org/wiki/%D8%B3%D9%86%D8%AF%DA%BE_%D8%A7%D8%B3%D9%85%D8%A8%D9%84%DB%8C_%DA%A9%DB%8C_%D8%B9%D9%85%D8%A7%D8%B1%D8%AA
+place-thanedar-wala,Thanedar Wala,enwiki-translated,733,,https://en.wikipedia.org/wiki/Thanedar_Wala
+place-uchhali-complex,Uchhali Complex,enwiki-translated,267,thin,https://en.wikipedia.org/wiki/Uchhali_Complex
+place-hub-dam-wildlife-sanctuary,Hub Dam Wildlife Sanctuary,enwiki-translated,565,thin,https://en.wikipedia.org/wiki/Hub_Dam_Wildlife_Sanctuary
+place-indus-dolphin-reserve,Indus Dolphin Reserve,enwiki-translated,401,thin,https://en.wikipedia.org/wiki/Indus_Dolphin_Reserve
+place-miani-hor,Miani Hor,enwiki-translated,439,thin,https://en.wikipedia.org/wiki/Miani_Hor
+district-awaran,Awaran,enwiki-translated,374,thin,https://en.wikipedia.org/wiki/Awaran_District
+district-kalat,Kalat,enwiki-translated,1786,,https://en.wikipedia.org/wiki/Kalat_District
+district-khuzdar,Khuzdar,enwiki-translated,1950,,https://en.wikipedia.org/wiki/Khuzdar_District
+district-lasbela,Lasbela,urwiki,1755,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%84%D8%B3%D8%A8%DB%8C%D9%84%DB%81
+district-hub,Hub,none,0,no-text,
+district-mastung,Mastung,urwiki,753,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D8%B3%D8%AA%D9%88%D9%86%DA%AF
+district-surab,Surab,none,0,no-text,
+district-gwadar,Gwadar,enwiki-translated,1081,,https://en.wikipedia.org/wiki/Gwadar_District
+district-kech,Kech,enwiki-translated,229,thin; numbers-not-in-source:95,https://en.wikipedia.org/wiki/Kech_District
+district-panjgur,Panjgur,enwiki-translated,1993,,https://en.wikipedia.org/wiki/Panjgur_District
+district-jafarabad,Jafarabad,enwiki-translated,1810,,https://en.wikipedia.org/wiki/Jafarabad_District
+district-jhal-magsi,Jhal Magsi,enwiki-translated,2135,,https://en.wikipedia.org/wiki/Jhal_Magsi_District
+district-kachhi,Kachhi,enwiki-translated,2013,,https://en.wikipedia.org/wiki/Kachhi_District
+district-nasirabad,Nasirabad,enwiki-translated,1114,,https://en.wikipedia.org/wiki/Nasirabad_District
+district-sohbatpur,Sohbatpur,none,0,no-text,
+district-usta-muhammad,Usta Muhammad,enwiki-translated,659,,https://en.wikipedia.org/wiki/Usta_Muhammad_District
+district-killa-abdullah,Killa Abdullah,urwiki,1665,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%82%D9%84%D8%B9%DB%81_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%DB%81
+district-pishin,Pishin,urwiki,1587,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%BE%D8%B4%DB%8C%D9%86
+district-quetta,Quetta,urwiki,1002,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%A9%D9%88%D8%A6%D9%B9%DB%81
+district-chaman,Chaman,none,0,no-text,
+district-chagai,Chagai,urwiki,773,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%86%D8%A7%D8%BA%DB%8C
+district-kharan,Kharan,enwiki-translated,1591,,https://en.wikipedia.org/wiki/Kharan_District
+district-nushki,Nushki,urwiki,2041,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%86%D9%88%D8%B4%DA%A9%DB%8C
+district-washuk,Washuk,enwiki-translated,790,,https://en.wikipedia.org/wiki/Washuk_District
+district-dera-bughti,Dera Bughti,enwiki-translated,317,thin,https://en.wikipedia.org/wiki/South_Dera_Bugti_District
+district-harnai,Harnai,enwiki-translated,1140,,https://en.wikipedia.org/wiki/Harnai_District
+district-kohlu,Kohlu,urwiki,1869,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%A9%D9%88%DB%81%D9%84%D9%88
+district-sibi,Sibi,urwiki,2325,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B3%D8%A8%DB%8C
+district-ziarat,Ziarat,enwiki-translated,865,,https://en.wikipedia.org/wiki/Ziarat_District
+district-killa-saifullah,Killa Saifullah,urwiki,1645,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%82%D9%84%D8%B9%DB%81_%D8%B3%DB%8C%D9%81_%D8%A7%D9%84%D9%84%DB%81
+district-sherani,Sherani,enwiki-translated,1966,,https://en.wikipedia.org/wiki/Sherani_District
+district-zhob,Zhob,enwiki-translated,462,thin,https://en.wikipedia.org/wiki/Zhob_District
+district-barkhan,Barkhan,urwiki,1534,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%D8%A7%D8%B1%D8%AE%D8%A7%D9%86
+district-loralai,Loralai,urwiki,2465,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%84%D9%88%D8%B1%D8%A7%D9%84%D8%A7%D8%A6%DB%8C
+district-musakhel,Musakhel,urwiki,2073,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D9%88%D8%B3%DB%8C%D9%B0_%D8%AE%DB%8C%D9%84
+district-duki,Duki,enwiki-translated,102,thin,https://en.wikipedia.org/wiki/Duki_District
+district-bannu,Bannu,urwiki,2090,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%D9%86%D9%88%DA%BA
+district-lakki-marwat,Lakki Marwat,urwiki,1762,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%84%DA%A9%DB%8C_%D9%85%D8%B1%D9%88%D8%AA
+district-north-waziristan,North Waziristan,enwiki-translated,328,thin,https://en.wikipedia.org/wiki/North_Waziristan_District
+district-dera-ismail-khan,Dera Ismail Khan,enwiki-translated,2047,,https://en.wikipedia.org/wiki/Dera_Ismail_Khan_District
+district-lower-south-waziristan,Lower South Waziristan,none,0,no-text,
+district-tank,Tank,urwiki,807,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%B9%D8%A7%D9%86%DA%A9
+district-upper-south-waziristan,Upper South Waziristan,none,0,no-text,
+district-abbottabad,Abbottabad,enwiki-translated,2053,,https://en.wikipedia.org/wiki/Abbottabad_District
+district-battagram,Battagram,enwiki-translated,1367,,https://en.wikipedia.org/wiki/Battagram_District
+district-haripur,Haripur,urwiki,2121,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DB%81%D8%B1%DB%8C_%D9%BE%D9%88%D8%B1
+district-lower-kohistan,Lower Kohistan,none,0,no-text,
+district-upper-kohistan,Upper Kohistan,urwiki,1099,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%D8%A7%D9%84%D8%A7%D8%A6%DB%8C_%DA%A9%D9%88%DB%81%D8%B3%D8%AA%D8%A7%D9%86
+district-kolai-palas,Kolai-Palas,none,0,no-text,
+district-mansehra,Mansehra,urwiki,2442,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D8%A7%D9%86%D8%B3%DB%81%D8%B1%DB%81
+district-torghar,Torghar,enwiki-translated,1923,,https://en.wikipedia.org/wiki/Torghar_District
+district-hangu,Hangu,urwiki,938,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DB%81%D9%86%DA%AF%D9%88
+district-karak,Karak,urwiki,1409,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%A9%D8%B1%DA%A9
+district-kohat,Kohat,urwiki,1100,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%A9%D9%88%DB%81%D8%A7%D9%B9
+district-kurram,Kurram,urwiki,2429,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%A9%D8%B1%D9%85
+district-orakzai,Orakzai,urwiki,1885,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A7%D9%88%D8%B1%DA%A9%D8%B2%D8%A6%DB%8C
+district-bajaur,Bajaur,urwiki,2419,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%D8%A7%D8%AC%D9%88%DA%91
+district-buner,Buner,urwiki,2455,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%D9%88%D9%86%DB%8C%D8%B1
+district-lower-chitral,Lower Chitral,none,0,no-text,
+district-upper-chitral,Upper Chitral,none,0,no-text,
+district-lower-dir,Lower Dir,urwiki,2261,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AF%DB%8C%D8%B1_%D8%B2%DB%8C%D8%B1%DB%8C%DA%BA
+district-malakand,Malakand,urwiki,907,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D8%A7%D9%84%D8%A7%DA%A9%D9%86%DA%88
+district-shangla,Shangla,urwiki,2333,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B4%D8%A7%D9%86%DA%AF%D9%84%DB%81
+district-swat,Swat,enwiki-translated,1893,,https://en.wikipedia.org/wiki/Swat_District
+district-upper-dir,Upper Dir,enwiki-translated,1233,,https://en.wikipedia.org/wiki/Upper_Dir_District
+district-mardan,Mardan,urwiki,1115,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D8%B1%D8%AF%D8%A7%D9%86
+district-swabi,Swabi,urwiki,1006,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B5%D9%88%D8%A7%D8%A8%DB%8C
+district-charsadda,Charsadda,enwiki-translated,2023,,https://en.wikipedia.org/wiki/Charsadda_District%2C_Pakistan
+district-khyber,Khyber,urwiki,1731,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AE%DB%8C%D8%A8%D8%B1
+district-mohmand,Mohmand,enwiki-translated,867,,https://en.wikipedia.org/wiki/Mohmand_District
+district-nowshera,Nowshera,urwiki,1292,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%86%D9%88%D8%B4%DB%81%D8%B1%DB%81
+district-peshawar,Peshawar,urwiki,1113,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%BE%D8%B4%D8%A7%D9%88%D8%B1
+district-bahawalnagar,Bahawalnagar,enwiki-translated,863,,https://en.wikipedia.org/wiki/Bahawalnagar_District
+district-bahawalpur,Bahawalpur,urwiki,1543,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%DB%81%D8%A7%D9%88%D9%84%D9%BE%D9%88%D8%B1
+district-rahim-yar-khan,Rahim Yar Khan,urwiki,2005,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B1%D8%AD%DB%8C%D9%85_%DB%8C%D8%A7%D8%B1_%D8%AE%D8%A7%D9%86
+district-dera-ghazi-khan,Dera Ghazi Khan,enwiki-translated,1438,,https://en.wikipedia.org/wiki/Dera_Ghazi_Khan_District
+district-layyah,Layyah,urwiki,1205,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%84%DB%8C%DB%81
+district-muzaffargarh,Muzaffargarh,enwiki-translated,950,,https://en.wikipedia.org/wiki/Muzaffargarh_District
+district-rajanpur,Rajanpur,urwiki,729,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B1%D8%A7%D8%AC%D9%86_%D9%BE%D9%88%D8%B1
+district-chiniot,Chiniot,enwiki-translated,2152,,https://en.wikipedia.org/wiki/Chiniot_District
+district-faisalabad,Faisalabad,enwiki-translated,1091,,https://en.wikipedia.org/wiki/Faisalabad_District
+district-jhang,Jhang,urwiki,1440,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AC%DA%BE%D9%86%DA%AF
+district-toba-tek-singh,Toba Tek Singh,enwiki-translated,2033,,https://en.wikipedia.org/wiki/Toba_Tek_Singh_District
+district-gujranwala,Gujranwala,enwiki-translated,1954,,https://en.wikipedia.org/wiki/Gujranwala_District
+district-gujrat,Gujrat,urwiki,1676,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%AF%D8%AC%D8%B1%D8%A7%D8%AA
+district-hafizabad,Hafizabad,enwiki-translated,1905,,https://en.wikipedia.org/wiki/Hafizabad_District
+district-mandi-bahauddin,Mandi Bahauddin,urwiki,633,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D9%86%DA%88%DB%8C_%D8%A8%DB%81%D8%A7%D8%A4%D8%A7%D9%84%D8%AF%DB%8C%D9%86
+district-narowal,Narowal,urwiki,2450,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%86%D8%A7%D8%B1%D9%88%D9%88%D8%A7%D9%84
+district-sialkot,Sialkot,enwiki-translated,1938,,https://en.wikipedia.org/wiki/Sialkot_District
+district-kasur,Kasur,urwiki,2189,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%82%D8%B5%D9%88%D8%B1
+district-lahore,Lahore,urwiki,861,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%84%D8%A7%DB%81%D9%88%D8%B1
+district-nankana-sahib,Nankana Sahib,enwiki-translated,1071,,https://en.wikipedia.org/wiki/Nankana_Sahib_District
+district-sheikhupura,Sheikhupura,enwiki-translated,456,thin,https://en.wikipedia.org/wiki/Sheikhupura_District
+district-khanewal,Khanewal,enwiki-translated,1728,,https://en.wikipedia.org/wiki/Khanewal_District
+district-lodhran,Lodhran,urwiki,2339,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%84%D9%88%D8%AF%DA%BE%D8%B1%D8%A7%DA%BA
+district-multan,Multan,urwiki,665,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D9%84%D8%AA%D8%A7%D9%86
+district-vehari,Vehari,urwiki,2407,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%88%DB%81%D8%A7%DA%91%DB%8C
+district-attock,Attock,enwiki-translated,2140,,https://en.wikipedia.org/wiki/Attock_District
+district-chakwal,Chakwal,urwiki,1551,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%86%DA%A9%D9%88%D8%A7%D9%84
+district-jhelum,Jhelum,urwiki,1786,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AC%DB%81%D9%84%D9%85
+district-rawalpindi,Rawalpindi,urwiki,1317,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B1%D8%A7%D9%88%D9%84%D9%BE%D9%86%DA%88%DB%8C
+district-muree,Muree,none,0,no-text,
+district-okara,Okara,urwiki,2328,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A7%D9%88%DA%A9%D8%A7%DA%91%D8%A7
+district-pakpattan,Pakpattan,urwiki,1278,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%BE%D8%A7%DA%A9%D9%BE%D8%AA%D9%86
+district-sahiwal,Sahiwal,enwiki-translated,2061,,https://en.wikipedia.org/wiki/Sahiwal_District
+district-bhakkar,Bhakkar,enwiki-translated,716,,https://en.wikipedia.org/wiki/Bhakkar_District
+district-khushab,Khushab,enwiki-translated,1868,,https://en.wikipedia.org/wiki/Khushab_District
+district-mianwali,Mianwali,urwiki,1441,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%DB%8C%D8%A7%D9%86%D9%88%D8%A7%D9%84%DB%8C
+district-sargodha,Sargodha,enwiki-translated,626,,https://en.wikipedia.org/wiki/Sargodha_District
+district-badin,Badin,enwiki-translated,1568,,https://en.wikipedia.org/wiki/Badin_District
+district-sujawal,Sujawal,urwiki,3151,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B3%D8%AC%D8%A7%D9%88%D9%84
+district-thatta,Thatta,urwiki,1841,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%B9%DA%BE%D9%B9%DB%81
+district-dadu,Dadu,urwiki,999,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AF%D8%A7%D8%AF%D9%88
+district-hyderabad,Hyderabad,urwiki,691,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AD%DB%8C%D8%AF%D8%B1%D8%A2%D8%A8%D8%A7%D8%AF%D8%8C_%D8%B3%D9%86%D8%AF%DA%BE
+district-jamshoro,Jamshoro,urwiki,800,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AC%D8%A7%D9%85_%D8%B4%D9%88%D8%B1%D9%88
+district-matiari,Matiari,urwiki,944,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D9%B9%DB%8C%D8%A7%D8%B1%DB%8C
+district-tando-allahyar,Tando Allahyar,urwiki,661,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%B9%D9%86%DA%88%D9%88_%D8%A7%D9%84%DB%81_%DB%8C%D8%A7%D8%B1
+district-tando-muhammad-khan,Tando Muhammad Khan,enwiki-translated,1673,,https://en.wikipedia.org/wiki/Tando_Muhammad_Khan_District
+district-jacobabad,Jacobabad,urwiki,758,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AC%DB%8C%DA%A9%D8%A8_%D8%A2%D8%A8%D8%A7%D8%AF
+district-qambar-shahdadkot,Qambar Shahdadkot,urwiki,724,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%82%D9%85%D8%A8%D8%B1-%D8%B4%DB%81%D8%AF%D8%A7%D8%AF%DA%A9%D9%88%D9%B9
+district-kashmore,Kashmore,enwiki-translated,806,,https://en.wikipedia.org/wiki/Kashmore_District
+district-larkana,Larkana,enwiki-translated,1867,,https://en.wikipedia.org/wiki/Larkana_District
+district-shikarpur,Shikarpur,urwiki,892,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B4%DA%A9%D8%A7%D8%B1%D9%BE%D9%88%D8%B1
+district-mirpur-khas,Mirpur Khas,urwiki,2218,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%DB%8C%D8%B1%D9%BE%D9%88%D8%B1_%D8%AE%D8%A7%D8%B5
+district-tharparkar,Tharparkar,urwiki,602,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AA%DA%BE%D8%B1%D9%BE%D8%A7%D8%B1%DA%A9%D8%B1
+district-umerkot,Umerkot,urwiki,1385,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B9%D9%85%D8%B1%DA%A9%D9%88%D9%B9
+district-naushahro-feroze,Naushahro Feroze,enwiki-translated,1098,,https://en.wikipedia.org/wiki/Naushahro_Feroze_District
+district-sanghar,Sanghar,enwiki-translated,1804,,https://en.wikipedia.org/wiki/Sanghar_District
+district-shaheed-benazirabad,Shaheed Benazirabad,urwiki,897,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B4%DB%81%DB%8C%D8%AF_%D8%A8%DB%8C%D9%86%D8%B8%DB%8C%D8%B1_%D8%A2%D8%A8%D8%A7%D8%AF
+district-ghotki,Ghotki,urwiki,1374,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%AF%DA%BE%D9%88%D9%B9%DA%A9%DB%8C
+district-khairpur,Khairpur,urwiki,949,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%AE%DB%8C%D8%B1%D9%BE%D9%88%D8%B1
+district-sukkur,Sukkur,urwiki,1463,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B3%DA%A9%DA%BE%D8%B1
+district-bhimber,Bhimber,enwiki-translated,1667,,https://en.wikipedia.org/wiki/Bhimber_District
+district-kotli,Kotli,enwiki-translated,1248,,https://en.wikipedia.org/wiki/Kotli_District
+district-mirpur,Mirpur,enwiki-translated,1533,,https://en.wikipedia.org/wiki/Mirpur_District
+district-hattian-bala,Hattian Bala,enwiki-translated,1558,,https://en.wikipedia.org/wiki/Hattian_Bala_District
+district-muzaffarabad,Muzaffarabad,urwiki,767,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%85%D8%B8%D9%81%D8%B1_%D8%A2%D8%A8%D8%A7%D8%AF
+district-neelum,Neelum,enwiki-translated,1685,,https://en.wikipedia.org/wiki/Neelum_District
+district-bagh,Bagh,urwiki,613,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A8%D8%A7%D8%BA
+district-haveli,Haveli,enwiki-translated,1238,,https://en.wikipedia.org/wiki/Haveli_District
+district-poonch,Poonch,urwiki,2412,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D9%BE%D9%88%D9%86%DA%86%DA%BE
+district-sudhanoti,Sudhanoti,urwiki,935,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B3%D8%AF%DA%BE%D9%86%D9%88%D8%AA%DB%8C
+district-ghanche,Ghanche,urwiki,724,first-sentence-names-something-else,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%DA%AF%D8%A7%D9%86%DA%86%DA%BE%DB%92
+district-skardu,Skardu,enwiki-translated,1688,,https://en.wikipedia.org/wiki/Skardu_District
+district-kharmang,Kharmang,enwiki-translated,447,thin,https://en.wikipedia.org/wiki/Kharmang_District
+district-shigar,Shigar,urwiki,2309,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%B4%DA%AF%D8%B1
+district-roundu,Roundu,urwiki,868,,https://ur.wikipedia.org/wiki/%D8%B1%D9%88%D9%86%DA%AF_%DB%8C%D9%84_(%D8%B1%D9%88%D9%86%D8%AF%D9%88)
+district-astore,Astore,urwiki,1236,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%A7%D8%B3%D8%AA%D9%88%D8%B1
+district-diamer,Diamer,enwiki-translated,1776,,https://en.wikipedia.org/wiki/Diamer_District
+district-darel,Darel,enwiki-translated,497,thin,https://en.wikipedia.org/wiki/Darel_District
+district-tangir,Tangir,none,0,no-text,
+district-ghizer,Ghizer,urwiki,686,,https://ur.wikipedia.org/wiki/%D8%B6%D9%84%D8%B9_%D8%BA%D8%B0%D8%B1_(1974%D8%A1%E2%80%932019%D8%A1)
+district-gilgit,Gilgit,enwiki-translated,968,,https://en.wikipedia.org/wiki/Gilgit_District
+district-hunza,Hunza,enwiki-translated,1975,,https://en.wikipedia.org/wiki/Hunza_District
+district-nagar,Nagar,enwiki-translated,1239,,https://en.wikipedia.org/wiki/Nagar_District
+district-gupis-yasin,Gupis-Yasin,enwiki-translated,1033,,https://en.wikipedia.org/wiki/Gupis-Yasin_District

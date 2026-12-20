@@ -134,7 +134,7 @@ district-sukkur,Q32854,PAK.005.007.003,Sukkur,ضلع سکھر,wikidata,sindh,Suk
 district-bhimber,Q2641939,XJK.002.001.001,Bhimber,ضلع بھمبر,wikidata,azad-kashmir,Mirpur,1173,33.0137,74.1274,3,16,
 district-kotli,Q2571465,XJK.002.001.002,Kotli,ضلع کوٹلی,wikidata,azad-kashmir,Mirpur,1572,33.4515,73.9075,3,18,
 district-mirpur,Q2571434,XJK.002.001.003,Mirpur,ضلع میر پور,wikidata,azad-kashmir,Mirpur,897,33.2358,73.7373,3,19,
-district-hattian-bala,Q2639778,XJK.002.002.001,Hattian Bala,ضلع ہٹیاں,wikidata,azad-kashmir,Muzaffarabad,661,34.1945,73.8202,4,17,"source: name differs from the boundary data, matched by hand"
+district-hattian-bala,Q2639778,XJK.002.002.001,Hattian Bala,ضلع ہٹیاں بالا,ai,azad-kashmir,Muzaffarabad,661,34.1945,73.8202,4,17,"source: name differs from the boundary data, matched by hand; urdu-name-ai-unverified (high confidence)"
 district-muzaffarabad,Q2428174,XJK.002.002.002,Muzaffarabad,ضلع مظفر آباد,wikidata,azad-kashmir,Muzaffarabad,1349,34.3509,73.5842,2,22,
 district-neelum,Q2428449,XJK.002.002.003,Neelum,ضلع نیلم,wikidata,azad-kashmir,Muzaffarabad,3567,34.8085,74.1903,3,23,
 district-bagh,Q2571473,XJK.002.003.001,Bagh,ضلع باغ,wikidata,azad-kashmir,Poonch,693,33.992,73.739,3,19,
