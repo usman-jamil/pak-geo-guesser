@@ -101,6 +101,8 @@ export const S = {
   searchLabel: 'جگہ تلاش کریں',
   searchNone: 'کوئی جگہ نہیں ملی',
   districts: 'اضلاع',
+  cardExpand: 'تفصیل دیکھیں',
+  cardCollapse: 'تفصیل بند کریں',
   cardLoading: 'لوڈ ہو رہا ہے…',
   cardFailed: 'اس جگہ کی معلومات لوڈ نہیں ہو سکیں۔',
   cardNoText: 'اس جگہ کی تفصیل ابھی دستیاب نہیں۔',

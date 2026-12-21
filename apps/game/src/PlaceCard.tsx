@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { loadExploreCard, type ExploreCard, type GameLocation } from '@pkgeo/data';
 import { haversineKm, pointInMultiPolygon, type MultiPolygon } from '@pkgeo/geo-core';
-import { DISTRICT_PLACES_MAX, NEARBY_KM, NEARBY_MAX } from './config';
+import { DISTRICT_PLACES_MAX, NEARBY_KM, NEARBY_MAX, PEEK_FACTS, PHONE_QUERY, SHEET_SWIPE_PX } from './config';
 import type { Subject } from './explore-labels';
 import { KIND_NAMES, PROVINCE_NAMES, S } from './strings';
 
@@ -36,10 +36,25 @@ function factRows(subject: Subject, card: ExploreCard | null, district: GameLoca
   return rows.filter(([, value]) => value !== '');
 }
 
+/** Whether the screen is phone-sized, kept current as the window changes. */
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_QUERY);
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return phone;
+}
+
 /**
- * The exploration card: a dialog on a wide screen, a sheet from the bottom on a
- * phone. The description comes from Wikipedia and is untrusted, so it is only
- * ever rendered as plain text.
+ * The exploration card. On a wide screen it is a dialog. On a phone it is a
+ * panel at the bottom of the map: collapsed, it shows the name and a couple of
+ * facts and leaves the map free to pan, zoom and tap; expanded, it shows
+ * everything. The description comes from Wikipedia and is untrusted, so it is
+ * only ever rendered as plain text.
  */
 export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Props) {
   const id = subject.type === 'place' ? subject.place.id : subject.line.id;
@@ -48,6 +63,14 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
   const body = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
   const pressedBackdrop = useRef(false);
+  const phone = usePhone();
+  const [expanded, setExpanded] = useState(false);
+  // How far the panel is being dragged down, in pixels.
+  const [pull, setPull] = useState(0);
+  const drag = useRef<{ pointer: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  // The dialog and the expanded panel take over the screen; the collapsed panel does not.
+  const modal = !phone || expanded;
 
   useEffect(() => {
     let cancelled = false;
@@ -61,6 +84,8 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
       })
       .catch(() => !cancelled && setState('failed'));
     body.current?.scrollTo(0, 0);
+    // Another place starts collapsed, so the map shows where it is.
+    setExpanded(false);
     return () => {
       cancelled = true;
     };
@@ -69,11 +94,52 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
   useEffect(() => {
     // Focus moves to the dialog itself, not its close button: the Enter that chose a
     // search result is still held down and would press the button.
-    dialog.current?.focus();
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    // The collapsed panel leaves the focus where it is: the player is still using the map.
+    if (modal) dialog.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (phone && expanded) setExpanded(false);
+      else onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, modal, phone, expanded]);
+
+  // The panel's header is its handle: a tap switches between collapsed and
+  // expanded, a drag up expands, a drag down collapses and then closes.
+  const fromCloseButton = (target: EventTarget) => target instanceof Element && target.closest('.place-close') !== null;
+  const dragStart = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!phone || fromCloseButton(event.target)) return;
+    drag.current = { pointer: event.pointerId, y: event.clientY };
+    swiped.current = false;
+    // Capture keeps the drag going when the finger leaves the header. A pointer
+    // that has already ended cannot be captured; the drag then simply ends early.
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* not captured */
+    }
+  };
+  const dragMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (drag.current?.pointer === event.pointerId) setPull(Math.max(0, event.clientY - drag.current.y));
+  };
+  const dragEnd = (event: ReactPointerEvent<HTMLElement>, cancelled = false) => {
+    if (drag.current?.pointer !== event.pointerId) return;
+    const moved = event.clientY - drag.current.y;
+    drag.current = null;
+    setPull(0);
+    if (cancelled || Math.abs(moved) < SHEET_SWIPE_PX) return;
+    // The click that may follow a drag must not also toggle the panel.
+    swiped.current = true;
+    if (moved < 0) setExpanded(true);
+    else if (expanded) setExpanded(false);
+    else onClose();
+  };
+  const headClick = (event: React.MouseEvent<HTMLElement>) => {
+    if (!phone || fromCloseButton(event.target)) return;
+    if (swiped.current) swiped.current = false;
+    else setExpanded(!expanded);
+  };
 
   const place = subject.type === 'place' ? subject.place : null;
 
@@ -103,44 +169,51 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
   // A motorway has facts and no description, so "no description yet" would be wrong for it.
   const expectsText = subject.type === 'place' || subject.line.kind === 'river';
 
-  return (
-    <div
-      className="place-backdrop"
-      // Closes only for a press that began on the backdrop itself, never for a
-      // click that began somewhere else before the card was there.
-      onPointerDown={(event) => {
-        pressedBackdrop.current = event.target === event.currentTarget;
-      }}
-      onClick={(event) => {
-        if (pressedBackdrop.current && event.target === event.currentTarget) onClose();
-        pressedBackdrop.current = false;
-      }}
-    >
-      <article className="place" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="place-title" onClick={(event) => event.stopPropagation()}>
-        <header className="place-head">
-          <div>
-            <h2 id="place-title">{title}</h2>
-            <p className="place-sub">
-              {kind && <span className="place-kind">{kind}</span>}
-              {place && <span>{PROVINCE_NAMES[place.province] ?? ''}</span>}
-            </p>
+  const facts = (shown: Array<[string, string]>) =>
+    shown.length > 0 && (
+      <dl className="place-facts">
+        {shown.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
-          <button type="button" className="place-close" onClick={onClose} aria-label={S.close} title={S.close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" /></svg>
-          </button>
-        </header>
+        ))}
+      </dl>
+    );
 
+  const article = (
+    <article
+      className={phone ? `place sheet ${expanded ? 'expanded' : 'peek'}` : 'place'}
+      style={pull ? { transform: `translateY(${pull}px)`, transition: 'none' } : undefined}
+      ref={dialog}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal={modal}
+      aria-labelledby="place-title"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <header className="place-head" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={(event) => dragEnd(event, true)} onClick={headClick}>
+        {phone && <button type="button" className="place-handle" aria-expanded={expanded} aria-label={expanded ? S.cardCollapse : S.cardExpand} />}
+        <div>
+          <h2 id="place-title">{title}</h2>
+          <p className="place-sub">
+            {kind && <span className="place-kind">{kind}</span>}
+            {place && <span>{PROVINCE_NAMES[place.province] ?? ''}</span>}
+          </p>
+        </div>
+        <button type="button" className="place-close" onClick={onClose} aria-label={S.close} title={S.close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" /></svg>
+        </button>
+      </header>
+
+      {phone && !expanded ? (
+        <div className="place-body">
+          {facts(rows.slice(0, PEEK_FACTS))}
+          <button type="button" className="place-more" onClick={() => setExpanded(true)}>{S.cardExpand}</button>
+        </div>
+      ) : (
         <div className="place-body" ref={body}>
-          {rows.length > 0 && (
-            <dl className="place-facts">
-              {rows.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          {facts(rows)}
 
           {state === 'loading' && <p className="place-note">{S.cardLoading}</p>}
           {state === 'failed' && <p className="place-note" role="alert">{S.cardFailed}</p>}
@@ -184,7 +257,46 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
             </footer>
           )}
         </div>
-      </article>
+      )}
+    </article>
+  );
+
+  // A phone: no backdrop while collapsed, so the map behind stays in use. Expanded,
+  // a tap outside the panel collapses it again.
+  if (phone) {
+    return (
+      <>
+        {expanded && (
+          <div
+            className="place-scrim"
+            onPointerDown={() => {
+              pressedBackdrop.current = true;
+            }}
+            onClick={() => {
+              if (pressedBackdrop.current) setExpanded(false);
+              pressedBackdrop.current = false;
+            }}
+          />
+        )}
+        {article}
+      </>
+    );
+  }
+
+  return (
+    <div
+      className="place-backdrop"
+      // Closes only for a press that began on the backdrop itself, never for a
+      // click that began somewhere else before the card was there.
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedBackdrop.current && event.target === event.currentTarget) onClose();
+        pressedBackdrop.current = false;
+      }}
+    >
+      {article}
     </div>
   );
 }

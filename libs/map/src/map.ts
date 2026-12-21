@@ -93,6 +93,12 @@ export interface PakistanMap {
   setMarks(marks: MapMarks | null): void;
   /** Zooms and pans so the target fills the free part of the viewport, within the zoom limits. */
   focus(target: FocusTarget): void;
+  /**
+   * Pans, without zooming, by the least that puts the point in the part of the
+   * viewport the padding leaves free. Does nothing when it is already there;
+   * stops at the pan limits.
+   */
+  reveal(point: { lon: number; lat: number }, padding?: FocusTarget['padding']): void;
   /** Called for a tap or click that was not a pan or a pinch. */
   onTap(listener: (point: MapPoint) => void): () => void;
   onViewChange(listener: (view: MapView) => void): () => void;
@@ -524,6 +530,21 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
     selection.call(zoomBehavior.scaleBy, 1);
   }
 
+  function reveal(point: { lon: number; lat: number }, padding?: FocusTarget['padding']) {
+    const p = projection([point.lon, point.lat]);
+    if (!paths || !p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return;
+    const { k, x, y } = transform;
+    const pad = { top: 0, right: 0, bottom: 0, left: 0, ...padding };
+    const margin = 24;
+    const sx = p[0] * k + x;
+    const sy = p[1] * k + y;
+    const shift = (at: number, low: number, high: number) => (high < low ? (low + high) / 2 - at : at < low ? low - at : at > high ? high - at : 0);
+    const dx = shift(sx, pad.left + margin, width - pad.right - margin);
+    const dy = shift(sy, pad.top + margin, height - pad.bottom - margin);
+    // translateBy works in map units and keeps to the pan limits.
+    if (dx || dy) selection.call(zoomBehavior.translateBy, dx / k, dy / k);
+  }
+
   /** An area name is centred on its point; every other name sits above its marker. */
   const labelTop = (state: LabelState, sy: number) =>
     state.label.marker === 'none' ? sy - state.height / 2 : sy - state.height - LABEL_GAP_ABOVE_DOT;
@@ -656,6 +677,7 @@ export function createPakistanMap(container: HTMLElement, topology: MapTopology,
       requestDraw();
     },
     focus,
+    reveal,
     onTap(listener) {
       tapListeners.add(listener);
       return () => tapListeners.delete(listener);

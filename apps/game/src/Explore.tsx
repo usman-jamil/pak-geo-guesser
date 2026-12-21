@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildSearchIndex, searchLocations, SEARCH_MIN_CHARS, type GameLocation, type LineName, type MapTopology, type MountainRange } from '@pkgeo/data';
 import type { MultiPolygon } from '@pkgeo/geo-core';
 import { createPakistanMap, tapTargetAt, type MapPoint, type MapView, type PakistanMap } from '@pkgeo/map';
-import { GHOST_CLICK_MS, EXPLORE_PADDING, FONT_FAMILY, LINE_TAP_TOLERANCE_PX } from './config';
+import { EXPLORE_PADDING, FONT_FAMILY, GHOST_CLICK_MS, LINE_TAP_TOLERANCE_PX, PEEK_HEIGHT_PX, PHONE_QUERY } from './config';
 import { exploreLabels, exploreTargets, type Subject } from './explore-labels';
 import { PlaceCard } from './PlaceCard';
 import { KIND_NAMES, PROVINCE_NAMES, S } from './strings';
@@ -16,6 +16,9 @@ interface Props {
   districts: Map<string, MultiPolygon>;
   onBack(): void;
 }
+
+/** The map space the interface covers: the search bar, and on a phone the card's collapsed panel. */
+const freeSpace = () => (window.matchMedia(PHONE_QUERY).matches ? { ...EXPLORE_PADDING, bottom: PEEK_HEIGHT_PX } : EXPLORE_PADDING);
 
 /**
  * Exploration mode: the map with names, a search over every place, and a card
@@ -53,7 +56,7 @@ export function Explore({ topology, locations, lineNames, ranges, districts, onB
 
   /** Brings a place into view, pins it and opens its card. */
   const openPlace = useCallback((place: GameLocation) => {
-    map.current?.focus({ points: [place], padding: EXPLORE_PADDING });
+    map.current?.focus({ points: [place], padding: freeSpace() });
     map.current?.setMarks({ guess: { lon: place.lon, lat: place.lat } });
     setOpen({ type: 'place', place });
     setResultsOpen(false);
@@ -71,6 +74,9 @@ export function Explore({ topology, locations, lineNames, ranges, districts, onB
       if (!subject) return;
       instance.setMarks(subject.type === 'place' ? { guess: { lon: subject.place.lon, lat: subject.place.lat } } : null);
       setOpen(subject);
+      // On a phone the card's panel covers the bottom of the map: slide the tapped
+      // spot out from under it, at the same zoom.
+      if (window.matchMedia(PHONE_QUERY).matches) instance.reveal(subject.type === 'place' ? subject.place : point, freeSpace());
       // The map reports a tap when the finger lifts. A touch screen then sends a
       // click to whatever is under the finger by that time, which is the card
       // that just opened: its backdrop, its close button or a nearby-place
