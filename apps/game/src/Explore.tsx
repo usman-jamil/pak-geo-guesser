@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildSearchIndex, searchLocations, SEARCH_MIN_CHARS, type GameLocation, type LineName, type MapTopology, type MountainRange } from '@pkgeo/data';
 import type { MultiPolygon } from '@pkgeo/geo-core';
 import { createPakistanMap, tapTargetAt, type MapPoint, type MapView, type PakistanMap } from '@pkgeo/map';
-import { EXPLORE_PADDING, FONT_FAMILY, LINE_TAP_TOLERANCE_PX } from './config';
+import { GHOST_CLICK_MS, EXPLORE_PADDING, FONT_FAMILY, LINE_TAP_TOLERANCE_PX } from './config';
 import { exploreLabels, exploreTargets, type Subject } from './explore-labels';
 import { PlaceCard } from './PlaceCard';
 import { KIND_NAMES, PROVINCE_NAMES, S } from './strings';
@@ -71,6 +71,17 @@ export function Explore({ topology, locations, lineNames, ranges, districts, onB
       if (!subject) return;
       instance.setMarks(subject.type === 'place' ? { guess: { lon: subject.place.lon, lat: subject.place.lat } } : null);
       setOpen(subject);
+      // The map reports a tap when the finger lifts. A touch screen then sends a
+      // click to whatever is under the finger by that time, which is the card
+      // that just opened: its backdrop, its close button or a nearby-place
+      // button. That click would close or replace the card at once, so it is
+      // dropped.
+      const dropClick = (event: MouseEvent) => {
+        event.stopPropagation();
+        event.preventDefault();
+      };
+      window.addEventListener('click', dropClick, { capture: true, once: true });
+      window.setTimeout(() => window.removeEventListener('click', dropClick, { capture: true }), GHOST_CLICK_MS);
     });
     return () => {
       stopView();

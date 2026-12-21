@@ -37,6 +37,8 @@ export const EXPLORE_LINE_PRIORITY = { river: 1.9e9, motorway: 2.95e9 } as const
 export const EXPLORE_PADDING = { top: 96 };
 /** A tap this close to the centre of a river or motorway name opens the line, whatever else is near. */
 export const LINE_TAP_TOLERANCE_PX = 18;
+/** After a map tap opens a card, the click a touch screen sends next is ignored for this long. */
+export const GHOST_CLICK_MS = 500;
 /** A card lists places within this distance as "nearby". */
 export const NEARBY_KM = 40;
 export const NEARBY_MAX = 8;

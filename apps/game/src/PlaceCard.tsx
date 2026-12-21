@@ -47,6 +47,7 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const body = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
+  const pressedBackdrop = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,7 +104,18 @@ export function PlaceCard({ subject, locations, districts, onOpen, onClose }: Pr
   const expectsText = subject.type === 'place' || subject.line.kind === 'river';
 
   return (
-    <div className="place-backdrop" onClick={onClose}>
+    <div
+      className="place-backdrop"
+      // Closes only for a press that began on the backdrop itself, never for a
+      // click that began somewhere else before the card was there.
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedBackdrop.current && event.target === event.currentTarget) onClose();
+        pressedBackdrop.current = false;
+      }}
+    >
       <article className="place" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="place-title" onClick={(event) => event.stopPropagation()}>
         <header className="place-head">
           <div>
