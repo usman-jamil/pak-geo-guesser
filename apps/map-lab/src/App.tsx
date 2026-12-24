@@ -386,6 +386,9 @@ function Lab({ topology, cities, districts, mountains, ranges, locations }: Load
           Reset view
         </button>
         <p className="lab-hint">Click a name on the map to open its card, or search: arrow keys and Enter choose a result.</p>
+        <p className="lab-hint">
+          <a href="#photos" onClick={() => window.setTimeout(() => window.location.reload())}>Review the photos</a>
+        </p>
         </div>
       </aside>
       {open && <PlaceCard place={open} all={locations} onOpen={setOpen} onClose={closeCard} />}

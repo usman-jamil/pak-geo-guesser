@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DAILY, addDays, pakistanDate } from '@pkgeo/geo-core';
 
 const root = join(import.meta.dirname, '..');
 const DEV_ORIGIN = 'http://localhost:4201';
@@ -57,6 +58,34 @@ describe('scores', () => {
     const db = await mf.getD1Database('DB');
     const { results } = await db.prepare("SELECT * FROM score_counts WHERE game_type = 'sindh-5'").all();
     expect(results).toEqual([{ game_type: 'sindh-5', score: 33, count: 2 }]);
+  });
+
+  it('counts the daily challenge of today and yesterday in Pakistan, each day on its own', async () => {
+    const today = pakistanDate(Date.now());
+    const yesterday = addDays(today, -1);
+    expect(await (await report(`daily-${today}`, 70)).json()).toEqual({ games: 1, lower: 0 });
+    expect(await (await report(`daily-${today}`, 90)).json()).toEqual({ games: 2, lower: 1 });
+    expect(await (await report(`daily-${yesterday}`, 10)).json()).toEqual({ games: 1, lower: 0 });
+    const db = await mf.getD1Database('DB');
+    const { results } = await db.prepare("SELECT game_type, score, count FROM score_counts WHERE game_type LIKE 'daily-%' ORDER BY game_type, score").all();
+    expect(results).toEqual([
+      { game_type: `daily-${yesterday}`, score: 10, count: 1 },
+      { game_type: `daily-${today}`, score: 70, count: 1 },
+      { game_type: `daily-${today}`, score: 90, count: 1 },
+    ]);
+  });
+
+  it.each([
+    ['a daily challenge two days old', () => `daily-${addDays(pakistanDate(Date.now()), -2)}`],
+    ['a daily challenge of tomorrow', () => `daily-${addDays(pakistanDate(Date.now()), 1)}`],
+    ['a daily challenge of no real date', () => 'daily-2026-02-30'],
+    ['a daily type with something after the date', () => `daily-${pakistanDate(Date.now())}-x`],
+    ['a photo game before any photo is approved', () => 'photo-5'],
+    ['a photo game of a length that does not exist', () => 'photo-20'],
+  ])('refuses %s', async (_, gameType) => {
+    const response = await report(gameType(), 50);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'invalid' });
   });
 
   it.each([
@@ -159,5 +188,91 @@ describe('share previews', () => {
   it('is not rate limited', async () => {
     const ip = client();
     for (let i = 0; i < 15; i++) expect((await call('/s/all/10/50/', {}, ip)).status).toBe(200);
+  });
+});
+
+describe('shared game previews', () => {
+  const path = '/s/c/a1b2c3/n/punjab/10/21i3v9/82/';
+
+  it('writes the preview of a shared game, with a button that opens the same game', async () => {
+    const response = await call(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    expect(response.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
+    const html = await response.text();
+    expect(html).toContain(`<meta property="og:url" content="https://geo.logfn.io${path}">`);
+    expect(html).toContain('<meta property="og:title" content="100 میں سے 82: کیا آپ یہ اسکور توڑ سکتے ہیں؟">');
+    expect(html).toContain('<meta property="og:image" content="https://geo.logfn.io/share/82.png">');
+    expect(html).toContain('پنجاب کے 10 سوالات');
+    expect(html).toContain('<a href="https://geo.logfn.io/#c/a1b2c3/n/punjab/10/21i3v9/82">');
+  });
+
+  it('accepts a photo game, the path without its last slash, and HEAD', async () => {
+    const photo = await call('/s/c/zzzzzz/p/all/5/0/100');
+    expect(photo.status).toBe(200);
+    expect(await photo.text()).toContain('تصویر دیکھ کر 5 مقامات');
+    const head = await call(path, { method: 'HEAD' });
+    expect([head.status, await head.text()]).toEqual([200, '']);
+  });
+
+  it.each([
+    '/s/c/', '/s/c/a1b2c3/n/punjab/10/21i3v9/', '/s/c/a1b2c3/n/punjab/10/21i3v9/82/extra/', '/s/c/a1b2c3/n/punjab/10/21i3v9/82//',
+    '/s/c/A1B2C3/n/punjab/10/21i3v9/82/', '/s/c/a1b2c/n/punjab/10/21i3v9/82/', '/s/c/a1b2c3/x/punjab/10/21i3v9/82/', '/s/c/a1b2c3/n/lahore/10/21i3v9/82/',
+    '/s/c/a1b2c3/n/punjab/7/21i3v9/82/', '/s/c/a1b2c3/n/punjab/10/zzzzzzz/82/', '/s/c/a1b2c3/n/punjab/10/21i3v9/101/', '/s/c/a1b2c3/n/punjab/10/21i3v9/082/',
+    '/s/c/a1b2c3/p/punjab/10/21i3v9/82/', '/s/c/a1b2c3/p/all/20/21i3v9/82/', '/s/c/a1b2c3/n/punjab/10/%3Cscript%3E/82/', '/s/c/a1b2c3/n/punjab/10/<script>/82/',
+  ])('answers %s with a short-lived 404 page', async (bad) => {
+    const response = await call(bad);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=60');
+    expect(await response.text()).not.toContain('<script');
+  });
+});
+
+describe('daily challenge previews', () => {
+  const today = pakistanDate(Date.now());
+
+  it('writes the preview of a shared daily result', async () => {
+    const response = await call(`/s/d/${today}/82/`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    const html = await response.text();
+    expect(html).toContain(`<meta property="og:url" content="https://geo.logfn.io/s/d/${today}/82/">`);
+    expect(html).toContain('روزانہ چیلنج');
+    expect(html).toContain('100 میں سے 82');
+    expect(html).toContain('<meta property="og:image" content="https://geo.logfn.io/share/82.png">');
+    expect(html).toContain('<a href="https://geo.logfn.io/#d">');
+  });
+
+  it('accepts every day from the epoch to today, without the last slash too', async () => {
+    expect((await call(`/s/d/${DAILY.epoch}/0`)).status).toBe(200);
+    expect((await call(`/s/d/${addDays(today, -1)}/100/`)).status).toBe(200);
+  });
+
+  it.each([
+    ['a day in the future', () => `/s/d/${addDays(pakistanDate(Date.now()), 1)}/50/`],
+    ['a day before the epoch', () => `/s/d/${addDays(DAILY.epoch, -1)}/50/`],
+    ['a date that does not exist', () => '/s/d/2026-12-32/50/'],
+    ['a date in another shape', () => '/s/d/24-12-2026/50/'],
+    ['a score above 100', () => `/s/d/${DAILY.epoch}/101/`],
+    ['a score with a leading zero', () => `/s/d/${DAILY.epoch}/050/`],
+    ['a missing score', () => `/s/d/${DAILY.epoch}/`],
+    ['an extra part', () => `/s/d/${DAILY.epoch}/50/x/`],
+    ['markup in the date', () => '/s/d/<script>/50/'],
+  ])('answers %s with a short-lived 404 page', async (_, bad) => {
+    const response = await call(bad());
+    expect(response.status).toBe(404);
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=60');
+    expect(await response.text()).not.toContain('<script');
+  });
+});
+
+describe('Revision 1 share links', () => {
+  it('still answer exactly as before', async () => {
+    const response = await call('/s/all/10/82/');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('<meta property="og:url" content="https://geo.logfn.io/s/all/10/82/">');
+    expect(html).toContain('10 سوالات میں 100 میں سے 82');
+    expect(html).toContain('<a href="https://geo.logfn.io/">');
   });
 });

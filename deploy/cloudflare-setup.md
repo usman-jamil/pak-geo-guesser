@@ -164,6 +164,61 @@ gh variable delete SHARE_PAGES_FROM_WORKER --repo usman-jamil/pak-geo-guesser
 
 There is no way back to static pages short of restoring the loop from git history: if the Worker is down, share links fail until it is back.
 
+## Revision 2: what changes in Cloudflare and Front Door
+
+Nothing has to be set up. This section records what was checked.
+
+| Item | Change |
+|---|---|
+| D1 schema | **None.** No new migration; the deploy workflow's migration step finds nothing to apply |
+| D1 data | `score_counts` gains rows for new game types: `daily-{YYYY-MM-DD}` (at most 101 rows a day, about 37,000 a year, a few megabytes at most), and `photo-5` and `photo-10` once photo-only games are offered |
+| Worker bindings, variables, secrets | None |
+| Rate limit, CORS, refusal codes, cache headers | Unchanged |
+| Worker routes and DNS | None. The new pages are under `/s/`, which the Worker already serves |
+| Front Door | None. The existing `/s/*` route and its caching cover `/s/c/...` and `/s/d/...` |
+| GitHub secrets and variables | None |
+
+**Order of release.** The game's share links point at the new pages, so the Worker must be live first. One `prod-*` tag starts both workflows; wait for **Deploy API** to finish, then check:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://geo.logfn.io/s/d/$(TZ=Asia/Karachi date +%F)/50/
+```
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://geo.logfn.io/s/c/aaaaaa/n/all/10/1/50/
+```
+
+Both should print `200`. Then confirm Front Door caches them: run this twice and look for `x-cache: TCP_HIT` the second time.
+
+```bash
+curl -s -o /dev/null -D - https://geo.logfn.io/s/c/aaaaaa/n/all/10/1/50/ | grep -i -E "x-cache|cache-control"
+```
+
+This was not checked against the live site when Revision 2 was built, because nothing was deployed.
+
+**The request allowance.** Workers Free allows 100,000 requests a day. A challenge link is a different URL for every game, so the cache only helps when the same link is fetched again:
+
+| Source | Requests to the Worker |
+|---|---|
+| A finished game | 1 (the score report) |
+| A link shared to Facebook or LinkedIn | About 2 to 5: the site's crawler, then the first reader at each Front Door location, each cached for a day |
+| A link shared to WhatsApp | 0. The message carries the game link (`/#c/...`), which is a static page |
+| A daily result page | 101 URLs a day at most, so nearly always served from the cache |
+
+At 5 requests per newly shared link, 10,000 new Facebook or LinkedIn shares and 50,000 finished games in one day fit the allowance. Someone requesting made-up challenge URLs can use it up, since every one is a cache miss: the Worker's rate limit covers only `/api/*`. If that happens, add a Front Door or Cloudflare rate-limit rule on `/s/c/*`, or move to Workers Paid. When the allowance runs out, share previews and percentiles stop until midnight UTC; the game itself keeps working.
+
+**Resetting a day's daily percentiles** after abuse:
+
+```bash
+npx wrangler d1 execute pkgeo --remote --command "DELETE FROM score_counts WHERE game_type = 'daily-2026-12-25'"
+```
+
+**Tidying old daily rows** (optional; they are small):
+
+```bash
+npx wrangler d1 execute pkgeo --remote --command "DELETE FROM score_counts WHERE game_type LIKE 'daily-%' AND game_type < 'daily-2026-12-01'"
+```
+
 ## Keeping the Worker available
 
 - **Workers do not sleep.** There is nothing to keep warm and no ping to schedule; a request starts the Worker in a few milliseconds.

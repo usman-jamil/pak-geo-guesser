@@ -139,6 +139,8 @@ export interface GameLocation {
   showProvince?: boolean;
   /** File name under `img/`, when a photo exists. */
   image?: string;
+  /** True when a person approved the photo for photo-only games, where no name is shown. */
+  photoMode?: boolean;
 }
 
 /** The units in the map data that make up each region a game can be restricted to. */

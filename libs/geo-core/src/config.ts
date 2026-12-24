@@ -35,6 +35,49 @@ export const QUOTAS: Record<QuestionCount, Quota> = {
   20: { category: { city: 10, place: 6, district: 4 }, tier: { 1: 8, 2: 6, 3: 4, 4: 2 }, maxPerProvince: 8 },
 };
 
+/** What a question shows: the place's name (and its photo when there is one), or only its photo. */
+export type Prompt = 'name' | 'photo';
+
+/** Photo-only games come in these lengths. */
+export const PHOTO_COUNTS = [5, 10] as const satisfies readonly QuestionCount[];
+export type PhotoCount = (typeof PHOTO_COUNTS)[number];
+/** Photo-only games are offered once this many photos are approved for them. */
+export const PHOTO_MODE_MIN_POOL = 60;
+/** A city is asked by photo alone only up to this tier; a district never is. */
+export const PHOTO_MAX_CITY_TIER: Tier = 2;
+/** Photo-only games: places first, because a place is what a photo shows. */
+export const PHOTO_QUOTAS: Record<PhotoCount, Quota> = {
+  5: { category: { city: 1, place: 4, district: 0 }, tier: { 1: 2, 2: 2, 3: 1, 4: 0 }, maxPerProvince: 3 },
+  10: { category: { city: 3, place: 7, district: 0 }, tier: { 1: 4, 2: 3, 3: 2, 4: 1 }, maxPerProvince: 5 },
+};
+
+/** The daily challenge: the same questions for everyone on one Pakistan calendar day. */
+export const DAILY = {
+  count: 5,
+  /** Day 0. No daily challenge exists before it. */
+  epoch: '2026-12-01',
+  /** Pakistan has no daylight saving, so its date is always UTC plus this. */
+  utcOffsetHours: 5,
+  /** A place asked today is not asked again for this many days. */
+  noRepeatDays: 30,
+  /**
+   * What a day aims for. The tier row is a target: a tier with too few entries
+   * to give that many a day without repeating passes the rest to the next one.
+   * No expert question is ever asked.
+   */
+  quota: { category: { city: 2, place: 2, district: 1 }, tier: { 1: 2, 2: 2, 3: 1, 4: 0 }, maxPerProvince: 2 } satisfies Quota,
+  /** How many past results the device keeps. */
+  historyDays: 30,
+} as const;
+
+/** The square a daily question earns, best first: at least `min` points. */
+export const DAILY_BANDS = [
+  { min: 90, square: '🟩', color: '#3aa655' },
+  { min: 60, square: '🟨', color: '#e6c229' },
+  { min: 30, square: '🟧', color: '#e8892b' },
+  { min: 0, square: '🟥', color: '#d6453d' },
+] as const;
+
 /** The regions a game can be restricted to. */
 export const REGIONS = ['punjab', 'sindh', 'khyber-pakhtunkhwa', 'balochistan', 'gilgit-baltistan', 'azad-kashmir'] as const;
 export type Region = (typeof REGIONS)[number];

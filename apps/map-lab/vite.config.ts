@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
+import { photoReview } from './photo-review-plugin';
 
 const root = import.meta.dirname;
 const lib = (name: string) => join(root, '../../libs', name, 'src/index.ts');
@@ -11,7 +12,8 @@ export default defineConfig({
   cacheDir: '../../node_modules/.vite/apps/map-lab',
   // Generated map data and location lists are served straight from the data library.
   publicDir: '../../libs/data/assets',
-  plugins: [react()],
+  // photoReview: the photo review page (#photos) saves to libs/data/sources/photo-review.csv through the dev server.
+  plugins: [react(), photoReview()],
   // Keep in step with "paths" in tsconfig.base.json.
   resolve: { alias: { '@pkgeo/data': lib('data'), '@pkgeo/map': lib('map') } },
   server: { port: 4200, host: 'localhost' },

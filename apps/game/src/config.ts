@@ -62,3 +62,7 @@ export const API_TIMEOUT_MS = 4000;
 
 /** Screen space taken by the question card and the action bar, so the map can avoid it. */
 export const MAP_PADDING = { top: 150, bottom: 96 };
+/** A named question with a photo: the photo sits above the name, so the card is taller. */
+export const NAMED_PHOTO_MAP_PADDING = { top: 215, bottom: 96 };
+/** A photo-only question's card is taller: the photo is the question. */
+export const PHOTO_MAP_PADDING = { top: 250, bottom: 96 };

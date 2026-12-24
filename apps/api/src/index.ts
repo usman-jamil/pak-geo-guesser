@@ -3,12 +3,15 @@
 //   POST /api/scores            counts a finished game and answers with the numbers
 //                               the game needs for a percentile
 //   GET  /api/health            for manual checks
-//   GET  /s/{region}/{count}/{score}/   the preview page a share link opens
+//   GET  /s/c/{version}/{n|p}/{region}/{count}/{seed}/{score}/
+//                               the preview of a shared game; its button opens the same game
+//   GET  /s/d/{date}/{score}/   the preview of a shared daily challenge result
+//   GET  /s/{region}/{count}/{score}/   the Revision 1 preview, kept for links already shared
 //
 // Nothing about a player is stored or logged. Refusals are codes ("invalid",
 // "busy", "not-found"); the game words them in Urdu.
-import { QUESTION_COUNTS, REGIONS, type QuestionCount, type Region } from '@pkgeo/geo-core';
-import { SHARE, shareNotFoundPage, sharePage } from '@pkgeo/share';
+import { QUESTION_COUNTS, REGIONS, challengeCode, isOpenDailyType, isPlayedDate, parseChallengeCode, type Challenge, type QuestionCount, type Region } from '@pkgeo/geo-core';
+import { SHARE, challengePage, dailyPage, shareNotFoundPage, sharePage } from '@pkgeo/share';
 import gameTypes from './generated/game-types.json';
 
 export interface Env {
@@ -69,16 +72,49 @@ export function parseSharePath(pathname: string): { region: Region | null; count
   return { region: region === 'all' ? null : (region as Region), count: questionCount, score: Number(score) };
 }
 
+/** The path with one trailing slash removed, so both spellings of a link work. */
+const withoutLastSlash = (pathname: string) => (pathname.endsWith('/') ? pathname.slice(0, -1) : pathname);
+
+/** `/s/c/{version}/{n|p}/{region}/{count}/{seed}/{score}/`: a shared game. The version and seed are checked by pattern only. */
+export function parseChallengePath(pathname: string): Challenge | null {
+  return pathname.startsWith('/s/c/') ? parseChallengeCode(withoutLastSlash(pathname).slice(3)) : null;
+}
+
+/** `/s/d/{YYYY-MM-DD}/{score}/`: a shared daily result. The date must be a real one that has had a challenge. */
+export function parseDailyPath(pathname: string, now: number): { date: string; score: number } | null {
+  const parts = withoutLastSlash(pathname).split('/');
+  if (parts.length !== 5 || parts[1] !== 's' || parts[2] !== 'd') return null;
+  const [, , , date = '', score = ''] = parts;
+  if (!isPlayedDate(date, now) || !SCORE_PATTERN.test(score)) return null;
+  return { date, score: Number(score) };
+}
+
+function previewHtml(pathname: string, now: number): string | null {
+  const challenge = parseChallengePath(pathname);
+  if (challenge) return challengePage({ score: challenge.score, count: challenge.count, region: challenge.region, prompt: challenge.prompt, code: challengeCode(challenge) });
+  const daily = parseDailyPath(pathname, now);
+  if (daily) return dailyPage(daily);
+  const result = parseSharePath(pathname);
+  return result ? sharePage(result) : null;
+}
+
 function preview(request: Request, pathname: string): Response {
   if (request.method !== 'GET' && request.method !== 'HEAD') return page(shareNotFoundPage(), 405, NOT_FOUND_CACHE, request.method);
-  const result = parseSharePath(pathname);
-  return result ? page(sharePage(result), 200, PREVIEW_CACHE, request.method) : page(shareNotFoundPage(), 404, NOT_FOUND_CACHE, request.method);
+  const html = previewHtml(pathname, Date.now());
+  return html ? page(html, 200, PREVIEW_CACHE, request.method) : page(shareNotFoundPage(), 404, NOT_FOUND_CACHE, request.method);
 }
 
 // ---- Scores ---------------------------------------------------------------------
 
+/**
+ * A game type the API counts: one of the generated list (`all-10`, `punjab-5`,
+ * and `photo-5` once photo games exist), or the daily challenge of today or
+ * yesterday in Pakistan, which is checked by rule and not listed.
+ */
+export const isGameType = (gameType: string, now: number): boolean => GAME_TYPES.has(gameType) || isOpenDailyType(gameType, now);
+
 /** The body of a score report, or null when it is anything else. */
-export function parseScoreReport(text: string): { gameType: string; score: number } | null {
+export function parseScoreReport(text: string, now: number = Date.now()): { gameType: string; score: number } | null {
   let body: unknown;
   try {
     body = JSON.parse(text);
@@ -87,7 +123,7 @@ export function parseScoreReport(text: string): { gameType: string; score: numbe
   }
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
   const { gameType, score } = body as Record<string, unknown>;
-  if (typeof gameType !== 'string' || !GAME_TYPES.has(gameType)) return null;
+  if (typeof gameType !== 'string' || !isGameType(gameType, now)) return null;
   if (typeof score !== 'number' || !Number.isInteger(score) || score < 0 || score > 100) return null;
   return { gameType, score };
 }

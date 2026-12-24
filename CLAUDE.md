@@ -2,7 +2,7 @@
 
 Guidance for Claude Code working in this repository. This file records the final decisions for the project. If something is not covered here, check "Open questions" at the bottom and ask before building.
 
-**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share preview images. `apps/api` is deployed at `geo-api.logfn.io` (first release `prod-0.2`, 2026-12-20). Still missing before release: place photos, the offline and install support (`vite-plugin-pwa`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
+**State of the build.** The four libraries and three apps exist. `apps/game` is playable end to end and deployed; `npm run build` produces the static site with its share preview images. `apps/api` is deployed at `geo-api.logfn.io` (first release `prod-0.2`, 2026-12-20). Revision 2 (daily challenge, "beat my score" links, photos) is built but not released; see its section below. Still missing before release: the owner's review of the photos, the offline and install support (`vite-plugin-pwa`), the curated YAML (the game is compiled from the candidate lists by `tools/pipeline/build-locations.mjs` for now), and the human review of the Urdu text. The location list and the map are still being refined; see "Refinement pipeline" and "Current state of the map data".
 
 ## Revision 1 (complete and live since `prod-0.2`)
 
@@ -19,6 +19,38 @@ Player feedback led to a first revision. The full brief is `revisions/revision-1
 - **Not in this revision:** public lists (dropped on 2026-12-20: more complexity than they return), photo challenges, difficulty levels, live news, an events feed.
 - **The game must keep working when the API is unreachable.**
 
+## Revision 2 (built 2026-12-24, not yet released)
+
+Three features to bring players back and make sharing a challenge. The brief is `revisions/revision-2.md`.
+
+- **Daily challenge.** One game of 5 questions a day, the same for everyone, all of Pakistan. The day changes at midnight Pakistan time (UTC+5, fixed). One scored attempt per device; the answers are saved as they are confirmed, so a reload resumes. The result is shared as five coloured squares that never name a place, with a streak.
+- **"Beat my score".** Every standard game has a seed. Its share link carries the seed and the score, and opens the same questions in the same order for the friend, who is shown both scores at the end.
+- **Photos and photo-only games.** `npm run data:photos` downloads the Commons photos at build time. The standard game shows the photo above the name. A photo-only game (no name) is offered only once the owner has approved at least 60 photos for it; until then the switch is absent.
+- **No change to the database or to Cloudflare.** The Worker gains two page routes (`/s/c/...`, `/s/d/...`) and accepts `daily-{date}`, `photo-5` and `photo-10` game types. The table, rate limit, CORS, codes and cache headers are as before, and Front Door's `/s/*` route already covers the new pages.
+- **Deploy the Worker before the game** whenever game links depend on a new `/s/` page. The same `prod-*` tag deploys both; check that the API workflow finished.
+- **Not in this revision, recorded for later:** pass-the-phone games (several players on one device) and journeys (a set of questions along a route). Also out: player photos, accounts, named leaderboards, difficulty levels.
+
+### Seeds, data version and links
+
+- `libs/geo-core/src/seed.ts` has the seeded random source (mulberry32), the FNV-1a hash, and the seed as text (an unsigned 32-bit number in base 36). The file imports nothing, because `build-locations.mjs` loads it directly.
+- **`dataVersion`** is 6 base-36 characters hashed over each entry's id, category, tier, province, pair key and photo-only approval, in file order. `npm run data:locations` writes it to `libs/data/src/generated/data-version.json` and `apps/api/src/generated/data-version.json`. It changes whenever a question could change, and a challenge link made with another version cannot be replayed. The game compares a link against the version it computes from the list it actually loaded.
+- **`GameMode`** (`libs/geo-core/src/mode.ts`) describes a game: `kind` (standard, daily), `prompt` (name, photo), `seed`, `count`, `region`, `challenge` and `gameType`. `selectGame` turns a spec and a seed into questions; the same list and seed always give the same game.
+- **Links are fragments**, so every game URL is still the site root: `#d` opens the daily challenge and `#c/{v}/{n|p}/{region}/{count}/{seed}/{score}` opens a challenge. `parseFragment` is the one parser; `App.tsx` reads the fragment once and clears it with `history.replaceState`. A link that does not parse is ignored.
+
+### Daily challenge
+
+- The rules are `DAILY` in `libs/geo-core/src/config.ts`: 5 questions, 2 cities, 2 places, 1 district, at most 2 per province, no expert (tier 4) question, no entry repeated within 30 days, epoch `2026-12-01`.
+- `pakistanDate` is the one function that turns a moment into the game's date. `selectDaily(all, date)` draws every day from the epoch in order, so the 30-day rule is the same for every player; the draw is cached per list.
+- **The tier quota bends to the 30-day rule.** The brief asked for 2 easy, 2 medium and 1 hard question a day, but the list has only 40 tier-1 entries, and 30 days need 60. The no-repeat rule wins: tiers are paced to what each can supply (`tierSlots`), so most days have 1 easy question, some 2, and about one day in twenty has none. Adding well-known entries, or shortening `noRepeatDays`, moves it back towards 2.
+- **Squares:** `DAILY_BANDS` (🟩 90 to 100, 🟨 60 to 89, 🟧 30 to 59, 🟥 0 to 29), one per question. In the game they are coloured boxes with question 1 on the right; in the share text they are emoji after a right-to-left mark.
+- **Saved on the device** under `pkgeo:daily`: the streak, the last 30 results, and today's run (place ids, answers, whether it is finished, the percentile). A finished day cannot be played again; the home card shows the result and a countdown.
+- **Reported once**, on first completion, as `daily-{YYYY-MM-DD}`. The Worker accepts that type only for today and yesterday in Pakistan time (`isOpenDailyType`), by rule, so there is no list to regenerate. The line reads "آج آپ کا اسکور N% کھلاڑیوں سے بہتر ہے".
+- The share link is `https://geo.logfn.io/#d`; Facebook and LinkedIn get `/s/d/{YYYY-MM-DD}/{score}/`, which the Worker serves only for dates from the epoch to today.
+
+### Storage on the device
+
+`apps/game/src/storage.ts` is the only file that touches `localStorage`. Keys start with `pkgeo:`, every value carries a version, every read is validated and every call is wrapped, so private browsing or a full disk leaves the game working with nothing saved. Keys today: `pkgeo:daily` and `pkgeo:settings` (the last prompt, count and region). Nothing saved here is sent anywhere.
+
 ## What this is
 
 A free, ad-free browser game that teaches the geography of Pakistan. The game names a city or a well-known place (with a photo when one exists) and the player taps where it is on an unlabelled map of Pakistan. The score depends on how many kilometres the tap is from the real location.
@@ -30,7 +62,7 @@ It is a hobby project. Keep everything simple and static.
 
 ## Hard rules
 
-1. **The game is a static site, with one small API beside it (Revision 1).** The API is a single Cloudflare Worker with one database, used only for score percentiles and share previews. No analytics service, no sign-in, no adverts, no leaderboard of names, and nothing stored about a player. The game must play from start to finish without the API.
+1. **The game is a static site, with one small API beside it (Revision 1).** The API is a single Cloudflare Worker with one database, used only for score percentiles and share previews. No analytics service, no sign-in, no adverts, no leaderboard of names, and nothing stored about a player on any server. The game must play from start to finish without the API. From Revision 2 the game keeps the player's daily results, streak and last settings in the browser's own storage on the device; that never leaves the device.
 2. **Urdu only in the product.** Every string the player can see is Urdu: interface, place names, neighbouring-country labels, share messages, share pages, credits. Code, comments, commit messages and these docs stay in English. **One exception:** on the credits screen, proper names that have no Urdu form (library names, author names, licence identifiers such as `CC BY-SA 4.0`) stay in Latin script. The headings and sentences around them are Urdu.
 3. **The game map shows no names of anything a question can ask about.** While guessing, the only labels are the four neighbouring countries, in Urdu (ایران، افغانستان، چین، بھارت), and the names of rivers and motorways, which are reference lines and never answers. City, district, peak and range names appear only in exploration mode (Revision 1), never on the play screen. Province lines are drawn, but provinces are not labelled. **The player can switch map layers on and off** from a panel in the game: province lines, district lines, elevation, rivers, lakes, roads, and the river and motorway names (`PLAYER_LAYERS` in `apps/game/src/config.ts`). District lines start switched off, because they crowd the map and make a district question easier; everything else starts on. Place names are never offered as a layer: the names switch is the map's `labels` layer, and the game only ever passes it river and motorway names.
 4. **The map is pure vector. No raster images, no satellite imagery.** It shows the national border, province lines, rivers, lakes, roads, and mountains as vector elevation bands (tinted polygons). There is no relief image.
@@ -50,13 +82,15 @@ It is a hobby project. Keep everything simple and static.
 ## Game rules
 
 - A game is **10 questions by default**. The player can change the count (5, 10 or 20).
+- **Three kinds of game (Revision 2):** the standard game described here; the daily challenge (5 questions, all of Pakistan, the same for everyone, once a day); and the photo-only game (5 or 10 questions, all of Pakistan, a photo and no name), offered only when enough photos are approved. Scoring is the same in all three.
 - A game covers **all of Pakistan by default**. The player can restrict it to one region to improve there: Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, Gilgit-Baltistan or Azad Jammu and Kashmir. Islamabad Capital Territory is not offered on its own; its entries count as Punjab for this purpose only.
 - **Numbers use Western digits** (1, 2, 3) everywhere, inside Urdu text.
-- Each question shows the Urdu name and, if available, a photo.
+- Each question shows the Urdu name and, if available, a photo above it; tapping the photo enlarges it. The photo's alt text is the place name. In a photo-only game there is no name, and the alt text does not name the place.
 - **Answering takes two steps.** A tap places a movable pin; a confirm button submits it. Double-tap zoom is disabled so it cannot collide with placing the pin.
 - After each answer, show the real location, the line between tap and answer, and the kilometres off.
 - The score is calculated **at the end of the game**.
 - No account is needed. Nothing is sent anywhere (from Revision 1: a finished game sends its score and game type, and nothing else, to count percentiles).
+- **Home screen order (Revision 2):** the daily challenge card, the standard game with its settings (photo or name, count, region), exploration, then invite and credits.
 
 ### Categories
 
@@ -126,6 +160,8 @@ Both limits are defined by what is visible on the ground, not by a fixed multipl
 
 At the end of a game the player can share to WhatsApp, Facebook or LinkedIn. The Urdu message must state the score and the number of questions answered, and the region if the game was restricted to one.
 
+- **Every standard share is a challenge (Revision 2).** The message says "یہی سوالات آزمائیں" and its link is the game link `https://geo.logfn.io/#c/{v}/{prompt}/{region}/{count}/{seed}/{score}`, which opens the same questions. WhatsApp and the system share sheet send the message with the game link; "copy" copies the game link; Facebook and LinkedIn get the Worker's preview page `/s/c/{v}/{prompt}/{region}/{count}/{seed}/{score}/`, whose button opens the game link. A friend who opens the link sees a card with the score to beat before anything starts; if the data has changed since, one Urdu sentence says so and offers a fresh game with the same settings. The results then show both scores and who won, or a draw. The friend's game is reported under its ordinary game type. The old `/s/{region}/{count}/{score}/` pages still answer, for links already posted.
+- **The daily result** is shared as its own message: the name and date, the score with five squares, the streak, and `https://geo.logfn.io/#d`. It never names a place. Its preview page is `/s/d/{date}/{score}/`.
 - **WhatsApp:** pre-filled text via a `wa.me` link, which opens the app on a phone and offers the desktop app (falling back to WhatsApp Web) on a computer.
 - **Facebook and LinkedIn:** they only accept a URL and build the post from that page's preview. The API Worker writes one share page per score (0 to 100), for each question count, for all of Pakistan and for each of the six regions, at `https://geo.logfn.io/s/{region}/{count}/{score}/`, where `{region}` is `all` or a region slug. Each page has its own Urdu preview title and description. Preview images are static files, per score only (101 images, shared by every region and count); the region and count appear in the text. Preview image URLs must be absolute. A visitor who opens a share page is offered the game.
 - **Phones:** also offer the native share sheet (Web Share API) with the text and a score-card image. Render the image to a canvas as soon as the results screen appears (after the font has loaded), so it is ready before the player taps share. Fall back to text only where file sharing is unsupported.
@@ -180,7 +216,8 @@ Commands:
 | `npm run data:cities` | Rebuilds the city, district, mountain and mountain range lists the map lab labels |
 | `npm run data:lines` | Checks the river and motorway label points against the drawn lines and writes `libs/data/assets/map/line-names.json` |
 | `npm run data:locations` | Compiles the candidate lists into `libs/data/assets/locations/locations.json`, the list the game loads |
-| `npm run data:credits` | Rebuilds the list of runtime libraries and licences for the credits screen |
+| `npm run data:credits` | Rebuilds the list of runtime libraries and licences, and the photo credits, for the credits screen |
+| `npm run data:photos` | Downloads the place photos from Wikimedia Commons (cached; about 10 minutes the first time), writes the WebP files, the report and the review file, then rebuilds the location list and credits |
 | `npm run data:explore:fetch` | Downloads each entry's Urdu and English Wikipedia article into `libs/data/raw/wikipedia/` (cached; about 20 minutes the first time) |
 | `npm run data:explore:plan` | Chooses the article each entry uses and writes the English texts still waiting for translation to `libs/data/candidates/explore-translate-todo/` |
 | `npm run data:explore` | Checks the translations and writes one card per entry to `libs/data/assets/explore/`, plus `libs/data/candidates/explore-report.csv` |
@@ -192,7 +229,7 @@ Workspace notes:
 
 ### Game app
 
-`apps/game` is a small React app with five screens: home (region, question count, start, explore, invite), play, results, exploration and credits. There is no router; every game URL is the site root.
+`apps/game` is a small React app with six screens: home (daily challenge, standard game settings, explore, invite), a friend's challenge card, play, results, exploration and credits. There is no router; every game URL is the site root.
 
 - `App.tsx` loads the map file and the location list once, behind a progress bar, and owns the screen state.
 - `Play.tsx` mounts the map from `libs/map` and never draws on it. It uses three things the map library offers for the game: `onTap` (a tap that was not a pan or pinch), `setMarks` (the pin, and after an answer the real circle or district outline with a line between them) and `focus` (fit a region, or the pin and the answer).
@@ -212,6 +249,7 @@ Workspace notes:
 - **It shows city and mountain names; the game never does.** Names are passed to the map as labels, which is an option of `libs/map` that `apps/game` must not use for cities (hard rule 3).
 - **Names appear by tier as you zoom in.** `TIER_MIN_ZOOM` in `apps/map-lab/src/lab-config.ts` sets the zoom at which each tier starts to appear (tier 1 at 1x, tier 2 at 1.8x, tier 3 at 3.5x, tier 4 at 6x). Where two names would overlap, the better-known city (lower tier, then larger population) keeps its name and the other shows only a dot.
 - **Clicking a name opens its exploration card** (`PlaceCard.tsx`): a dialog on a wide screen and a bottom sheet under 640 px, with the facts, the Urdu description, nearby places and the source line. It is the working draft of the game's exploration card, so its text is Urdu. Only names that can appear at the current zoom are clickable, and the better-known place wins where several are in reach. The panel's search box finds any of the 659 entries by English or Urdu name, using the shared search module (see "Search" below): arrow keys and Enter choose a result, `/` jumps to the box, and a chosen place is brought into view, pinned and opened. The cursor becomes a pointer over a clickable name. "Other places" names the forts, mosques, lakes and parks (`PLACE_TIER_MIN_ZOOM`).
+- **`#photos` is the photo review page** (`PhotoReview.tsx`, with `photo-review-plugin.ts` in the dev server, which reads and writes only `libs/data/sources/photo-review.csv`). See "Photos".
 - **Districts can be switched on**: "District lines" draws the boundaries and "Districts" writes the names (small, grey-brown, lowest priority, from 2x by tier: `DISTRICT_TIER_MIN_ZOOM`). Both start off.
 - **Mountains are named too**, with a triangle marker and a brown label. They use `MOUNTAIN_TIER_MIN_ZOOM` (1x, 2.5x, 5x, 8x) and yield to a city of the same tier. There are 61 peaks.
 - **Mountain ranges are named as areas.** The 18 ranges in `libs/data/sources/mountain-ranges.csv` are hand-placed: the point is only where the name is written, not a location to score. Their names are larger, green, centred on the point, and have no marker. They appear by tier (`RANGE_TIER_MIN_ZOOM`: 1x, 2x, 4x), yield to a city of the same tier but beat a single peak, and disappear past `RANGE_MAX_ZOOM` (12x), where an area name no longer points at anything. Seven of the Urdu range names are marked `ai` in that file and need review.
@@ -406,7 +444,12 @@ Schema for one entry:
 
 ### Photos
 
-- Download from Wikimedia Commons at build time, resize to WebP, and store with the site. The game loads one per question.
+- `npm run data:photos` (`tools/pipeline/build-photos.mjs`) downloads from Wikimedia Commons at build time, one file at a time with a pause between requests and a User-Agent naming this public repository. Originals are cached in `libs/data/raw/commons/` (not committed), so a second run downloads nothing. Each becomes `libs/data/assets/img/{id}.webp`, longest side 960 px. The script then rebuilds the location list and the credits.
+- **The set must stay under 40 MB** (`MAX_TOTAL_BYTES`); the script stops with a message if it does not.
+- `libs/data/candidates/photos-report.csv` records, per entry, whether a photo was kept and why not, with its file, licence, author and source.
+- **Review:** `libs/data/sources/photo-review.csv` has one row per photo: `id`, `file`, `use`, `photo_mode`, `note`. `use` = `no` hides the photo everywhere. `photo_mode` = `yes` allows it in photo-only games. **Only a person sets these two columns**; a script or a model never does. An empty `use` shows the photo beside its name; an empty `photo_mode` keeps it out of photo-only games. The map lab has a page for filling the file: `http://localhost:4200/#photos`. Run `npm run data:locations` afterwards.
+- **Photo-only games** draw from approved photos of places and of cities in tiers 1 and 2, never districts (`photoPool`, `PHOTO_QUOTAS`, `PHOTO_MAX_CITY_TIER`). They are offered only when the pool has at least `PHOTO_MODE_MIN_POOL` (60) entries; the game types `photo-5` and `photo-10` are added to the API's list at the same moment. A photo that fails to load is replaced by the next seeded question and is not scored.
+- The game loads one per question.
 - Exclude maps, logos, flags, signboards and anything else that gives the answer away or is not a photo of the place. The script already drops SVG, PNG, GIF and TIFF files (almost always maps or logos) and GFDL-only photos (the licence requires reproducing its full text).
 - Keep licence and author for every photo.
 
@@ -414,7 +457,7 @@ Schema for one entry:
 
 A credits screen is mandatory. Headings and sentences are Urdu; proper names follow the exception in hard rule 2. It has three sections:
 
-1. **Photos:** author, licence and source for every photo.
+1. **Photos:** author, licence and source for every photo the game shows, generated from `photos-report.csv` into `apps/game/src/generated/photo-credits.json` by `npm run data:credits`. The build fails if a shown photo has no licence or source.
 2. **Data:** OpenStreetMap contributors (ODbL), Wikidata, Natural Earth, the Terrain Tiles elevation sources (check its attribution list before release), UN OCHA boundaries.
 3. **Libraries:** every runtime library with its licence, generated at build time from the installed packages so it cannot go stale.
 
@@ -435,8 +478,9 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 ### The API (Revision 1)
 
 - One Cloudflare Worker with a D1 database, at `geo-api.logfn.io`, deployed by its own GitHub workflow on a `prod-*` tag (`.github/workflows/deploy-api.yml`, switched on by the `DEPLOY_API_ENABLED` variable). Setup: `deploy/cloudflare-setup.md`. First deployed with `prod-0.2` on 2026-12-20.
-- `apps/api/src/index.ts` is the whole Worker: `POST /api/scores` (answers `{ games, lower }`), `GET /api/health`, and the preview page at `/s/{region}/{count}/{score}/`; any other path gets a 404 page with a play link. Refusals are the codes `invalid`, `busy` and `not-found`. One table, `score_counts` (`apps/api/migrations/`).
-- The accepted game types are `apps/api/src/generated/game-types.json`, written by `npm run data:locations`; a test holds the list equal to what the home screen offers.
+- `apps/api/src/index.ts` is the whole Worker: `POST /api/scores` (answers `{ games, lower }`), `GET /api/health`, and the preview pages at `/s/{region}/{count}/{score}/`, `/s/c/{v}/{prompt}/{region}/{count}/{seed}/{score}/` and `/s/d/{date}/{score}/` (Revision 2); any other path gets a 404 page with a play link. Refusals are the codes `invalid`, `busy` and `not-found`. One table, `score_counts` (`apps/api/migrations/`).
+- The accepted game types are `apps/api/src/generated/game-types.json`, written by `npm run data:locations`; a test holds the list equal to what the home screen offers. `daily-{date}` is accepted by rule, for today and yesterday in Pakistan time, so the table grows by at most 101 rows a day.
+- **A challenge page is a different URL for every seed**, so Front Door's cache helps only when the same link is fetched again. Each new shared link costs the Worker a few requests (one per crawler and Front Door location that fetches it). At the Workers Free allowance of 100,000 requests a day that is room for well over 10,000 newly shared links a day beside the score reports; see `deploy/cloudflare-setup.md`.
 - Tests run the bundled Worker in Miniflare with a real D1 database and the real rate-limit binding. The Workers Vitest pool is not used because it does not support Vitest 5 yet.
 - **There are no static share pages.** Front Door serves `/s/*` from the Worker. The `prod-0.3` release deleted the old copies from storage, and the page loop and its `SHARE_PAGES` switch were then removed from the build. If the Worker is down, share links fail; the game does not.
 - Wrangler's telemetry is off (`send_metrics = false`, and `WRANGLER_SEND_METRICS` in the workflow).
@@ -456,5 +500,4 @@ A credits screen is mandatory. Headings and sentences are Urdu; proper names fol
 ## Open questions (not decided; ask before building)
 
 - Whether the game draws the Line of Control. It is drawn at present, as in the map lab.
-- A dedicated picture mode, where the player sees only a photo and guesses the location. The idea was raised; it is not confirmed. It does not block version 1.
 - The maximum-zoom value (50 km visible span) is a starting point to confirm on a phone once the map renders. It does not block building.

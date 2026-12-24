@@ -91,8 +91,11 @@ jobs:
               gzip -9 -n -c "dist/$f" > "stage/data/$f"
               rm "dist/$f"
             done
+          # Place photos: named by place, so not versioned, but they rarely change.
+          mkdir -p stage/photos
+          if [ -d dist/img ]; then mv dist/img stage/photos/img; fi
           # The full list of files that make up the site, as blob names.
-          (cd stage/assets && find . -type f; cd ../data && find . -type f; cd ../../dist && find . -type f) |
+          (cd stage/assets && find . -type f; cd ../data && find . -type f; cd ../photos && find . -type f; cd ../../dist && find . -type f) |
             sed "s|^\./|$PREFIX/|" | sort > local.txt
           echo "$(wc -l < local.txt) files"
 
@@ -119,6 +122,17 @@ jobs:
             --overwrite --only-show-errors \
             --content-type "application/json" --content-encoding gzip \
             --content-cache-control "public, max-age=300"
+
+      # Place photos, loaded one per question. Cached for a day.
+      - name: Upload photos
+        run: |
+          if [ -d stage/photos/img ]; then
+            az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+              --destination '$web' --destination-path "$PREFIX" --source stage/photos \
+              --overwrite --only-show-errors \
+              --content-type "image/webp" \
+              --content-cache-control "public, max-age=86400"
+          fi
 
       # Pages, share pages and share images last, with a short cache, so a page
       # never points at an asset that is not there yet.

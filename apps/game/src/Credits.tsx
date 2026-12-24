@@ -1,8 +1,21 @@
+import type { GameLocation } from '@pkgeo/data';
 import libraries from './generated/licenses.json';
+import photos from './generated/photo-credits.json';
 import { DATA_CREDITS, S } from './strings';
 
 /** Headings and sentences are Urdu; proper names and licence identifiers stay in Latin script. */
-export function Credits({ onBack }: { onBack(): void }) {
+/** Author, licence and source of a photo, as collected from Wikimedia Commons. */
+interface PhotoCredit {
+  id: string;
+  author: string;
+  license: string;
+  source: string;
+}
+
+export function Credits({ locations, onBack }: { locations: GameLocation[]; onBack(): void }) {
+  const names = new Map(locations.map((l) => [l.id, l.nameUr]));
+  // Only photos the game can show, and only links to Commons.
+  const shown = (photos as PhotoCredit[]).filter((photo) => names.has(photo.id) && photo.source.startsWith('https://commons.wikimedia.org/'));
   return (
     <main className="page credits">
       <header className="hero small">
@@ -11,7 +24,26 @@ export function Credits({ onBack }: { onBack(): void }) {
 
       <section className="card">
         <h2>{S.creditsPhotos}</h2>
-        <p>{S.creditsPhotosNone}</p>
+        {shown.length === 0 ? (
+          <p>{S.creditsPhotosNone}</p>
+        ) : (
+          <>
+            <p>{S.creditsPhotosIntro(shown.length)}</p>
+            <details className="photo-credits">
+              <summary>{S.creditsPhotosShow}</summary>
+              <ul className="credit-list">
+                {shown.map((photo) => (
+                  <li key={photo.id}>
+                    <span>{names.get(photo.id)}</span>
+                    <span className="latin" dir="ltr">
+                      {photo.author} · {photo.license} · <a href={photo.source} target="_blank" rel="noopener noreferrer">{S.photoSource}</a>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </>
+        )}
       </section>
 
       <section className="card">

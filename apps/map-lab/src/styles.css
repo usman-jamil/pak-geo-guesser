@@ -417,3 +417,30 @@ body {
 .lab-map-over-place canvas {
   cursor: pointer !important;
 }
+
+/* ---- Photo review (#photos) ---- */
+
+.review { position: fixed; inset: 0; overflow: auto; background: #f4f1ea; color: #26221c; font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+.review-bar { position: sticky; top: 0; z-index: 2; background: #fffdf7; border-bottom: 1px solid #d9d2bf; padding: 10px 16px; }
+.review-bar h1 { margin: 0; font-size: 18px; }
+.review-bar p { margin: 4px 0; }
+.review-help { color: #6b6457; max-width: 70rem; }
+.review-status { min-height: 1.4em; color: #17703f; }
+.review-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.review-filters button { border: 1px solid #c9c1ab; background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; }
+.review-filters button.on { background: #17703f; border-color: #17703f; color: #fff; }
+.review-grid { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.review-grid li { background: #fffdf7; border: 1px solid #d9d2bf; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.review-grid li.hidden-photo { opacity: 0.55; }
+.review-grid img { width: 100%; height: 190px; object-fit: cover; border-radius: 8px; background: #e6e0d0; display: block; }
+.review-name { display: flex; flex-direction: column; }
+.review-name span { font-family: 'Noto Nastaliq Urdu', serif; font-size: 20px; line-height: 2; }
+.review-name small { color: #6b6457; }
+.review-file { word-break: break-all; }
+.review-grid fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; }
+.review-grid fieldset:disabled { opacity: 0.4; }
+.review-grid legend { float: left; width: 6.5em; font-weight: 600; padding: 0; }
+.review-grid label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.review-note { border: 1px solid #c9c1ab; border-radius: 6px; padding: 5px 8px; font: inherit; }
+.status { padding: 24px; font-family: system-ui, sans-serif; color: #6b6457; }
+.status.error { color: #a3312a; }

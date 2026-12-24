@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://github.com/usman-jamil/pak-geo-guesser/tags"><img alt="Release" src="https://img.shields.io/github/v/tag/usman-jamil/pak-geo-guesser?filter=prod-*&label=release&color=2e7d32"></a>
   <a href="revisions/revision-1.md"><img alt="Revision 1: complete" src="https://img.shields.io/badge/revision_1-complete-2e7d32"></a>
+  <a href="revisions/revision-2.md"><img alt="Revision 2: built, not released" src="https://img.shields.io/badge/revision_2-built-b7791f"></a>
   <a href="https://geo.logfn.io"><img alt="Website" src="https://img.shields.io/website?url=https%3A%2F%2Fgeo.logfn.io&label=geo.logfn.io"></a>
   <a href="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-game.yml"><img alt="Game checks" src="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-game.yml/badge.svg"></a>
   <a href="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-api.yml"><img alt="API checks" src="https://github.com/usman-jamil/pak-geo-guesser/actions/workflows/deploy-api.yml/badge.svg"></a>
@@ -30,7 +31,7 @@ A free browser game for learning the geography of Pakistan. The game names a cit
 
 The game itself is entirely in Urdu. This README is for developers.
 
-**Status:** the libraries, the map lab and the game exist, and the game is playable end to end. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). Photos and offline support are not built yet. **Revision 1 is complete and live** as of release `prod-0.2` (20 December 2026); see "Revision 1" below.
+**Status:** the libraries, the map lab and the game exist, and the game is playable end to end. The map renders with provisional data (see CLAUDE.md, "Current state of the map data"). Offline support is not built yet. **Revision 1 is complete and live** as of release `prod-0.2` (20 December 2026). **Revision 2 is built and not yet released** (24 December 2026); see "Revision 2" below.
 
 ## Getting started
 
@@ -52,7 +53,7 @@ npm run build    # static site and share preview images, in dist/apps/game
 npm run api      # the API Worker at http://localhost:8787, with a local database
 ```
 
-The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map`, `data:cities`, `data:lines` and `data:locations` to rebuild the generated data.
+The map lab opens at `http://localhost:4200`. It shows the map with elevation bands, and city, mountain and mountain range names that appear by importance as you zoom in. Other commands: `npm test`, `npm run typecheck`, and `npm run data:candidates`, `data:elevation`, `data:map`, `data:cities`, `data:lines`, `data:locations` and `data:photos` to rebuild the generated data.
 
 ## Features
 
@@ -63,17 +64,55 @@ The map lab opens at `http://localhost:4200`. It shows the map with elevation ba
 - A game covers all of Pakistan, or one region you want to improve in (Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan, Gilgit-Baltistan, Azad Jammu and Kashmir).
 - An optional hint reveals the province, at a cost (not offered in single-region games).
 - Numbers are shown in Western digits.
-- Share your score to WhatsApp, Facebook or LinkedIn.
+- A daily challenge: 5 questions, the same for everyone, once a day, with a streak and a result you can share as coloured squares.
+- Share your score to WhatsApp, Facebook or LinkedIn. The link opens the same questions, so a friend can try to beat you.
+- A photo of the place above its name, where one exists; and, once enough photos are approved, games that show only the photo.
 - Exploration mode: the map with names, a card for each place, and a search in English or Urdu.
 - After a game, the share of recorded games you scored better than.
-- No sign-in, no adverts, no tracking, no leaderboard.
-- Installable and playable offline once loaded.
+- No sign-in, no adverts, no tracking, no leaderboard. Your daily results and streak are kept in your own browser and nowhere else.
 
 Not in version 1: rivers, roads, provinces and districts as questions, and towns below 50,000. A larger list is planned as extra difficulty levels in version 2.
 
+## Revision 2
+
+Built on 24 December 2026 from [revisions/revision-2.md](revisions/revision-2.md); not yet tagged for release.
+
+| Feature | What changed |
+|---|---|
+| **Daily challenge** | One 5-question game a day for everyone, changing at midnight Pakistan time. One scored attempt per device, saved as you go, so a reload resumes. The result is five coloured squares and a streak; the share text never names a place. Link: `https://geo.logfn.io/#d` |
+| **Beat my score** | Every game has a seed. The share link (`https://geo.logfn.io/#c/...`) carries it with your score, and opens the same questions in the same order. Your friend sees your score first, and both scores at the end |
+| **Photos** | `npm run data:photos` downloads the Commons photos at build time (382 entries have one). The game shows the photo above the name; tap to enlarge. The credits screen lists every photo's author, licence and source |
+| **Photo-only games** | Built, and hidden until the owner approves at least 60 photos for them in `libs/data/sources/photo-review.csv` |
+| **Home screen** | Daily challenge first, then the standard game with its settings, exploration, invite and credits |
+
+What it took underneath:
+
+- `libs/geo-core`: a seeded random source, a data version, the game mode and link parser, the daily selection and streak rules, all with tests.
+- `apps/game/src/storage.ts`: the only code that touches the browser's storage.
+- `apps/api`: two more preview pages and three more kinds of game type. **No database migration and no new Cloudflare or Front Door configuration** (details in [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md), "Revision 2").
+- `apps/map-lab`: a photo review page at `http://localhost:4200/#photos`.
+
+Before release, a person still has to: review the photos (`use` and `photo_mode` are never set by a script), read the new Urdu text, and check on a real phone how WhatsApp orders the squares. Release the Worker before the game: one `prod-*` tag deploys both, so check that the API workflow has finished before sharing a link.
+
+Left for later: pass-the-phone games and journeys.
+
+### Reviewing the photos
+
+```bash
+npm run map-lab
+```
+
+Open `http://localhost:4200/#photos`. Each photo is shown with its name and two questions: **Use** (show it in the standard game) and **Photo-only** (it may be asked with no name; say no when a signboard or caption gives the answer away). Answers are saved to `libs/data/sources/photo-review.csv` as you click. Then:
+
+```bash
+npm run data:locations
+```
+
+Photo-only games appear on the home screen once 60 photos are approved.
+
 ## Principles
 
-- **Static only.** The whole game is static files. Beside them runs one small API for score percentiles and share previews (Revision 1), and the game keeps working without it.
+- **Static only.** The whole game is static files. Beside them runs one small API for score percentiles and share previews (Revision 1), and the game keeps working without it. Daily results and settings stay in the browser's own storage.
 - **Urdu only.** Nothing the player sees is in English. The one exception is proper names on the credits screen (libraries, authors, licence identifiers).
 - **Self-hosted.** Map data, fonts and photos are served with the site; no third-party requests at runtime.
 - **Pure vector map.** Place photos are the only images, and they load one per question.
@@ -123,7 +162,7 @@ The map library never imports game code, so map rendering can be improved on its
 - 2D canvas map renderer in plain TypeScript, all layers vector
 - `d3-geo` for the projection, `d3-zoom` for bounded pan and zoom
 - Scoring maths in plain TypeScript
-- `vite-plugin-pwa` for offline play
+- `vite-plugin-pwa` for offline play (planned)
 - Noto Nastaliq Urdu, self-hosted
 - Vitest
 
@@ -185,7 +224,9 @@ Deploys run from GitHub Actions when a tag named `prod-*` is pushed, for example
 ## Sharing
 
 - WhatsApp receives pre-filled Urdu text.
-- Facebook and LinkedIn only accept a link, so each possible score has its own page with an Urdu preview title and image, for each question count and region (`/s/{region}/{count}/{score}/`). The API Worker writes these pages; the preview images are static files.
+- Every share of a standard game is a challenge: the message ends with a link of the form `https://geo.logfn.io/#c/{version}/{prompt}/{region}/{count}/{seed}/{score}`, which opens the same questions. If the location data has changed since the link was made, the game says so and offers a fresh game.
+- Facebook and LinkedIn only accept a link, so the API Worker writes a preview page for it: `/s/c/{version}/{prompt}/{region}/{count}/{seed}/{score}/` for a challenge and `/s/d/{date}/{score}/` for a daily result. The older `/s/{region}/{count}/{score}/` pages still answer. The preview images are static files, one per score.
+- A daily result is shared as the date, the score, five coloured squares and the streak.
 - The message states the score, the number of questions, and the region if the game was restricted to one.
 - On phones, the native share sheet sends the text and a score-card image.
 
@@ -195,7 +236,7 @@ Scores are computed in the browser and cannot be verified. That is acceptable be
 
 The game includes a credits screen, in Urdu, with three sections:
 
-- **Photos:** authors and licences (Wikimedia Commons; most require attribution)
+- **Photos:** author, licence and source of every photo shown (Wikimedia Commons), generated from the download report
 - **Data:** OpenStreetMap contributors (ODbL), Wikidata (CC0), Natural Earth (public domain), Terrain Tiles elevation sources, UN OCHA boundary data
 - **Libraries:** every runtime library and its licence, generated at build time
 
