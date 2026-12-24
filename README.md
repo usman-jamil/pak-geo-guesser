@@ -81,8 +81,8 @@ Built on 24 December 2026 from [revisions/revision-2.md](revisions/revision-2.md
 |---|---|
 | **Daily challenge** | One 5-question game a day for everyone, changing at midnight Pakistan time. One scored attempt per device, saved as you go, so a reload resumes. The result is five coloured squares and a streak; the share text never names a place. Link: `https://geo.logfn.io/#d` |
 | **Beat my score** | Every game has a seed. The share link (`https://geo.logfn.io/#c/...`) carries it with your score, and opens the same questions in the same order. Your friend sees your score first, and both scores at the end |
-| **Photos** | `npm run data:photos` downloads the Commons photos at build time (382 entries have one). The game shows the photo above the name; tap to enlarge. The credits screen lists every photo's author, licence and source |
-| **Photo-only games** | Built, and hidden until the owner approves at least 60 photos for them in `libs/data/sources/photo-review.csv` |
+| **Photos** | `npm run data:photos` downloads the Commons photos at build time (382 entries have one; 350 are shown after the first review). The game shows the photo above the name; tap to enlarge. The credits screen lists every photo's author, licence and source |
+| **Photo-only games** | 5 or 10 questions that show only a photo. Offered while at least 60 photos are approved in `libs/data/sources/photo-review.csv`; 229 are after the first review |
 | **Home screen** | Daily challenge first, then the standard game with its settings, exploration, invite and credits |
 
 What it took underneath:
@@ -92,7 +92,7 @@ What it took underneath:
 - `apps/api`: two more preview pages and three more kinds of game type. **No database migration and no new Cloudflare or Front Door configuration** (details in [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md), "Revision 2").
 - `apps/map-lab`: a photo review page at `http://localhost:4200/#photos`.
 
-Before release, a person still has to: review the photos (`use` and `photo_mode` are never set by a script), read the new Urdu text, and check on a real phone how WhatsApp orders the squares. Release the Worker before the game: one `prod-*` tag deploys both, so check that the API workflow has finished before sharing a link.
+The first photo review was done by a model at the owner's request: 32 photos that show the place's name were hidden, and the rest approved; the reasons are in the file's `note` column. Before release, a person still has to: read the new Urdu text, and check on a real phone how WhatsApp orders the squares. Release the Worker before the game: one `prod-*` tag deploys both, so check that the API workflow has finished before sharing a link.
 
 Left for later: pass-the-phone games and journeys.
 
@@ -108,7 +108,7 @@ Open `http://localhost:4200/#photos`. Each photo is shown with its name and two 
 npm run data:locations
 ```
 
-Photo-only games appear on the home screen once 60 photos are approved.
+Photo-only games stay on the home screen while at least 60 photos are approved.
 
 ## Principles
 

@@ -18,12 +18,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Clocktower_Faisalabad%2C_Panorama.jpg"
   },
   {
-    "id": "city-rawalpindi",
-    "author": "Miiqbal",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Rawalpindi_railway_station_4.JPG"
-  },
-  {
     "id": "city-gujranwala",
     "author": "Faraz Ishfaq Shah",
     "license": "CC BY-SA 4.0",
@@ -40,12 +34,6 @@
     "author": "A.Savin",
     "license": "FAL",
     "source": "https://commons.wikimedia.org/wiki/File:PK_Hyderabad_asv2020-02_img29_Pakka_Qila_Road.jpg"
-  },
-  {
-    "id": "city-peshawar",
-    "author": "Mohammed Ahmed Arsalan Khan",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:City_center_Peshawar_city.jpg"
   },
   {
     "id": "city-quetta",
@@ -222,12 +210,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Kohattanda.jpg"
   },
   {
-    "id": "city-muzaffargarh",
-    "author": "امین اکبر",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Muzaffargarh_Railway_Station_Board_02.jpg"
-  },
-  {
     "id": "city-abbottabad",
     "author": "Fraz.khalid1",
     "license": "CC0",
@@ -274,12 +256,6 @@
     "author": "Usman sheikh0",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Noor_masjid_gojra.jpg"
-  },
-  {
-    "id": "city-vehari",
-    "author": "Tanbukhari",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:UE_Vehari.JPG"
   },
   {
     "id": "city-shikarpur",
@@ -384,12 +360,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Old_layyah_city_site.jpg"
   },
   {
-    "id": "city-shujabad",
-    "author": "Engr Zia rana",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Govt_High_School_Shujabad.jpg"
-  },
-  {
     "id": "city-haroonabad",
     "author": "mEe-ThE SuRGe",
     "license": "CC BY-SA 3.0",
@@ -412,12 +382,6 @@
     "author": "M.Zafar shah",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Shrine_of_Sheikh_Ahma_Kabir_and_nearby_ruined_Mosque.jpg"
-  },
-  {
-    "id": "city-kot-addu",
-    "author": "Pakieditor",
-    "license": "CC0",
-    "source": "https://commons.wikimedia.org/wiki/File:Kot_Addu_railway_station.jpg"
   },
   {
     "id": "city-mian-channu",
@@ -450,12 +414,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Double-Headed_Eagle_Stupa_at_Sirkap_08.jpg"
   },
   {
-    "id": "city-mirpur",
-    "author": "MeraMirpur",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Chowk-shaheedan.jpg"
-  },
-  {
     "id": "city-kabal",
     "author": "Power22",
     "license": "CC BY-SA 3.0",
@@ -484,12 +442,6 @@
     "author": "Khalid Mahmood",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Thal_Canal.JPG"
-  },
-  {
-    "id": "city-shakargarh",
-    "author": "Gh. H Blogger",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Shakargarh.jpeg"
   },
   {
     "id": "city-mailsi",
@@ -558,12 +510,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Swat_barikot.jpg"
   },
   {
-    "id": "city-pattoki",
-    "author": "Sunni Person",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pattoki_Tool_Plaza_NHA_(National_Highway_Authority)_-_panoramio_(1).jpg"
-  },
-  {
     "id": "city-shahdadpur",
     "author": "rana naveed 007",
     "license": "CC BY-SA 3.0",
@@ -580,12 +526,6 @@
     "author": "Khalid Mahmood",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Jungle_in_Punjab.JPG"
-  },
-  {
-    "id": "city-farooqabad",
-    "author": "Zaid Mughal",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Farooqabad_Railway_Station.jpg"
   },
   {
     "id": "city-dera-murad-jamali",
@@ -606,22 +546,10 @@
     "source": "https://commons.wikimedia.org/wiki/File:Hill_park_4.jpg"
   },
   {
-    "id": "city-gujar-khan",
-    "author": "Fahads1982",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:%DA%AF%D9%88%D8%AC%D8%B1%D8%AE%D8%A7%D9%86_Gujar_Khan.jpg"
-  },
-  {
     "id": "city-kharian",
     "author": "Musawar Hussain",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Amra_Kalan_Village.JPG"
-  },
-  {
-    "id": "city-shabqadar",
-    "author": "Riazullah96",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Shabqadar.jpg"
   },
   {
     "id": "city-kot-radha-kishan",
@@ -726,18 +654,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Dina_City_View_Side_2.jpg"
   },
   {
-    "id": "city-fort-abbas",
-    "author": "Muhammad Imran Saeed from City of London, Canada",
-    "license": "CC BY 2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Fort_Abbas%3B_The_South_Punjab_Terminus_(12526375333).jpg"
-  },
-  {
-    "id": "city-ratodero",
-    "author": "مھتاب احمد سنڌي",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Shah_Latif_Public_Library%2C_Ratodero%2C_Sindh.jpg"
-  },
-  {
     "id": "city-chenab-nagar",
     "author": "Salimsahillangah",
     "license": "CC BY-SA 3.0",
@@ -840,22 +756,10 @@
     "source": "https://commons.wikimedia.org/wiki/File:Narnag_mandi_view.jpg"
   },
   {
-    "id": "city-pindi-bhattian",
-    "author": "Shameel",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:M2-2.JPG"
-  },
-  {
     "id": "city-pindi-gheb",
     "author": "Obaid Raza",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:C360_2013-08-10-17-42-14-356.jpg"
-  },
-  {
-    "id": "city-kot-momin",
-    "author": "http://kotmoman.blogspot.com/",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Kotmomin.jpg"
   },
   {
     "id": "city-phalia",
@@ -868,12 +772,6 @@
     "author": "Saadat Malik",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Old_Gurdwara_Kallar_Syedan.jpg"
-  },
-  {
-    "id": "city-chak-jhumra",
-    "author": "Muhammad Imran Saeed from Rawalpindi, Pakistan",
-    "license": "CC BY 2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Chak_Jhumra_-_Suspense_Digest_Nostalgia.jpg"
   },
   {
     "id": "city-gambat",
@@ -984,12 +882,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Gilgit_Northern_Pakistan.jpg"
   },
   {
-    "id": "city-kalat",
-    "author": "Major Henri De Bouillane de Lacoste (tr. by J. G. Anderson)",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Gate_of_Kelat.jpg"
-  },
-  {
     "id": "city-karimabad",
     "author": "Muhammad Ashar",
     "license": "CC BY-SA 4.0",
@@ -1006,12 +898,6 @@
     "author": "Nyangel252 at English Wikipedia",
     "license": "CC BY 2.5",
     "source": "https://commons.wikimedia.org/wiki/File:Kotli_from_above.JPG"
-  },
-  {
-    "id": "city-landi-kotal",
-    "author": "Voice of America",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Landi_Kotal_2023.jpg"
   },
   {
     "id": "city-miranshah",
@@ -1042,12 +928,6 @@
     "author": "Mujtaba Hassan",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:A_beautiful_sunrise_in_parachinar.jpg"
-  },
-  {
-    "id": "city-pasni",
-    "author": "Pasni",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pasni_City.jpg"
   },
   {
     "id": "city-rawalakot",
@@ -1374,22 +1254,10 @@
     "source": "https://commons.wikimedia.org/wiki/File:Terichmir_Base_camp.jpg"
   },
   {
-    "id": "place-national-museum-of-pakistan",
-    "author": "A.Savin",
-    "license": "FAL",
-    "source": "https://commons.wikimedia.org/wiki/File:PK_Karachi_asv2020-02_img32_National_Museum.jpg"
-  },
-  {
     "id": "place-saraghrar",
     "author": "Franco Alletto",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Saraghrar.JPG"
-  },
-  {
-    "id": "place-zalzala-koh",
-    "author": "NASA",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Zalzala_Jazeera_2013_Gwadar.jpg"
   },
   {
     "id": "place-hinglaj-mata",
@@ -1440,12 +1308,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Indus_River_Delta.jpg"
   },
   {
-    "id": "place-sia-kangri",
-    "author": "Gasherbrum ISS022-E-98260.jpg: NASA derivative work: Rupert Pupkin",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Gasherbrum_group_summits_and_glaciers_marked.jpg"
-  },
-  {
     "id": "place-skil-brum",
     "author": "Vittorio Sella",
     "license": "Public domain",
@@ -1474,12 +1336,6 @@
     "author": "Kuno Lechner",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Skyang_Kangri.jpg"
-  },
-  {
-    "id": "place-gasherbrum-v",
-    "author": "Florian Ederer released the original version into public domain.",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Gasherbrum_group_westfaces_annotated.jpg"
   },
   {
     "id": "place-kirthar-national-park",
@@ -1716,12 +1572,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Mintaka_Pass_4%2C700m.jpg"
   },
   {
-    "id": "place-peshawar-museum",
-    "author": "Khalid Mahmood",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Peshawar_Museum.JPG"
-  },
-  {
     "id": "place-sheesh-mahal",
     "author": "Unknown",
     "license": "CC BY-SA 3.0",
@@ -1744,12 +1594,6 @@
     "author": "Saadkhan12345",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Ayub_national_park_garden.jpg"
-  },
-  {
-    "id": "place-butkara-stupa",
-    "author": "No machine-readable author provided. World Imaging assumed (based on copyright claims).",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:ButkaraStupa.jpg"
   },
   {
     "id": "place-concordia",
@@ -1810,12 +1654,6 @@
     "author": "Meemjee",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Data_Darbar_Mosque.jpg"
-  },
-  {
-    "id": "place-gasherbrum-vi",
-    "author": "Florian Ederer released the original version into public domain.",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Gasherbrum_group_westfaces_annotated.jpg"
   },
   {
     "id": "place-keenjhar-lake",
@@ -1974,12 +1812,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Dudipatsar_National_Park%2C_Kaghan_Valley%2C_Khyber_Pakhtunkhwa%2C_Pakistan.JPG"
   },
   {
-    "id": "place-national-art-gallery-pakistan",
-    "author": "Khalid Mahmood",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:National_Art_Gallery%2C_Islamabad%2C_Pakistan.jpg"
-  },
-  {
     "id": "place-pakistan-maritime-museum",
     "author": "Adnanrail",
     "license": "CC BY-SA 3.0",
@@ -2040,12 +1872,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Side_view_of_Chaqchan_Mosque.jpg"
   },
   {
-    "id": "place-chitral-museum",
-    "author": "Junaid Ahmad",
-    "license": "CC BY 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Chitral_Museum_-_panoramio_(1).jpg"
-  },
-  {
     "id": "place-godwin-austen-glacier",
     "author": "Johncanivley at English Wikipedia",
     "license": "CC BY-SA 3.0",
@@ -2068,12 +1894,6 @@
     "author": "Spiderpk",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Malka_Parbat2.jpg"
-  },
-  {
-    "id": "place-pakistan-museum-of-natural-history",
-    "author": "Khalid Mahmood",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pakistan_Museum_of_Natural_History.JPG"
   },
   {
     "id": "place-ranigat",
@@ -2110,12 +1930,6 @@
     "author": "Ceddyfresse",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Masjid_Aqsa.jpg"
-  },
-  {
-    "id": "place-archaeological-museum-banbhore",
-    "author": "Anwar Ahmed",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Banbhore_Museum_Entrance_-_panoramio.jpg"
   },
   {
     "id": "place-faisalabad-clock-tower",
@@ -2188,12 +2002,6 @@
     "author": "Saifullahapoalipa",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Old_mithri_graveyard.jpg"
-  },
-  {
-    "id": "place-shaheed-ganj-mosque",
-    "author": "ASAD ALI CHEEMA",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Murray_College_001.jpg"
   },
   {
     "id": "place-sheosar-lake",

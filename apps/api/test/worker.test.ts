@@ -80,12 +80,18 @@ describe('scores', () => {
     ['a daily challenge of tomorrow', () => `daily-${addDays(pakistanDate(Date.now()), 1)}`],
     ['a daily challenge of no real date', () => 'daily-2026-02-30'],
     ['a daily type with something after the date', () => `daily-${pakistanDate(Date.now())}-x`],
-    ['a photo game before any photo is approved', () => 'photo-5'],
     ['a photo game of a length that does not exist', () => 'photo-20'],
   ])('refuses %s', async (_, gameType) => {
     const response = await report(gameType(), 50);
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: 'invalid' });
+  });
+
+  // Photo games are in the generated list only while enough photos are approved for them.
+  it('takes a photo game exactly when the generated list offers it', async () => {
+    const offered = (JSON.parse(readFileSync(join(root, 'src/generated/game-types.json'), 'utf8')) as string[]).includes('photo-5');
+    const response = await report('photo-5', 50);
+    expect(response.status).toBe(offered ? 200 : 400);
   });
 
   it.each([

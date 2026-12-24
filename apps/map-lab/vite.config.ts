@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
-import { photoReview } from './photo-review-plugin';
+import { photoReview } from './photo-review-plugin.ts';
 
 const root = import.meta.dirname;
 const lib = (name: string) => join(root, '../../libs', name, 'src/index.ts');
